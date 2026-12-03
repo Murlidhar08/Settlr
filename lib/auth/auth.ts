@@ -344,7 +344,7 @@ export const auth = betterAuth({
     }),
     username(),
     nextCookies(),
-    ...((envServer.TURNSTILE_SECRET_KEY && envServer.NEXT_PUBLIC_TURNSTILE_SITE_KEY) ? [
+    ...((envServer.TURNSTILE_SECRET_KEY && envServer.TURNSTILE_SITE_KEY) ? [
       captcha({
         provider: "cloudflare-turnstile",
         secretKey: envServer.TURNSTILE_SECRET_KEY as string,

@@ -8,7 +8,7 @@
 export type PublicRuntimeConfig = Record<string, string | boolean>;
 
 export const DEFAULT_PUBLIC_CONFIG: PublicRuntimeConfig = {
-  NEXT_PUBLIC_TURNSTILE_SITE_KEY: ""
+  TURNSTILE_SITE_KEY: ""
 };
 
 declare global {
@@ -47,7 +47,7 @@ export function getPublicRuntimeConfig(): PublicRuntimeConfig {
   // Server context
   const runtimeConfig = Object.fromEntries(
     Object.entries(process.env)
-      .filter(([key]) => key.startsWith("NEXT_PUBLIC_"))
+      .filter(([key]) => key.startsWith("NEXT_PUBLIC_") || key === "TURNSTILE_SITE_KEY")
       .map(([key, value]) => [key, parseEnvValue(value)])
   );
 

@@ -57,7 +57,7 @@ const serverEnvSchema = z.object({
   FACEBOOK_CLIENT_SECRET: z.string().optional(),
 
   // Cloudflare Turnstile
-  NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().optional(),
+  TURNSTILE_SITE_KEY: z.string().optional(),
   TURNSTILE_SECRET_KEY: z.string().optional(),
 
   // Update webhook
@@ -75,7 +75,7 @@ const serverEnvSchema = z.object({
  */
 const clientEnvSchema = z
   .object({
-    NEXT_PUBLIC_TURNSTILE_SITE_KEY: z.string().optional()
+    TURNSTILE_SITE_KEY: z.string().optional()
   })
   .catchall(z.union([z.string(), z.boolean()]));
 

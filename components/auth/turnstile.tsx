@@ -1,6 +1,7 @@
 "use client";
 
 import { envClient } from "@/lib/env.client";
+import { useTurnstileContext } from "@/components/providers/turnstile-provider";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { useTheme } from "next-themes";
 import React, { forwardRef, useEffect, useId, useState } from "react";
@@ -38,7 +39,8 @@ export const TurnstileWidget = forwardRef<TurnstileInstance, TurnstileWidgetProp
       setMounted(true);
     }, []);
 
-    const siteKey = propSiteKey || envClient.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+    const { siteKey: contextSiteKey } = useTurnstileContext();
+    const siteKey = propSiteKey || contextSiteKey || envClient.TURNSTILE_SITE_KEY;
     if (!mounted || !siteKey) {
       return null;
     }

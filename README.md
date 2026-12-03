@@ -144,7 +144,7 @@ FACEBOOK_CLIENT_ID=""
 FACEBOOK_CLIENT_SECRET=""
 
 # Cloudflare Turnstile Bot Protection (Optional for local dev)
-NEXT_PUBLIC_TURNSTILE_SITE_KEY=""
+TURNSTILE_SITE_KEY=""
 TURNSTILE_SECRET_KEY=""
 ```
 
