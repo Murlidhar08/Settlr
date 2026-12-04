@@ -75,6 +75,7 @@ model User {
   displayUsername String?
 
   @@unique([email])
+  @@unique([contactNo])
   @@unique([username])
   @@map("user")
 }

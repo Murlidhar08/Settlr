@@ -1,6 +1,6 @@
 "use client";
 
-import { checkUsernameUnique } from "@/actions/user.actions";
+import { checkContactNoUnique, checkUsernameUnique } from "@/actions/user.actions";
 import { FooterButtons } from "@/components/footer-buttons";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -126,6 +126,26 @@ export default function UserForm({ initialData, backUrl }: UserFormProps) {
                 toast.error("Username already taken. Please choose another.");
                 setLoading(false);
                 return;
+            }
+
+            // Check contact number uniqueness if provided
+            if (values.contactNo?.trim()) {
+                const isContactUnique = await checkContactNoUnique(values.contactNo, initialData?.id);
+                if (!isContactUnique) {
+                    toast.error("Contact number is already in use by another user.");
+                    setLoading(false);
+                    return;
+                }
+            }
+
+            // Check contact number uniqueness when provided
+            if (values.contactNo?.trim()) {
+                const isContactUnique = await checkContactNoUnique(values.contactNo, initialData?.id);
+                if (!isContactUnique) {
+                    toast.error("Contact number is already in use by another user.");
+                    setLoading(false);
+                    return;
+                }
             }
 
             if (isEdit) {

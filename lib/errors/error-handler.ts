@@ -37,7 +37,31 @@ export function normalizeError(error: unknown): StandardErrorResponse {
     };
   }
 
-  // 3. String permission errors thrown by guards (e.g. "UNAUTHORIZED", "FORBIDDEN")
+  // 3. Prisma Unique Constraint Violation (P2002)
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: unknown }).code === "P2002"
+  ) {
+    const meta = (error as { meta?: { target?: unknown } }).meta;
+    const targets = Array.isArray(meta?.target) ? meta.target.map(String) : [];
+    const fieldLabel = targets.includes("contactNo")
+      ? "Contact number"
+      : targets.includes("username")
+      ? "Username"
+      : targets.includes("email")
+      ? "Email"
+      : "Value";
+
+    return {
+      message: `${fieldLabel} is already in use by another account`,
+      code: "CONFLICT",
+      statusCode: 409,
+    };
+  }
+
+  // 4. String permission errors thrown by guards (e.g. "UNAUTHORIZED", "FORBIDDEN")
   if (error instanceof Error) {
     if (error.message === "UNAUTHORIZED") {
       return {
@@ -52,6 +76,18 @@ export function normalizeError(error: unknown): StandardErrorResponse {
         message: "You do not have permission to perform this action",
         code: "FORBIDDEN",
         statusCode: 403,
+      };
+    }
+
+    // Prisma Unique Constraint Violation (P2002)
+    const prismaCode = (error as { code?: string }).code;
+    if (prismaCode === "P2002") {
+      const target = (error as { meta?: { target?: string[] } }).meta?.target;
+      const field = Array.isArray(target) && target.length > 0 ? target.join(", ") : "field";
+      return {
+        message: `A record with this ${field} already exists`,
+        code: "CONFLICT",
+        statusCode: 409,
       };
     }
 
