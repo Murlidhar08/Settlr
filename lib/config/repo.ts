@@ -6,7 +6,10 @@ export const BRANCH = "main";
 
 export const APP = {
     NAME: "App Name",
-    DESCRIPTION: "This is the application description"
+    DESCRIPTION: "This is the application description",
+
+    // Captcha
+    HIDE_CAPTCHA: true
 }
 
 export const DEFAULT_CONFIG = {
