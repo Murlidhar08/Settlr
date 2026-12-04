@@ -10,7 +10,7 @@ import { UserStatus } from "@/lib/generated/prisma/enums";
 import { prisma } from "@/lib/prisma/prisma";
 import { deleteUserAndAllData } from "@/lib/user-cleanup";
 import { cookies, headers } from "next/headers";
-import { NotFoundError, ValidationError, ForbiddenError } from "@/lib/errors";
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from "@/lib/errors";
 import { logAudit } from "@/lib/audit";
 import path from "path";
 import crypto from "crypto";
@@ -490,6 +490,17 @@ export async function createUser(data: any) {
     await requirePermission("user", "create");
     const validated = adminCreateUserSchema.parse(data);
 
+    const contactNo = validated.contactNo?.trim() || null;
+    if (contactNo) {
+        const existingContact = await prisma.user.findFirst({
+            where: { contactNo },
+            select: { id: true },
+        });
+        if (existingContact) {
+            throw new ConflictError("Contact number is already in use by another user");
+        }
+    }
+
     const userRole = stringifyRoles(validated.roles || validated.role || "user");
 
     const user = await prisma.user.create({
@@ -497,7 +508,7 @@ export async function createUser(data: any) {
             name: validated.name,
             email: validated.email,
             emailVerified: validated.emailVerified,
-            contactNo: validated.contactNo || null,
+            contactNo,
             username: validated.username || null,
             status: validated.status,
             occupation: validated.occupation || null,
@@ -544,11 +555,25 @@ export async function updateUser(id: string, data: any) {
         await assertNotLastAdmin(id);
     }
 
+    const contactNo = validated.contactNo !== undefined ? (validated.contactNo?.trim() || null) : undefined;
+    if (contactNo) {
+        const existingContact = await prisma.user.findFirst({
+            where: {
+                contactNo,
+                id: { not: id },
+            },
+            select: { id: true },
+        });
+        if (existingContact) {
+            throw new ConflictError("Contact number is already in use by another user");
+        }
+    }
+
     const updateData: any = {
         ...(validated.name !== undefined ? { name: validated.name } : {}),
         ...(validated.email !== undefined ? { email: validated.email } : {}),
         ...(validated.emailVerified !== undefined ? { emailVerified: validated.emailVerified } : {}),
-        ...(validated.contactNo !== undefined ? { contactNo: validated.contactNo || null } : {}),
+        ...(contactNo !== undefined ? { contactNo } : {}),
         ...(validated.username !== undefined ? { username: validated.username || null } : {}),
         ...(validated.status !== undefined ? { status: validated.status } : {}),
         ...(isBanning ? { banned: true } : validated.status === UserStatus.approved ? { banned: false } : {}),
@@ -595,6 +620,22 @@ export async function checkUsernameUnique(username: string, excludeUserId?: stri
             username,
             id: excludeUserId ? { not: excludeUserId } : undefined
         }
+    });
+    return !user;
+}
+
+export async function checkContactNoUnique(contactNo: string, excludeUserId?: string) {
+    await requireActiveSession();
+
+    const normalizedContactNo = contactNo.trim();
+    if (!normalizedContactNo) return true;
+
+    const user = await prisma.user.findFirst({
+        where: {
+            contactNo: normalizedContactNo,
+            id: excludeUserId ? { not: excludeUserId } : undefined,
+        },
+        select: { id: true },
     });
     return !user;
 }

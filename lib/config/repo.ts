@@ -6,7 +6,10 @@ export const BRANCH = "main";
 
 export const APP = {
     NAME: "Settlr",
-    DESCRIPTION: "Settlr for managing personal finance"
+    DESCRIPTION: "Settlr for managing personal finance",
+
+    // Captcha
+    HIDE_CAPTCHA: true
 }
 
 // Sidebar for mobile devices
