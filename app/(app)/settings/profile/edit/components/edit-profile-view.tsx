@@ -6,6 +6,7 @@ import { AtSign, Check, CheckCircle2, Edit3, Loader2, Mail, Phone, User, X } fro
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import { checkContactNoUnique } from "@/actions/user.actions";
 import { FooterButtons } from "@/components/footer-buttons";
 import { Button } from "@/components/ui/button";
 import { LoadingSwap } from "@/components/ui/loading-swap";
@@ -111,6 +112,22 @@ export function EditProfileView() {
       const cleanCurrentContact = (user?.contactNo || "").trim().replace(/\D/g, "");
       const cleanNewContact = (data.contactNo || "").trim().replace(/\D/g, "");
       const isContactChanged = cleanCurrentContact !== cleanNewContact;
+
+      if (isContactChanged && cleanNewContact) {
+        const isContactUnique = await checkContactNoUnique(cleanNewContact, user?.id);
+        if (!isContactUnique) {
+          toast.error("This contact number is already in use by another account");
+          return;
+        }
+      }
+
+      if (isContactChanged && cleanNewContact) {
+        const isContactUnique = await checkContactNoUnique(cleanNewContact, user?.id);
+        if (!isContactUnique) {
+          toast.error("This contact number is already in use by another account.");
+          return;
+        }
+      }
 
       // 1. Update Better Auth profile
       const updateUserResult = await authClient.updateUser({

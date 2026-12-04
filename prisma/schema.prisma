@@ -79,6 +79,7 @@ model User {
   transactions      Transaction[]
 
   @@unique([email])
+  @@unique([contactNo])
   @@unique([username])
   @@map("user")
 }

@@ -17,14 +17,20 @@ export function useTurnstileContext() {
   return useContext(TurnstileContext);
 }
 
-export function TurnstileProvider({ children }: { children: ReactNode }) {
+export function TurnstileProvider({
+  children,
+  siteKey: propSiteKey,
+}: {
+  children: ReactNode;
+  siteKey?: string;
+}) {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
     setMounted(true);
   }, []);
 
-  const siteKey = envClient.NEXT_PUBLIC_TURNSTILE_SITE_KEY
+  const siteKey = propSiteKey || envClient.TURNSTILE_SITE_KEY || undefined;
 
   return (
     <TurnstileContext.Provider
