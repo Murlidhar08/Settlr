@@ -1,6 +1,12 @@
 "use client";
 
 import { FooterButtons } from "@/components/footer-buttons";
+import {
+    Accordion,
+    AccordionContent,
+    AccordionItem,
+    AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -84,12 +90,17 @@ export function AppSettingsForm({ initialData }: AppSettingsFormProps) {
 
     return (
         <form onSubmit={form.handleSubmit(onSubmit as any)} className="space-y-10">
-            {/* Email Server Card */}
-            <ConfigCard
-                title={tran("admin.app_config.email_server")}
-                description={tran("admin.app_config.email_server_desc")}
-                icon={<Mail className="w-5 h-5" />}
+            <Accordion
+                defaultValue={[tran("admin.app_config.email_server")]}
+                multiple={false}
+                className="space-y-4"
             >
+                {/* Email Server Card */}
+                <ConfigCard
+                    title={tran("admin.app_config.email_server")}
+                    description={tran("admin.app_config.email_server_desc")}
+                    icon={<Mail className="w-5 h-5" />}
+                >
                 <div className="space-y-2">
                     <Label className="text-xs font-black uppercase tracking-widest opacity-50 ml-1">{tran("admin.app_config.support_email")}</Label>
                     <Input
@@ -150,7 +161,8 @@ export function AppSettingsForm({ initialData }: AppSettingsFormProps) {
 
                 {/* Test Email Section */}
                 <SendMail form={form} />
-            </ConfigCard>
+                </ConfigCard>
+            </Accordion>
 
             <FooterButtons bottomSpace={true}>
                 <Button
@@ -168,7 +180,8 @@ export function AppSettingsForm({ initialData }: AppSettingsFormProps) {
     );
 }
 
-function ConfigCard({ title, description, icon, children, hidden = false }: {
+function ConfigCard({ value, title, description, icon, children, hidden = false }: {
+    value?: string;
     title: string;
     description: string;
     icon: React.ReactNode;
@@ -183,18 +196,25 @@ function ConfigCard({ title, description, icon, children, hidden = false }: {
             viewport={{ once: true }}
             className="group relative bg-card transition-all"
         >
-            <div className="flex items-center gap-4 mb-8">
-                <div className="h-12 w-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center transition-transform group-hover:rotate-12">
-                    {icon}
-                </div>
-                <div>
-                    <h3 className="text-xl font-black tracking-tight">{title}</h3>
-                    <p className="text-sm font-bold text-muted-foreground/60">{description}</p>
-                </div>
-            </div>
-            <div className="space-y-6">
-                {children}
-            </div>
+            <AccordionItem
+                value={value ?? title}
+                className="border border-border/50 rounded-2xl px-5 sm:px-6 not-last:border-b"
+            >
+                <AccordionTrigger className="hover:no-underline py-5 items-center gap-4 cursor-pointer">
+                    <div className="flex items-center gap-4 text-left">
+                        <div className="h-12 w-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0 transition-transform group-hover:rotate-12">
+                            {icon}
+                        </div>
+                        <div>
+                            <h3 className="text-xl font-black tracking-tight">{title}</h3>
+                            <p className="text-sm font-bold text-muted-foreground/60">{description}</p>
+                        </div>
+                    </div>
+                </AccordionTrigger>
+                <AccordionContent className="pt-2 pb-6 space-y-6">
+                    {children}
+                </AccordionContent>
+            </AccordionItem>
         </motion.div>
     );
 }
