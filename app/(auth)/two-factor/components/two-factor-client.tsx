@@ -6,6 +6,7 @@ import { useState } from "react";
 import AuthCenterLayout from "@/components/layout/auth-layout";
 import { itemVariants } from "@/lib/animations";
 import { AUTH_PAGES_COPY } from "@/lib/config/auth-error-copy";
+import { DEFAULT_CONFIG } from "@/lib/config/repo";
 import { BackupCodeTab } from "./backup-code-tab";
 import { TotpForm } from "./totp-form";
 
@@ -19,7 +20,7 @@ export default function TwoFactorClient({ callbackUrl }: { callbackUrl?: string 
         <div className="text-center">
           <p className="text-muted-foreground text-sm font-medium">
             Need help?{" "}
-            <a href="mailto:support@example.app" className="font-bold text-primary hover:text-primary/80 transition-colors">
+            <a href={`mailto:${DEFAULT_CONFIG.SUPPORT_EMAIL}`} className="font-bold text-primary hover:text-primary/80 transition-colors">
               Contact Support
             </a>
           </p>

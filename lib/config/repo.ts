@@ -16,6 +16,9 @@ export const DEFAULT_CONFIG = {
     // Sidebar for mobile devices
     SLIDE_NAV: true,
     BOTTOM_NAV: false,
+
+    // Contact details
+    SUPPORT_EMAIL: "support@murlidharproperty.in",
 }
 
 /**
