@@ -17,7 +17,7 @@ import { LayoutTransitions } from "@/components/layout/layout-transitions";
 import { NavBar } from "@/components/navbar/nav-bar";
 import { SidebarProvider } from "@/components/providers";
 import { UserConfigProvider } from "@/components/providers/user-config-provider";
-import { AppMobileTab, MobileTabProvider } from "@/components/tab";
+import { AppMobileTab } from "@/components/tab";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   // 1. Ensure initial instance setup is completed
@@ -42,30 +42,28 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <UserConfigProvider config={userConfig}>
       <HeaderProvider>
         <SidebarProvider>
-          <MobileTabProvider>
-            <div className="h-dvh bg-background text-foreground transition-colors duration-300 overflow-hidden">
-              <div className="flex h-full">
-                {/* Desktop Navigation Sidebar */}
-                <NavBar />
+          <div className="h-dvh bg-background text-foreground transition-colors duration-300 overflow-hidden">
+            <div className="flex h-full">
+              {/* Desktop Navigation Sidebar */}
+              <NavBar />
 
-                {/* Main Workspace Area */}
-                <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-                  {/* Persistent Top Header */}
-                  <AppHeader />
+              {/* Main Workspace Area */}
+              <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+                {/* Persistent Top Header */}
+                <AppHeader />
 
-                  {/* Scrollable Center Content Area */}
-                  <AppContentScrollArea>
-                    <LayoutTransitions>
-                      {children}
-                    </LayoutTransitions>
-                  </AppContentScrollArea>
-                </div>
+                {/* Scrollable Center Content Area */}
+                <AppContentScrollArea>
+                  <LayoutTransitions>
+                    {children}
+                  </LayoutTransitions>
+                </AppContentScrollArea>
               </div>
-
-              {/* Persistent Mobile Bottom Navigation */}
-              {DEFAULT_CONFIG.BOTTOM_NAV && <AppMobileTab />}
             </div>
-          </MobileTabProvider>
+
+            {/* Persistent Mobile Bottom Navigation */}
+            {DEFAULT_CONFIG.BOTTOM_NAV && <AppMobileTab />}
+          </div>
         </SidebarProvider>
       </HeaderProvider>
     </UserConfigProvider>

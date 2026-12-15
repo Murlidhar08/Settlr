@@ -21,9 +21,6 @@ import {
 } from "react";
 import { LoadingScreen } from "../loading-screen";
 import { TabItem } from "../navbar/tab-item";
-import {
-    useMobileTabActionsContext
-} from "../providers/mobile-tab-provider";
 
 interface AppTabsProps {
     tabs: TabItem[];
@@ -73,24 +70,6 @@ export default function AppTabs({
         onTabChange?.(value);
         window.history.replaceState(null, "", `#${value}`);
     }, [onTabChange]);
-
-    const mobileTabActions = useMobileTabActionsContext();
-    mobileTabActions?.setOverrideConfig({ hidden: false })
-    const hasMobileTab = Boolean(mobileTabActions);
-
-    const tabNavItems = useMemo(
-        () =>
-            tabs.map((tab) => ({
-                id: tab.id,
-                label: tab.label,
-                icon: tab.icon,
-                badgeCount: tab.badgeCount,
-                hidden: tab.hidden,
-                href: `#${tab.id}`,
-                active: activeTab === tab.id,
-            })),
-        [tabs, activeTab]
-    );
 
     // Active tab item reference for mobile dropdown
     const activeTabItem = useMemo(
