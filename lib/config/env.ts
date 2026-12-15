@@ -60,8 +60,9 @@ const serverEnvSchema = z.object({
   TURNSTILE_SITE_KEY: z.string().optional(),
   TURNSTILE_SECRET_KEY: z.string().optional(),
 
-  // Update webhook
+  // Update webhook & tokens
   UPDATE_WEBHOOK_URL: z.string().optional(),
+  DOCKER_TOKEN: z.string().optional(),
 
   // Bundle analysis
   ANALYZE: z.string().optional(),

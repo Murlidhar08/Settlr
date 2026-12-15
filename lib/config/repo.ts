@@ -9,7 +9,10 @@ export const APP = {
     DESCRIPTION: "This is the application description",
 
     // Captcha
-    HIDE_CAPTCHA: true
+    HIDE_CAPTCHA: true,
+
+    // Docker
+    DOCKER_IMAGE: "chavda2772/next-template",
 }
 
 export const DEFAULT_CONFIG = {
