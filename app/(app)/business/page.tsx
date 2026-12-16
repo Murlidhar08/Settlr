@@ -329,8 +329,6 @@ export default function BusinessPage() {
                 </Button>
             </FooterButtons>
 
-            <MobileNav />
-
             {/* Add Business Modal */}
             <Dialog open={isAddOpen} onOpenChange={setIsAddOpen}>
                 <DialogContent className="rounded-[2.5rem] border-muted/20 shadow-2xl max-w-md p-8">

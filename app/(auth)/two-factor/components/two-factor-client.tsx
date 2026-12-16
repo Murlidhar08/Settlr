@@ -6,10 +6,11 @@ import { useState } from "react";
 import AuthCenterLayout from "@/components/layout/auth-layout";
 import { itemVariants } from "@/lib/animations";
 import { AUTH_PAGES_COPY } from "@/lib/config/auth-error-copy";
+import { DEFAULT_CONFIG } from "@/lib/config/repo";
 import { BackupCodeTab } from "./backup-code-tab";
 import { TotpForm } from "./totp-form";
 
-export default function TwoFactorClient() {
+export default function TwoFactorClient({ callbackUrl }: { callbackUrl?: string }) {
   const [showBackup, setShowBackup] = useState(false);
 
   return (
@@ -19,7 +20,7 @@ export default function TwoFactorClient() {
         <div className="text-center">
           <p className="text-muted-foreground text-sm font-medium">
             Need help?{" "}
-            <a href="mailto:support@example.app" className="font-bold text-primary hover:text-primary/80 transition-colors">
+            <a href={`mailto:${DEFAULT_CONFIG.SUPPORT_EMAIL}`} className="font-bold text-primary hover:text-primary/80 transition-colors">
               Contact Support
             </a>
           </p>
@@ -53,7 +54,7 @@ export default function TwoFactorClient() {
                 transition={{ duration: 0.3 }}
                 className="space-y-8"
               >
-                <TotpForm />
+                <TotpForm callbackUrl={callbackUrl} />
 
                 <div className="relative">
                   <div className="absolute inset-0 flex items-center">
@@ -78,7 +79,7 @@ export default function TwoFactorClient() {
                 transition={{ duration: 0.3 }}
                 className="space-y-8"
               >
-                <BackupCodeTab />
+                <BackupCodeTab callbackUrl={callbackUrl} />
 
                 <div className="text-center">
                   <button

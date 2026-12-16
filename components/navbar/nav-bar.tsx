@@ -2,12 +2,19 @@
 
 import { useAppVersion } from "@/hooks/queries";
 import clsx from "clsx";
+import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSidebar } from "../providers/sidebar-provider";
 import { useNavItems } from "./use-nav-items";
 import { APP } from "@/lib/config/repo";
+
+const NAV_SPRING = {
+    type: "spring",
+    stiffness: 420,
+    damping: 34,
+} as const;
 
 const NavBar = () => {
     const { isCollapsed: collapsed, setIsCollapsed: setCollapsed } = useSidebar();
@@ -77,16 +84,24 @@ const NavBar = () => {
                                     key={item.href}
                                     href={item.href as any}
                                     className={clsx(
-                                        "group relative flex items-center gap-3 rounded-lg text-sm transition-all duration-200",
+                                        "group relative flex items-center gap-3 rounded-lg text-sm transition-colors duration-150",
                                         active
-                                            ? "bg-sidebar-accent text-sidebar-accent-foreground font-medium shadow-xs"
+                                            ? "text-sidebar-accent-foreground font-medium"
                                             : "text-sidebar-foreground/75 hover:bg-sidebar-accent/10 hover:text-sidebar-foreground font-normal",
                                         collapsed ? "justify-center w-10 h-10 mx-auto" : "px-3 py-2.5 h-10"
                                     )}
                                 >
+                                    {active && (
+                                        <motion.div
+                                            layoutId="mainSidebarActiveBg"
+                                            transition={NAV_SPRING}
+                                            className="absolute inset-0 rounded-lg bg-sidebar-accent shadow-xs z-0"
+                                        />
+                                    )}
+
                                     <div
                                         className={clsx(
-                                            "shrink-0 transition-transform duration-200",
+                                            "relative z-10 shrink-0 transition-colors duration-150",
                                             active
                                                 ? "text-sidebar-accent-foreground"
                                                 : "text-sidebar-foreground/70 group-hover:text-sidebar-foreground"
@@ -96,7 +111,7 @@ const NavBar = () => {
                                     </div>
 
                                     {!collapsed && (
-                                        <span className="truncate leading-none">
+                                        <span className="relative z-10 truncate leading-none">
                                             {item.label}
                                         </span>
                                     )}

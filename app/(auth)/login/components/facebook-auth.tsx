@@ -6,14 +6,24 @@ import { signInWithFacebook } from "@/lib/auth/auth-client";
 import Image from "next/image";
 import { useState } from "react";
 
-export default function FacebookAuth({ lastLogin, loading, setLoading }: { lastLogin: string, loading: boolean, setLoading: (loading: boolean) => void }) {
+export default function FacebookAuth({
+    lastLogin,
+    loading,
+    setLoading,
+    callbackUrl,
+}: {
+    lastLogin: string;
+    loading: boolean;
+    setLoading: (loading: boolean) => void;
+    callbackUrl?: string;
+}) {
     const [facebookLoading, setFacebookLoading] = useState(false);
 
     const handleFacebookLogin = async () => {
         setLoading(true);
         setFacebookLoading(true)
         try {
-            await signInWithFacebook();
+            await signInWithFacebook(callbackUrl);
         } catch (err) {
             console.error(err);
             setFacebookLoading(false)

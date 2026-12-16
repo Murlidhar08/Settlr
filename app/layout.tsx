@@ -109,25 +109,25 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           shadow="0 0 10px oklch(0.541 0.281 293.009),0 0 5px oklch(0.541 0.281 293.009)"
         />
 
+        {/* Global Context Providers (Theme, Query, Confirm, Prompt) */}
         <AppProviders>
           {children}
+
+          {/* Global Toast Notifications (inherits active light/dark theme from ThemeProvider) */}
+          <Toaster
+            position="top-center"
+            expand={false}
+            richColors
+            closeButton
+            swipeDirections={["left", "right"]}
+          />
+
+          {/* Visible globally whenever an admin is impersonating another user */}
+          <ImpersonationIndicator />
         </AppProviders>
 
         {/* Prevent PWA pinch zooming for native feel */}
         <PwaPinchZoomPreventer />
-
-        {/* Toast Container */}
-        <Toaster
-          position="top-center"
-          expand={false}
-          richColors
-          closeButton
-          theme="light"
-          swipeDirections={["left", "right"]}
-        />
-
-        {/* Only when admin is impersonating */}
-        <ImpersonationIndicator />
       </body>
     </html >
   );

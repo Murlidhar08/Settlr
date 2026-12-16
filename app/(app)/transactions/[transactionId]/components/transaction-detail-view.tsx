@@ -8,11 +8,12 @@ import { useDeleteTransaction } from "@/tanstacks/cashbook"
 import { TransactionDirection } from "@/types/transaction/TransactionDirection"
 import { formatAmount, formatDate, formatTime } from "@/utility/transaction"
 import { motion } from "framer-motion"
-import { ArrowDownLeft, ArrowRight, ArrowUpRight, CalendarDays, Check, Clock, Eye, FileImage, Hash, History, Pencil, PenSquareIcon, Phone, Receipt, Trash2, User } from "lucide-react"
+import { ArrowDownLeft, ArrowLeftRight, ArrowRight, ArrowUpRight, CalendarDays, Check, Clock, Eye, FileImage, Hash, History, Pencil, PenSquareIcon, Phone, Receipt, Trash2, User } from "lucide-react"
 import { toast } from "sonner"
 
 import { AppHeader } from "@/components/header"
 import { DocumentPreview } from "@/components/document-preview"
+import { MoveTransactionModal } from "./move-transaction-modal"
 import { tran } from "@/lib/languages/i18n"
 import { cn } from "@/lib/utils"
 import { getFileUrl, formatFileSize } from "@/lib/utils/file"
@@ -30,6 +31,7 @@ export function TransactionDetailView({ transaction, isIn }: TransactionDetailVi
     const confirm = useConfirm()
     const router = useRouter()
     const [isEditOpen, setIsEditOpen] = useState(false)
+    const [isMoveOpen, setIsMoveOpen] = useState(false)
     const [previewDoc, setPreviewDoc] = useState<{ url: string; fileName: string } | null>(null)
     const [previewOpen, setPreviewOpen] = useState(false)
 
@@ -75,6 +77,12 @@ export function TransactionDetailView({ transaction, isIn }: TransactionDetailVi
                 title={tran("transactions.details")}
                 showProfile={false}
                 menuItems={[
+                    {
+                        icon: <ArrowLeftRight size={18} />,
+                        label: "Move Transaction",
+                        onClick: () => setIsMoveOpen(true),
+                        destructive: false
+                    },
                     {
                         icon: <Pencil size={18} />,
                         label: tran("transactions.edit_entry"),
@@ -387,6 +395,12 @@ export function TransactionDetailView({ transaction, isIn }: TransactionDetailVi
             >
                 <></>
             </AddTransactionModal>
+
+            <MoveTransactionModal
+                transaction={transaction}
+                open={isMoveOpen}
+                onOpenChange={setIsMoveOpen}
+            />
 
             {/* Document Preview Lightbox */}
             {previewDoc && (

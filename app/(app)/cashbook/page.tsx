@@ -63,8 +63,6 @@ export default async function CashbookPage({ searchParams }: CashbookPageProps) 
           </Button>
         </AddTransactionModal>
       </FooterButtons>
-
-      <MobileNav />
     </div>
   );
 }

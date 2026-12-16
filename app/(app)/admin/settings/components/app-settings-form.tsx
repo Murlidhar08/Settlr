@@ -1,62 +1,55 @@
 "use client";
 
+import { FooterButtons } from "@/components/footer-buttons";
+import {
+    Accordion,
+    AccordionContent,
+    AccordionItem,
+    AccordionTrigger,
+} from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { emailRegex } from "@/lib/constants/regex-list";
+import { tran } from "@/lib/languages/i18n";
 import { useUpdateAppConfig } from "@/tanstacks/admin";
+import type { AdminAppConfigData } from "@/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
-import { Fingerprint, Globe, Mail, PenLine } from "lucide-react";
-import { useState } from "react";
+import { Mail, PenLine } from "lucide-react";
+import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import * as z from "zod";
-
-const appConfigSchema = z.object({
-    smtpHost: z.string().optional().nullable(),
-    smtpPort: z.coerce.number().int().optional().nullable(),
-    smtpUser: z.string().optional().nullable(),
-    smtpPass: z.string().optional().nullable(),
-    smtpSecure: z.boolean().default(false),
-    fromEmail: z.string().refine((val) => !val || emailRegex.test(val), {
-        message: "Invalid email format. Use 'email@example.com' or 'Name <email@example.com>'",
-    }).optional().nullable().or(z.literal("")),
-    googleClientId: z.string().optional().nullable(),
-    googleClientSecret: z.string().optional().nullable(),
-    discordClientId: z.string().optional().nullable(),
-    discordClientSecret: z.string().optional().nullable(),
-});
-
-type AppConfigValues = z.infer<typeof appConfigSchema>;
-
-import { FooterButtons } from "@/components/footer-buttons";
-import { emailRegex } from "@/lib/constants/regex-list";
-import { tran } from "@/lib/languages/i18n";
 import { SendMail } from "./send-mail";
 
-interface AppSettingsFormProps {
-    initialData: any;
-}
-
-export function AppSettingsForm({ initialData }: AppSettingsFormProps) {
-    const [loading, setLoading] = useState(false);
-    const updateAppConfigMutation = useUpdateAppConfig();
-
-    const appConfigSchema = z.object({
+function createAppConfigSchema(invalidEmailMessage: string) {
+    return z.object({
         smtpHost: z.string().optional().nullable(),
         smtpPort: z.coerce.number().int().optional().nullable(),
         smtpUser: z.string().optional().nullable(),
         smtpPass: z.string().optional().nullable(),
         smtpSecure: z.boolean().default(false),
         fromEmail: z.string().refine((val) => !val || emailRegex.test(val), {
-            message: tran("admin.app_config.msg.invalid_email_format"),
+            message: invalidEmailMessage,
         }).optional().nullable().or(z.literal("")),
-        googleClientId: z.string().optional().nullable(),
-        googleClientSecret: z.string().optional().nullable(),
-        discordClientId: z.string().optional().nullable(),
-        discordClientSecret: z.string().optional().nullable(),
     });
+}
+
+type AppConfigValues = z.infer<ReturnType<typeof createAppConfigSchema>>;
+
+interface AppSettingsFormProps {
+    initialData: AdminAppConfigData;
+}
+
+export function AppSettingsForm({ initialData }: AppSettingsFormProps) {
+    const [loading, setLoading] = useState(false);
+    const updateAppConfigMutation = useUpdateAppConfig();
+
+    const appConfigSchema = createAppConfigSchema(
+        tran("admin.app_config.msg.invalid_email_format")
+    );
 
     const form = useForm<AppConfigValues>({
         resolver: zodResolver(appConfigSchema) as any,
@@ -67,12 +60,21 @@ export function AppSettingsForm({ initialData }: AppSettingsFormProps) {
             smtpPass: initialData.smtpPass || "",
             smtpSecure: !!initialData.smtpSecure,
             fromEmail: initialData.fromEmail || "",
-            googleClientId: initialData.googleClientId || "",
-            googleClientSecret: initialData.googleClientSecret || "",
-            discordClientId: initialData.discordClientId || "",
-            discordClientSecret: initialData.discordClientSecret || ""
         },
     });
+
+    const { reset } = form;
+
+    useEffect(() => {
+        reset({
+            smtpHost: initialData.smtpHost || "",
+            smtpPort: initialData.smtpPort || 587,
+            smtpUser: initialData.smtpUser || "",
+            smtpPass: initialData.smtpPass || "",
+            smtpSecure: !!initialData.smtpSecure,
+            fromEmail: initialData.fromEmail || "",
+        });
+    }, [reset, initialData]);
 
     const onSubmit = async (data: AppConfigValues) => {
         setLoading(true);
@@ -88,12 +90,17 @@ export function AppSettingsForm({ initialData }: AppSettingsFormProps) {
 
     return (
         <form onSubmit={form.handleSubmit(onSubmit as any)} className="space-y-10">
-            {/* Email Server Card */}
-            <ConfigCard
-                title={tran("admin.app_config.email_server")}
-                description={tran("admin.app_config.email_server_desc")}
-                icon={<Mail className="w-5 h-5" />}
+            <Accordion
+                defaultValue={[tran("admin.app_config.email_server")]}
+                multiple={false}
+                className="space-y-4"
             >
+                {/* Email Server Card */}
+                <ConfigCard
+                    title={tran("admin.app_config.email_server")}
+                    description={tran("admin.app_config.email_server_desc")}
+                    icon={<Mail className="w-5 h-5" />}
+                >
                 <div className="space-y-2">
                     <Label className="text-xs font-black uppercase tracking-widest opacity-50 ml-1">{tran("admin.app_config.support_email")}</Label>
                     <Input
@@ -154,63 +161,8 @@ export function AppSettingsForm({ initialData }: AppSettingsFormProps) {
 
                 {/* Test Email Section */}
                 <SendMail form={form} />
-            </ConfigCard>
-
-            {/* Email Auth Card (OAuth) */}
-            <ConfigCard
-                title={tran("admin.app_config.email_auth")}
-                description={tran("admin.app_config.email_auth_desc")}
-                icon={<Fingerprint className="w-5 h-5" />}
-                hidden={true}
-            >
-                <div className="space-y-6">
-                    {/* Google */}
-                    <div className="p-5 rounded-2xl border-2 border-dashed border-muted-foreground/10 space-y-4">
-                        <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 rounded-full bg-rose-500/10 flex items-center justify-center">
-                                <Globe className="w-4 h-4 text-rose-500" />
-                            </div>
-                            <h4 className="font-black text-[11px] uppercase tracking-widest">{tran("admin.app_config.google_auth")}</h4>
-                        </div>
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <Input
-                                {...form.register("googleClientId")}
-                                className="h-11 rounded-xl border-none bg-background shadow-inner text-xs font-bold"
-                                placeholder={tran("admin.app_config.client_id")}
-                            />
-                            <Input
-                                type="password"
-                                {...form.register("googleClientSecret")}
-                                className="h-11 rounded-xl border-none bg-background shadow-inner text-xs font-bold"
-                                placeholder={tran("admin.app_config.client_secret")}
-                            />
-                        </div>
-                    </div>
-
-                    {/* Discord */}
-                    <div className="p-5 rounded-2xl border-2 border-dashed border-muted-foreground/10 space-y-4">
-                        <div className="flex items-center gap-2">
-                            <div className="w-8 h-8 rounded-full bg-indigo-500/10 flex items-center justify-center">
-                                <Globe className="w-4 h-4 text-indigo-500" />
-                            </div>
-                            <h4 className="font-black text-[11px] uppercase tracking-widest">{tran("admin.app_config.discord_auth")}</h4>
-                        </div>
-                        <div className="grid gap-4 sm:grid-cols-2">
-                            <Input
-                                {...form.register("discordClientId")}
-                                className="h-11 rounded-xl border-none bg-background shadow-inner text-xs font-bold"
-                                placeholder={tran("admin.app_config.client_id")}
-                            />
-                            <Input
-                                type="password"
-                                {...form.register("discordClientSecret")}
-                                className="h-11 rounded-xl border-none bg-background shadow-inner text-xs font-bold"
-                                placeholder={tran("admin.app_config.client_secret")}
-                            />
-                        </div>
-                    </div>
-                </div>
-            </ConfigCard>
+                </ConfigCard>
+            </Accordion>
 
             <FooterButtons>
                 <Button
@@ -228,7 +180,8 @@ export function AppSettingsForm({ initialData }: AppSettingsFormProps) {
     );
 }
 
-function ConfigCard({ title, description, icon, children, hidden = false }: {
+function ConfigCard({ value, title, description, icon, children, hidden = false }: {
+    value?: string;
     title: string;
     description: string;
     icon: React.ReactNode;
@@ -243,18 +196,25 @@ function ConfigCard({ title, description, icon, children, hidden = false }: {
             viewport={{ once: true }}
             className="group relative bg-card transition-all"
         >
-            <div className="flex items-center gap-4 mb-8">
-                <div className="h-12 w-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center transition-transform group-hover:rotate-12">
-                    {icon}
-                </div>
-                <div>
-                    <h3 className="text-xl font-black tracking-tight">{title}</h3>
-                    <p className="text-sm font-bold text-muted-foreground/60">{description}</p>
-                </div>
-            </div>
-            <div className="space-y-6">
-                {children}
-            </div>
+            <AccordionItem
+                value={value ?? title}
+                className="border border-border/50 rounded-2xl px-5 sm:px-6 not-last:border-b"
+            >
+                <AccordionTrigger className="hover:no-underline py-5 items-center gap-4 cursor-pointer">
+                    <div className="flex items-center gap-4 text-left">
+                        <div className="h-12 w-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center shrink-0 transition-transform group-hover:rotate-12">
+                            {icon}
+                        </div>
+                        <div>
+                            <h3 className="text-xl font-black tracking-tight">{title}</h3>
+                            <p className="text-sm font-bold text-muted-foreground/60">{description}</p>
+                        </div>
+                    </div>
+                </AccordionTrigger>
+                <AccordionContent className="pt-2 pb-6 space-y-6">
+                    {children}
+                </AccordionContent>
+            </AccordionItem>
         </motion.div>
     );
 }

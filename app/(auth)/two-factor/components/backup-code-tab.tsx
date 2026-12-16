@@ -12,7 +12,7 @@ type BackupCodeFormValues = {
   code: string;
 };
 
-export function BackupCodeTab() {
+export function BackupCodeTab({ callbackUrl }: { callbackUrl?: string }) {
   const {
     register,
     handleSubmit,
@@ -26,7 +26,7 @@ export function BackupCodeTab() {
         onSuccess: () => {
           toast.success("Security bypass successful!");
           onIdentityChange();
-          window.location.assign("/dashboard");
+          window.location.assign(callbackUrl || "/dashboard");
         },
         onError: (error) => {
           toast.error(error?.error?.message ?? "Invalid backup code");

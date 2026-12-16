@@ -1,5 +1,6 @@
 "use server";
 
+import { mapRowsToAppConfig } from "@/lib/app-config";
 import { safeAction } from "@/lib/actions/action-handler";
 import { requirePermission } from "@/lib/auth/guard";
 import { envServer } from "@/lib/env.server";
@@ -65,7 +66,7 @@ export async function getAdminDashboardSummary() {
       newUsersPrevMonth,
       adminCount,
       moderatorCount,
-      appConfig,
+      appConfigRows,
       recentUsersRaw,
       recentSessionsRaw,
       growthUsersRaw,
@@ -141,10 +142,8 @@ export async function getAdminDashboardSummary() {
         where: { role: { contains: "moderator" } },
       }),
 
-      // App singleton config
-      prisma.appConfig.findUnique({
-        where: { id: "singleton" },
-      }),
+      // App config rows
+      prisma.appConfig.findMany(),
 
       // Recent users list (8 newest)
       prisma.user.findMany({
@@ -301,13 +300,15 @@ export async function getAdminDashboardSummary() {
       count: g._count.id,
     }));
 
+    const appConfig = mapRowsToAppConfig(appConfigRows);
+
     // 10. System health summary
     const systemHealth: SystemHealth = {
       database: dbStatus,
       databaseLatencyMs: dbLatencyMs,
-      smtpConfigured: !!(appConfig?.smtpHost && appConfig?.smtpUser),
-      oauthGoogleConfigured: !!appConfig?.googleClientId,
-      oauthDiscordConfigured: !!appConfig?.discordClientId,
+      smtpConfigured: !!(appConfig.smtpHost && appConfig.smtpUser),
+      oauthGoogleConfigured: !!(envServer.GOOGLE_CLIENT_ID && envServer.GOOGLE_CLIENT_SECRET),
+      oauthDiscordConfigured: !!(envServer.DISCORD_CLIENT_ID && envServer.DISCORD_CLIENT_SECRET),
       environment: envServer.NODE_ENV || "development",
       uptimeSeconds: Math.floor(process.uptime()),
       lastChecked: now.toISOString(),

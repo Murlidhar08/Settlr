@@ -23,8 +23,6 @@ export default async function AccountsPage({ searchParams }: PageProps) {
                     initialPeriod={period}
                 />
             </Suspense>
-
-            <MobileNav />
         </div>
     );
 }

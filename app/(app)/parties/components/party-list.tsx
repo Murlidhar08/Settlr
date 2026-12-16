@@ -43,6 +43,8 @@ const PartyList = ({ partyType, search = "", includeInactive = false, period = '
               subtitle={item.contactNo || tran("parties.no_contact")}
               amount={item.amount}
               avatarUrl={item.profileUrl || undefined}
+              color={item.color}
+              textColor={item.textColor}
               isActive={item.isActive}
             />
           </motion.div>

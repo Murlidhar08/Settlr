@@ -5,7 +5,7 @@ import { APP } from "@/lib/config/repo";
 import { envClient } from "@/lib/env.client";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 import { useTheme } from "next-themes";
-import React, { forwardRef, useEffect, useId, useState } from "react";
+import { forwardRef, useEffect, useId, useState } from "react";
 
 export type { TurnstileInstance };
 
@@ -78,6 +78,3 @@ export const TurnstileWidget = forwardRef<TurnstileInstance, TurnstileWidgetProp
 );
 
 TurnstileWidget.displayName = "TurnstileWidget";
-
-// Backward compatibility alias
-export { TurnstileWidget as RecaptchaNotice };

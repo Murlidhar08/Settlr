@@ -10,6 +10,8 @@ import GeneralTab from "./components/general-tab";
 import { UserHeader } from "./components/user-header-action";
 import dynamic from "next/dynamic";
 
+const DocumentTab = dynamic(() => import("../components/document-tab"));
+
 export default async function UserDetailsPage({ params }: { params: Promise<{ userId: string }> }) {
     const { userId } = await params;
     const user = await getUserById(userId);
@@ -18,7 +20,6 @@ export default async function UserDetailsPage({ params }: { params: Promise<{ us
 
     // Fetch user documents count
     const documents = await getUserDocuments(userId);
-    const DocumentTab = dynamic(() => import("../components/document-tab"))
 
     const tabs = [
         {
@@ -44,7 +45,7 @@ export default async function UserDetailsPage({ params }: { params: Promise<{ us
         <>
             <UserHeader userId={userId} hasImage={!!user.image} />
 
-            <div className="min-h-full w-full bg-background p-4 sm:p-8 lg:p-12 space-y-10 max-w-7xl mx-auto">
+            <div className="min-h-full w-full bg-background max-w-7xl mx-auto">
                 {/* Header Section */}
                 <UserProfileHeader user={user} />
 

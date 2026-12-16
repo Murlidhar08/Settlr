@@ -63,8 +63,6 @@ export default async function Parties({ searchParams }: PageProps) {
           </motion.div>
         </PartiesClientProvider>
       </div>
-
-      <MobileNav />
     </div>
   );
 }

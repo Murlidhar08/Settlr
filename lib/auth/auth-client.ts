@@ -3,6 +3,7 @@ import { adminClient, customSessionClient, inferAdditionalFields, lastLoginMetho
 import { createAuthClient } from "better-auth/react";
 import { Auth } from "./auth";
 import { ac, roles } from "./permissions";
+import { sanitizeCallbackUrl } from "./redirect";
 
 /**
  * Single source of truth for auth client
@@ -18,7 +19,12 @@ export const authClient = createAuthClient({
     inferAdditionalFields<Auth>(),
     twoFactorClient({
       onTwoFactorRedirect: () => {
-        window.location.href = "/two-factor"
+        const params = new URLSearchParams(window.location.search);
+        const safeCallbackUrl = sanitizeCallbackUrl(params.get("callbackUrl"));
+        const target = safeCallbackUrl
+          ? `/two-factor?callbackUrl=${encodeURIComponent(safeCallbackUrl)}`
+          : "/two-factor";
+        window.location.href = target;
       },
     }),
     lastLoginMethodClient(),
@@ -63,16 +69,20 @@ export const signOut: typeof authClient.signOut = async (options) => {
  */
 type SocialProvider = "google" | "discord" | "facebook"
 
-export const signInWithSocial = async (provider: SocialProvider) => {
+export const signInWithSocial = async (provider: SocialProvider, callbackURL?: string) => {
+  const safeCallbackUrl = sanitizeCallbackUrl(callbackURL) || "/dashboard";
   return await authClient.signIn.social({
     provider,
-    callbackURL: "/dashboard"
-  })
-}
+    callbackURL: safeCallbackUrl,
+  });
+};
 
-export const signInWithGoogle = async () => await signInWithSocial("google");
-export const signInWithDiscord = async () => await signInWithSocial("discord");
-export const signInWithFacebook = async () => await signInWithSocial("facebook");
+export const signInWithGoogle = async (callbackURL?: string) =>
+  await signInWithSocial("google", callbackURL);
+export const signInWithDiscord = async (callbackURL?: string) =>
+  await signInWithSocial("discord", callbackURL);
+export const signInWithFacebook = async (callbackURL?: string) =>
+  await signInWithSocial("facebook", callbackURL);
 
 export * from "./signout";
 export * from "./identity-sync";

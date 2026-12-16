@@ -6,7 +6,7 @@ import { Prisma } from "@/lib/generated/prisma/client";
 import { CategoryType, FinancialAccountType } from "@/lib/generated/prisma/enums";
 import { prisma } from "@/lib/prisma/prisma";
 import { uploadFile, deleteFile, validateMagicBytes } from "@/lib/file-operations";
-import { UnauthorizedError, ValidationError } from "@/lib/errors";
+import { NotFoundError, UnauthorizedError, ValidationError } from "@/lib/errors";
 import { MAX_TRANSACTION_FILE_SIZE_BYTES, MAX_TRANSACTION_FILE_SIZE_MB } from "@/lib/config/constants";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -722,4 +722,109 @@ export async function deleteTransactionFile(relativePath: string) {
 
   await deleteFile(normalized);
   return { success: true };
+}
+
+export async function moveTransaction({
+  transactionId,
+  fromAccountId,
+  toAccountId,
+}: {
+  transactionId: string;
+  fromAccountId: string;
+  toAccountId: string;
+}) {
+  const session = await getServerSession();
+  if (!session?.user?.activeBusinessId) {
+    throw new UnauthorizedError("No active business found in session");
+  }
+
+  const businessId = session.user.activeBusinessId;
+
+  if (!transactionId) throw new ValidationError("Transaction ID is required");
+  if (!fromAccountId) throw new ValidationError("Source account is required");
+  if (!toAccountId) throw new ValidationError("Destination account is required");
+  if (fromAccountId === toAccountId) {
+    throw new ValidationError("Source and destination accounts cannot be the same");
+  }
+
+  const existing = await prisma.transaction.findFirst({
+    where: {
+      id: transactionId,
+      businessId,
+      isDelete: false,
+    },
+    select: {
+      id: true,
+      fromAccountId: true,
+      toAccountId: true,
+      partyId: true,
+    },
+  });
+
+  if (!existing) {
+    throw new NotFoundError("Transaction not found");
+  }
+
+  const [fromAccount, toAccount] = await Promise.all([
+    prisma.financialAccount.findUnique({ where: { id: fromAccountId, isDelete: false } }),
+    prisma.financialAccount.findUnique({ where: { id: toAccountId, isDelete: false } }),
+  ]);
+
+  if (!fromAccount || !toAccount) {
+    throw new NotFoundError("One or both accounts not found");
+  }
+
+  if (fromAccount.businessId !== businessId || toAccount.businessId !== businessId) {
+    throw new ValidationError("Cross-business transactions are strictly prohibited.");
+  }
+
+  if (!fromAccount.isActive || !toAccount.isActive) {
+    throw new ValidationError("Cannot move transactions to inactive accounts.");
+  }
+
+  if (fromAccount.type === FinancialAccountType.CATEGORY && toAccount.type === FinancialAccountType.CATEGORY) {
+    if (fromAccount.categoryType === CategoryType.ADJUSTMENT && toAccount.categoryType === CategoryType.ADJUSTMENT) {
+      throw new ValidationError("Direct transfers between two adjustment accounts are not allowed.");
+    }
+    if (fromAccount.categoryType !== CategoryType.ADJUSTMENT && toAccount.categoryType !== CategoryType.ADJUSTMENT) {
+      throw new ValidationError("Direct Category to Category transfers are only allowed for Adjustments.");
+    }
+  }
+
+  // Resolve partyId from destination or source account if either is a PARTY account
+  const resolvedPartyId =
+    (toAccount.type === FinancialAccountType.PARTY ? toAccount.partyId : null) ??
+    (fromAccount.type === FinancialAccountType.PARTY ? fromAccount.partyId : null);
+
+  if (resolvedPartyId) {
+    const party = await prisma.party.findUnique({
+      where: { id: resolvedPartyId, isDelete: false },
+    });
+    if (!party?.isActive) {
+      throw new ValidationError("Cannot move transaction to an inactive party.");
+    }
+    if (party.businessId !== businessId) {
+      throw new ValidationError("Party does not belong to this business.");
+    }
+  }
+
+  const updated = await prisma.transaction.update({
+    where: { id: transactionId },
+    data: {
+      fromAccount: { connect: { id: fromAccountId } },
+      toAccount: { connect: { id: toAccountId } },
+      party: resolvedPartyId ? { connect: { id: resolvedPartyId } } : { disconnect: true },
+    },
+  });
+
+  revalidatePath(`/transactions/${transactionId}`);
+  revalidatePath("/cashbook");
+  revalidatePath("/accounts");
+  revalidatePath("/parties");
+  revalidatePath("/dashboard");
+
+  return {
+    ...updated,
+    amount: Number(updated.amount),
+  };
 }

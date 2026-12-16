@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { itemVariants } from "@/lib/animations";
 import { authClient } from "@/lib/auth/auth-client";
 import { AUTH_PAGES_COPY } from "@/lib/config/auth-error-copy";
+import { DEFAULT_CONFIG } from "@/lib/config/repo";
 import { AnimatePresence, motion } from "framer-motion";
 import { Mail, ShieldAlert, ShieldCheck } from "lucide-react";
 import Link from "next/link";
@@ -75,7 +76,7 @@ export default function ForgotPasswordPage() {
       footer={
         <p className="text-center text-muted-foreground text-sm">
           Need help?{" "}
-          <a href="mailto:support@example.app" className="font-bold text-primary hover:text-primary/80 transition-colors">
+          <a href={`mailto:${DEFAULT_CONFIG.SUPPORT_EMAIL}`} className="font-bold text-primary hover:text-primary/80 transition-colors">
             Contact Support
           </a>
         </p>

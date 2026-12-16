@@ -116,9 +116,15 @@ export function proxy(request: NextRequest) {
     }
   }
 
-  // 2. Pass current pathname to Server Components via request headers
+  // 2. Pass current pathname and requested URL (excluding Next.js internal _rsc param) to Server Components
   const requestHeaders = new Headers(request.headers);
+  const targetSearchParams = new URLSearchParams(request.nextUrl.searchParams);
+  targetSearchParams.delete("_rsc");
+  const searchString = targetSearchParams.toString();
+  const currentUrl = searchString ? `${pathname}?${searchString}` : pathname;
+
   requestHeaders.set("x-pathname", pathname);
+  requestHeaders.set("x-current-url", currentUrl);
 
   const response = NextResponse.next({
     request: {

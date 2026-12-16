@@ -1,4 +1,5 @@
 import type { LegalSection } from "@/app/(policy)/terms-and-services/components/legal-page-layout";
+import { DEFAULT_CONFIG } from "@/lib/config/repo";
 
 export function getPrivacyPolicySections(appName: string): LegalSection[] {
   return [
@@ -215,7 +216,7 @@ export function getPrivacyPolicySections(appName: string): LegalSection[] {
           </p>
           <div className="p-4 rounded-2xl bg-card border border-border/50 text-sm font-medium space-y-1">
             <p><strong>{appName} Privacy &amp; Compliance Team</strong></p>
-            <p className="text-muted-foreground">Email: <a href="mailto:privacy@example.app" className="text-primary hover:underline">privacy@example.app</a></p>
+            <p className="text-muted-foreground">Email: <a href={`mailto:${DEFAULT_CONFIG.SUPPORT_EMAIL}`} className="text-primary hover:underline">{DEFAULT_CONFIG.SUPPORT_EMAIL}</a></p>
             <p className="text-muted-foreground">Address: Security &amp; Data Operations, Enterprise Plaza</p>
           </div>
         </>

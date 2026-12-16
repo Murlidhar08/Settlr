@@ -12,7 +12,7 @@ type TotpFormValues = {
   code: string;
 };
 
-export function TotpForm() {
+export function TotpForm({ callbackUrl }: { callbackUrl?: string }) {
   const {
     register,
     handleSubmit,
@@ -26,7 +26,7 @@ export function TotpForm() {
         onSuccess: () => {
           toast.success("Identity verified successfully!");
           onIdentityChange();
-          window.location.assign("/dashboard");
+          window.location.assign(callbackUrl || "/dashboard");
         },
         onError: (error) => {
           toast.error(error?.error?.message ?? "Invalid code");

@@ -7,7 +7,17 @@ import { Fingerprint } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 
-export default function PasskeyAuth({ lastLogin, loading, setLoading }: { lastLogin: string, loading: boolean, setLoading: (loading: boolean) => void }) {
+export default function PasskeyAuth({
+    lastLogin,
+    loading,
+    setLoading,
+    callbackUrl = "/dashboard",
+}: {
+    lastLogin: string;
+    loading: boolean;
+    setLoading: (loading: boolean) => void;
+    callbackUrl?: string;
+}) {
     const [passkeyLoading, setPasskeyLoading] = useState(false);
 
     const handlePasskeySignIn = async () => {
@@ -15,14 +25,17 @@ export default function PasskeyAuth({ lastLogin, loading, setLoading }: { lastLo
         setPasskeyLoading(true);
 
         try {
-            const { error } = await authClient.signIn.passkey();
+            const { data, error } = await authClient.signIn.passkey();
             if (error) {
                 toast.error(error.message || "Passkey authentication failed");
                 setLoading(false);
                 setPasskeyLoading(false);
+            } else if ((data as { twoFactorRedirect?: boolean } | null)?.twoFactorRedirect) {
+                // Better Auth twoFactorClient handles navigation to /two-factor
+                return;
             } else {
                 onIdentityChange();
-                window.location.assign("/dashboard");
+                window.location.assign(callbackUrl);
             }
         } catch (err) {
             toast.error("An unexpected error occurred during passkey sign in");

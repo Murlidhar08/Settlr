@@ -5,6 +5,7 @@ import {
   deleteTransaction,
   getCashbookTransactions,
   getTransactionDetail,
+  moveTransaction,
 } from "@/actions/transaction.actions";
 import { useSession } from "@/lib/auth/auth-client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -97,6 +98,36 @@ export const useDeleteTransaction = () => {
       queryClient.invalidateQueries({ queryKey: ["accounts-distribution"] });
       queryClient.invalidateQueries({ queryKey: ["party-transactions"] });
       queryClient.invalidateQueries({ queryKey: ["account-transactions"] });
+    },
+  });
+};
+
+export const useMoveTransaction = () => {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (vars: {
+      transactionId: string;
+      fromAccountId: string;
+      toAccountId: string;
+    }) => moveTransaction(vars),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({
+        queryKey: QUERY_KEYS.transaction.detail(variables.transactionId),
+      });
+      queryClient.invalidateQueries({
+        queryKey: QUERY_KEYS.financialAccount.all,
+      });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.cashbook.all });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.parties.all });
+      queryClient.invalidateQueries({ queryKey: ["dashboard-summary"] });
+      queryClient.invalidateQueries({ queryKey: ["budget-insights"] });
+      queryClient.invalidateQueries({ queryKey: ["accounts-distribution"] });
+      queryClient.invalidateQueries({ queryKey: ["party-transactions"] });
+      queryClient.invalidateQueries({ queryKey: ["party-detail"] });
+      queryClient.invalidateQueries({ queryKey: ["account-transactions"] });
+      queryClient.invalidateQueries({ queryKey: ["account-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["financial-account"] });
     },
   });
 };

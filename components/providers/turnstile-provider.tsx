@@ -43,6 +43,3 @@ export function TurnstileProvider({
     </TurnstileContext.Provider>
   );
 }
-
-// Backward compatibility alias
-export { TurnstileProvider as ReCaptchaProvider };

@@ -95,7 +95,7 @@ export default function GeneralTab({ user }: GeneralTabProps) {
             </Card>
 
             {/* Additional Information */}
-            {user.occupation || user.address && (
+            {(user.occupation || user.address) && (
                 <Card className="p-8 rounded-[2rem] border-border/40 bg-card/45 backdrop-blur-md shadow-lg overflow-hidden relative transition-all duration-300 hover:shadow-xl hover:border-amber-500/20">
                     <div className="absolute top-0 left-0 w-1.5 h-full bg-amber-500/30" />
                     <h3 className="text-sm font-black text-foreground/80 uppercase tracking-[0.2em] mb-8 flex items-center gap-3">

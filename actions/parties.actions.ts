@@ -15,6 +15,8 @@ export async function getPartyDetails(partyId: string) {
       id: true,
       name: true,
       contactNo: true,
+      color: true,
+      textColor: true,
       isActive: true,
       financialAccounts: {
         select: { id: true, partyType: true },
@@ -61,6 +63,8 @@ export async function getPartyList(type: PartyType, search?: string, includeInac
       name: true,
       contactNo: true,
       profileUrl: true,
+      color: true,
+      textColor: true,
       isActive: true,
     },
     orderBy: { name: "asc" }
@@ -128,6 +132,8 @@ export async function getPartyList(type: PartyType, search?: string, includeInac
       name: party.name,
       contactNo: party.contactNo,
       profileUrl: party.profileUrl,
+      color: party.color,
+      textColor: party.textColor,
       isActive: party.isActive,
       amount: Number(balance.toFixed(2)),
     };
@@ -191,8 +197,10 @@ export async function updateParty(partyId: string, partyData: Partial<PartyInput
           businessId
         },
         data: {
-          name: partyData.name,
-          contactNo: partyData.contactNo,
+          ...(partyData.name !== undefined ? { name: partyData.name } : {}),
+          ...(partyData.contactNo !== undefined ? { contactNo: partyData.contactNo } : {}),
+          ...(partyData.color !== undefined ? { color: partyData.color } : {}),
+          ...(partyData.textColor !== undefined ? { textColor: partyData.textColor } : {}),
         },
       });
 

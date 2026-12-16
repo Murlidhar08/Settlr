@@ -6,14 +6,24 @@ import { signInWithDiscord } from "@/lib/auth/auth-client";
 import Image from "next/image";
 import { useState } from "react";
 
-export default function DiscordAuth({ lastLogin, loading, setLoading }: { lastLogin: string, loading: boolean, setLoading: (loading: boolean) => void }) {
+export default function DiscordAuth({
+    lastLogin,
+    loading,
+    setLoading,
+    callbackUrl,
+}: {
+    lastLogin: string;
+    loading: boolean;
+    setLoading: (loading: boolean) => void;
+    callbackUrl?: string;
+}) {
     const [discordLoading, setDiscordLoading] = useState(false);
 
     const handleDiscordLogin = async () => {
         setLoading(true);
         setDiscordLoading(true)
         try {
-            await signInWithDiscord();
+            await signInWithDiscord(callbackUrl);
         } catch (err) {
             console.error(err);
             setDiscordLoading(false)

@@ -26,7 +26,8 @@ interface MobileBottomNavProps {
 
 export default function MobileBottomNav({ navPropItems }: MobileBottomNavProps) {
     const pathname = usePathname();
-    const navItems = navPropItems ?? useNavItems();
+    const defaultNavItems = useNavItems();
+    const navItems = navPropItems ?? defaultNavItems;
     const { isMobileOpen, setIsMobileOpen } = useSidebar();
     const { data: version } = useAppVersion();
 
