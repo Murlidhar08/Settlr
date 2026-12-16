@@ -218,7 +218,7 @@ export function ChangePartyColorModal({
                     )}
                     style={{ backgroundColor: color }}
                   >
-                    {isSelected && <Check size={14} className="text-white stroke-[3]" />}
+                    {isSelected && <Check size={14} className="text-white stroke-3" />}
                   </button>
                 )
               })}
@@ -264,7 +264,7 @@ export function ChangePartyColorModal({
                     {isSelected && (
                       <Check
                         size={14}
-                        className={cn("stroke-[3]", isLight ? "text-slate-900" : "text-white")}
+                        className={cn("stroke-3", isLight ? "text-slate-900" : "text-white")}
                       />
                     )}
                   </button>

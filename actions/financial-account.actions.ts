@@ -21,7 +21,15 @@ export async function getFinancialAccounts(includeInactive: boolean = false) {
     }
 
     return await prisma.financialAccount.findMany({
-        where
+        where,
+        include: {
+            party: {
+                select: {
+                    id: true,
+                    name: true,
+                },
+            },
+        },
     });
 }
 

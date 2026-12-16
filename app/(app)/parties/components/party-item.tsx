@@ -89,7 +89,6 @@ const PartyItem = ({
         <div className="min-w-0 flex-1 space-y-0.5">
           <p
             className="truncate font-black text-lg tracking-tight group-hover:text-primary transition-colors"
-            style={textColor ? { color: textColor } : undefined}
           >
             {name}
           </p>
