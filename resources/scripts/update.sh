@@ -3,12 +3,12 @@
 set -Eeuo pipefail
 
 # ==========================================
-# Docker Image Updater - Property Hub
+# Docker Image Updater - Next Template
 # ==========================================
 
 # Add image names separated by spaces.
 IMAGES=(
-    "chavda2772/property-hub:latest"
+    "chavda2772/next-template:latest"
     "chavda2772/prisma-studio:latest"
 )
 

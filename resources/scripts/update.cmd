@@ -1,14 +1,13 @@
-```bat
 @echo off
 setlocal EnableExtensions EnableDelayedExpansion
 
 REM ==========================================
-REM Docker Image Updater - Property Hub
+REM Docker Image Updater - Next Template
 REM ==========================================
 
 REM Add all Docker images to check here.
 REM Separate image names with spaces.
-set "IMAGES=chavda2772/property-hub:latest chavda2772/prisma-studio:latest"
+set "IMAGES=chavda2772/next-template:latest chavda2772/prisma-studio:latest"
 
 REM ==========================================
 REM Start
@@ -206,4 +205,3 @@ docker compose ps
 echo.
 pause
 endlocal
-```

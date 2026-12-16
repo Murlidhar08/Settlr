@@ -37,10 +37,30 @@ const SECURITY_HEADERS: Record<string, string> = {
 
 /**
  * Escapes regex special characters and translates wildcard patterns safely.
+ * Restricts wildcards to hostname/port characters so slashes, userinfo, and query delimiters cannot be smuggled.
  */
 function wildcardToRegex(pattern: string): RegExp {
-  const escaped = pattern.replace(/[.+?^${}()|[\]\\]/g, "\\$&").replace(/\*/g, ".*");
+  const escaped = pattern
+    .trim()
+    .replace(/\/+$/, "")
+    .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
+    .replace(/\*/g, "[a-zA-Z0-9.-]+");
   return new RegExp(`^${escaped}$`);
+}
+
+const VALID_HOST_HEADER_REGEX = /^(?:\[[0-9a-fA-F:]+\]|[a-zA-Z0-9.-]+)(?::\d{1,5})?$/;
+const LOOPBACK_HOST_REGEX = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d{1,5})?$/i;
+
+function normalizeHttpOrigin(candidate: string): string | null {
+  try {
+    const parsed = new URL(candidate);
+    if (parsed.protocol !== "http:" && parsed.protocol !== "https:") {
+      return null;
+    }
+    return parsed.origin;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -51,22 +71,49 @@ function isValidOrigin(request: NextRequest): boolean {
   const referer = request.headers.get("referer");
   const host = request.headers.get("host");
 
-  if (!host) return false;
+  if (!host || !VALID_HOST_HEADER_REGEX.test(host)) return false;
 
-  const allowedOrigins = [
-    `http://${host}`,
-    `https://${host}`,
+  const configuredEntries = [
     process.env.BETTER_AUTH_URL,
-    ...(process.env.BETTER_AUTH_TRUSTED_ORIGINS ? process.env.BETTER_AUTH_TRUSTED_ORIGINS.split(",") : []),
+    ...(process.env.BETTER_AUTH_TRUSTED_ORIGINS
+      ? process.env.BETTER_AUTH_TRUSTED_ORIGINS.split(",").map((entry) => entry.trim())
+      : []),
   ].filter(Boolean) as string[];
 
-  const matchesAllowed = (candidate: string) => {
-    return allowedOrigins.some((allowed) => {
-      if (allowed.includes("*")) {
-        return wildcardToRegex(allowed).test(candidate);
+  const exactAllowedOrigins = new Set<string>();
+  const wildcardPatterns: string[] = [];
+
+  for (const entry of configuredEntries) {
+    if (entry.includes("*")) {
+      wildcardPatterns.push(entry);
+    } else {
+      const normalized = normalizeHttpOrigin(entry);
+      if (normalized) {
+        exactAllowedOrigins.add(normalized);
       }
-      return candidate === allowed;
-    });
+    }
+  }
+
+  // Allow loopback hosts in non-production (or fallback only if no configured origins exist)
+  if (
+    configuredEntries.length === 0 ||
+    (process.env.NODE_ENV !== "production" && LOOPBACK_HOST_REGEX.test(host))
+  ) {
+    const httpHost = normalizeHttpOrigin(`http://${host}`);
+    const httpsHost = normalizeHttpOrigin(`https://${host}`);
+    if (httpHost) exactAllowedOrigins.add(httpHost);
+    if (httpsHost) exactAllowedOrigins.add(httpsHost);
+  }
+
+  const matchesAllowed = (candidate: string) => {
+    const normalizedCandidate = normalizeHttpOrigin(candidate);
+    if (!normalizedCandidate) return false;
+
+    if (exactAllowedOrigins.has(normalizedCandidate)) {
+      return true;
+    }
+
+    return wildcardPatterns.some((pattern) => wildcardToRegex(pattern).test(normalizedCandidate));
   };
 
   // If Origin header is present, check against allowed list
@@ -76,12 +123,8 @@ function isValidOrigin(request: NextRequest): boolean {
 
   // If Referer is present instead, ensure it matches an allowed origin
   if (referer) {
-    try {
-      const refererOrigin = new URL(referer).origin;
-      return matchesAllowed(refererOrigin);
-    } catch {
-      return false;
-    }
+    const refererOrigin = normalizeHttpOrigin(referer);
+    return refererOrigin ? matchesAllowed(refererOrigin) : false;
   }
 
   // Fail closed for mutating state-changing methods without origin or referer

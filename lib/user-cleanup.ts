@@ -9,6 +9,10 @@ import { prisma } from "@/lib/prisma/prisma";
  */
 export async function deleteUserPhysicalFiles(userId: string) {
     try {
+        if (!userId || userId.includes("/") || userId.includes("\\") || userId.includes("..") || userId.includes("\0")) {
+            return;
+        }
+
         const user = await prisma.user.findUnique({
             where: { id: userId },
             select: {
@@ -21,24 +25,31 @@ export async function deleteUserPhysicalFiles(userId: string) {
 
         if (!user) return;
 
-        // Delete profile image file if stored locally
+        // Only delete local profile image if path strictly matches this user's own avatar
         if (user.image && !user.image.startsWith("http")) {
-            const oldRelativePath = user.image.replace("/api/files/", "").split("?")[0];
-            try {
-                await deleteFile(oldRelativePath);
-            } catch (e) {
-                console.error("Failed to delete user profile image during cleanup:", e);
+            const oldRelativePath = user.image.replace(/^\/api\/files\//, "").split("?")[0];
+            const safeUserIdPattern = userId.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const avatarPattern = new RegExp(`^profile\\/${safeUserIdPattern}\\.(png|jpg|jpeg|webp)$`, "i");
+            if (avatarPattern.test(oldRelativePath)) {
+                try {
+                    await deleteFile(oldRelativePath);
+                } catch (e) {
+                    console.error("Failed to delete user profile image during cleanup:", e);
+                }
             }
         }
 
-        // Delete user document files stored locally
+        // Delete user document files stored locally within this user's own document directory
         if (user.userDocuments && user.userDocuments.length > 0) {
+            const expectedPrefix = `document/${userId}/`;
             for (const doc of user.userDocuments) {
-                const docRelativePath = doc.documentRelativePath.replace("/api/files/", "").split("?")[0];
-                try {
-                    await deleteFile(docRelativePath);
-                } catch (e) {
-                    console.error("Failed to delete user document file during cleanup:", e);
+                const docRelativePath = doc.documentRelativePath.replace(/^\/api\/files\//, "").split("?")[0];
+                if (docRelativePath.startsWith(expectedPrefix)) {
+                    try {
+                        await deleteFile(docRelativePath);
+                    } catch (e) {
+                        console.error("Failed to delete user document file during cleanup:", e);
+                    }
                 }
             }
         }

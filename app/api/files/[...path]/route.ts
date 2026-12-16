@@ -80,6 +80,10 @@ export async function GET(
     if (!fs.existsSync(absolutePath)) {
       throw new NotFoundError("File not found");
     }
+    const stat = fs.statSync(absolutePath);
+    if (!stat.isFile()) {
+      throw new NotFoundError("File not found");
+    }
 
     // Authorization checks (C-4 & N-1):
     // 1. Profile avatars (profile/<filename>) are accessible to active authenticated users
@@ -115,7 +119,6 @@ export async function GET(
     // If svg or not in previewable set, force attachment download
     const disposition = (PREVIEWABLE_EXTENSIONS.has(extension) && extension !== "svg") ? "inline" : "attachment";
 
-    const stat = fs.statSync(absolutePath);
     const nodeStream = fs.createReadStream(absolutePath);
     const webStream = new ReadableStream({
       start(controller) {

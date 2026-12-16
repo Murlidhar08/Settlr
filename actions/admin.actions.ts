@@ -64,11 +64,12 @@ export async function updateUserStatus(userId: string, status: UserStatus) {
 
     const isBanning = status === UserStatus.banned;
     const isSuspended = status === UserStatus.suspended;
+    const isDisabling = status !== UserStatus.approved;
 
     // N-4: Prevent self-lockout or disabling the last active admin
-    if (isBanning || isSuspended) {
+    if (isDisabling) {
         if (actor.id === userId) {
-            throw new ForbiddenError("Cannot ban or suspend your own account");
+            throw new ForbiddenError("Cannot ban, suspend, or disable your own account");
         }
         await assertNotLastAdmin(userId);
     }
@@ -81,8 +82,8 @@ export async function updateUserStatus(userId: string, status: UserStatus) {
         }
     });
 
-    // Invalidate active sessions immediately on ban or suspend
-    if (isBanning || isSuspended) {
+    // Invalidate active sessions immediately when user is banned, suspended, or reverted to pendingapproval
+    if (isDisabling) {
         await prisma.session.deleteMany({
             where: { userId }
         }).catch(() => {});
