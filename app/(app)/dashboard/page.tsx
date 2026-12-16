@@ -77,7 +77,6 @@ export default async function Page() {
       </div>
 
       <AddTransactionButton />
-      <MobileNav />
     </>
   );
 }

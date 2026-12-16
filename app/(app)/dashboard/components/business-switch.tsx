@@ -4,7 +4,7 @@ import {
   switchBusiness
 } from "@/actions/business.actions"
 import { Button } from "@/components/ui/button"
-import LoadingText from "@/components/ui/loading-text"
+import LoadingText from "@/components/app/loading-text"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { getSession, useSession } from "@/lib/auth/auth-client"
 import { tran } from "@/lib/languages/i18n"
