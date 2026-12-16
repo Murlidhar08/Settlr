@@ -267,6 +267,8 @@ model Party {
   name              String
   contactNo         String?
   profileUrl        String?
+  color             String?
+  textColor         String?            @map("text_color")
   businessId        String
   isActive          Boolean            @default(true)
   createdAt         DateTime           @default(now())

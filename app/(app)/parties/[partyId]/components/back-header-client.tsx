@@ -14,11 +14,12 @@ import {
 } from "@/components/ui/alert-dialog"
 import { useDeleteParty } from "@/tanstacks/parties"
 import { useQueryClient } from "@tanstack/react-query"
-import { Pencil, ShieldAlert, Trash2 } from "lucide-react"
+import { Palette, Pencil, ShieldAlert, Trash2 } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
 import { toast } from "sonner"
 import { AddPartiesModal } from "../../components/add-parties-modal"
+import { ChangePartyColorModal } from "../../components/change-party-color-modal"
 
 export default function BackHeaderClient({ party }: { party: any }) {
   const router = useRouter()
@@ -26,6 +27,7 @@ export default function BackHeaderClient({ party }: { party: any }) {
   const deletePartyMutation = useDeleteParty()
   const [isDeleting, setIsDeleting] = useState(false)
   const [isEditing, setIsEditing] = useState(false)
+  const [isChangingColor, setIsChangingColor] = useState(false)
 
   const handleDelete = async () => {
     deletePartyMutation.mutate(party.id, {
@@ -50,6 +52,12 @@ export default function BackHeaderClient({ party }: { party: any }) {
         backUrl='/parties'
         showProfile={false}
         menuItems={[
+          {
+            icon: <Palette size={18} />,
+            label: "Change Color",
+            onClick: () => setIsChangingColor(true),
+            destructive: false
+          },
           {
             icon: <Pencil size={18} />,
             label: "Edit",
@@ -87,6 +95,13 @@ export default function BackHeaderClient({ party }: { party: any }) {
         partyData={party}
         openInternal={isEditing}
         setOpenInternal={setIsEditing}
+      />
+
+      {/* Change Color Modal */}
+      <ChangePartyColorModal
+        party={party}
+        open={isChangingColor}
+        onOpenChange={setIsChangingColor}
       />
 
       {/* Delete Confirmation */}
