@@ -9,13 +9,20 @@ export const APP = {
     DESCRIPTION: "Settlr for managing personal finance",
 
     // Captcha
-    HIDE_CAPTCHA: true
+    HIDE_CAPTCHA: true,
+
+    // Docker
+    DOCKER_IMAGE: "chavda2772/settlr",
 }
 
 // Sidebar for mobile devices
 export const DEFAULT_CONFIG = {
+    // Sidebar for mobile devices
     SLIDE_NAV: false,
     BOTTOM_NAV: true,
+
+    // Contact details
+    SUPPORT_EMAIL: "support@murlidharproperty.in"
 }
 
 /**

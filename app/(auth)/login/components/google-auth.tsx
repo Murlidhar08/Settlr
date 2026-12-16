@@ -6,12 +6,23 @@ import { signInWithGoogle } from "@/lib/auth/auth-client";
 import Image from "next/image";
 import { useState } from "react";
 
-export default function GoogleAuth({ lastLogin, loading, setLoading }: { lastLogin: string, loading: boolean, setLoading: (loading: boolean) => void }) {
+export default function GoogleAuth({
+    lastLogin,
+    loading,
+    setLoading,
+    callbackUrl,
+}: {
+    lastLogin: string;
+    loading: boolean;
+    setLoading: (loading: boolean) => void;
+    callbackUrl?: string;
+}) {
     const [googleLoading, setGoogleLoading] = useState(false);
     const handleGoogle = async () => {
         setLoading(true);
+        setGoogleLoading(true);
         try {
-            await signInWithGoogle();
+            await signInWithGoogle(callbackUrl);
         } catch (err) {
             console.error(err);
             setGoogleLoading(false);

@@ -1,4 +1,4 @@
-import { getOrGenerateSetupToken, isSetupRequired } from "@/lib/setup";
+import { isSetupRequired } from "@/lib/setup";
 import { redirect } from "next/navigation";
 import SetupForm from "./components/setup-form";
 

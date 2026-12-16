@@ -9,6 +9,7 @@ import AuthCenterLayout from "@/components/layout/auth-layout";
 import { itemVariants } from "@/lib/animations";
 import { authClient } from "@/lib/auth/auth-client";
 import { ERROR_PAGES_COPY } from "@/lib/config/auth-error-copy";
+import { DEFAULT_CONFIG } from "@/lib/config/repo";
 import { UserStatus } from "@/lib/generated/prisma/enums";
 
 function BannedAccountContent() {
@@ -83,7 +84,7 @@ function BannedAccountContent() {
 
                     <div className="space-y-4">
                         <a
-                            href="mailto:support@company.com"
+                            href={`mailto:${DEFAULT_CONFIG.SUPPORT_EMAIL}`}
                             className="w-full h-13 flex items-center justify-center gap-3 rounded-2xl font-bold text-sm bg-muted/40 hover:bg-muted text-foreground border border-border/50 hover:border-border transition-all duration-300 active:scale-98"
                         >
                             <Mail size={18} className="text-muted-foreground" />

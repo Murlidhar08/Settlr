@@ -36,7 +36,7 @@ export function AdminDashboardContent() {
   } = useAdminDashboardState();
   const { data: sessionData } = useSession();
 
-  if (isFetching || isLoading) {
+  if (isLoading || (!data && isFetching)) {
     return <AdminDashboardSkeleton />;
   }
 

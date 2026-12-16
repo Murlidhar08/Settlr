@@ -265,7 +265,7 @@ export default function ProfileAvatar() {
 
                 <DropdownMenuItem
                     onClick={() => router.push("/signout")}
-                    className="cursor-pointer py-2 px-2.5 rounded-lg text-xs font-medium text-muted-foreground hover:bg-accent/80 focus:bg-accent transition-colors"
+                    className="cursor-pointer py-2 px-2.5 rounded-lg text-xs font-medium hover:bg-accent/80 focus:bg-accent transition-colors"
                 >
                     <Users className="h-4 w-4 mr-2 text-muted-foreground" />
                     <span>{tran("profile.accounts")}</span>
@@ -277,7 +277,7 @@ export default function ProfileAvatar() {
                 <DropdownMenuItem
                     onClick={handleSignOutSingle}
                     disabled={isSigningOut}
-                    className="cursor-pointer py-2 px-2.5 rounded-lg text-xs font-medium text-destructive focus:text-destructive hover:bg-destructive/10 focus:bg-destructive/10 transition-colors"
+                    className="cursor-pointer py-2 px-2.5 rounded-lg text-xs font-medium text-destructive focus:text-destructive hover:bg-destructive/10 focus:bg-destructive/70 transition-colors"
                 >
                     <LogOut className="h-4 w-4 mr-2 text-destructive" />
                     <span>{isSigningOut ? "Signing out..." : "Sign out"}</span>

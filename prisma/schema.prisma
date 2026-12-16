@@ -196,17 +196,8 @@ model UserSettings {
 }
 
 model AppConfig {
-  id                  String   @id @default("singleton")
-  smtpHost            String?
-  smtpPort            Int?     @default(587)
-  smtpUser            String?
-  smtpPass            String?
-  smtpSecure          Boolean? @default(false)
-  fromEmail           String?
-  googleClientId      String?
-  googleClientSecret  String?
-  discordClientId     String?
-  discordClientSecret String?
+  id    String  @id
+  value String?
 
   @@map("app_config")
 }

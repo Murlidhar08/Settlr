@@ -298,7 +298,7 @@ export function AuthCenterLayout({
     >
       <div
         className={cn(
-          "h-screen w-full flex flex-col lg:flex-row select-none bg-background overflow-hidden relative",
+          "h-dvh w-full flex flex-col lg:flex-row select-none bg-background overflow-hidden relative",
           className
         )}
       >

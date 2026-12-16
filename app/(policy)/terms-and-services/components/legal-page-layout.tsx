@@ -21,7 +21,7 @@ import { toast } from "sonner";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { APP } from "@/lib/config/repo";
+import { APP, DEFAULT_CONFIG } from "@/lib/config/repo";
 
 export interface LegalSection {
   id: string;
@@ -346,7 +346,7 @@ export function LegalPageLayout({
               </p>
               <div className="pt-2">
                 <a
-                  href="mailto:legal@example.com"
+                  href={`mailto:${DEFAULT_CONFIG.SUPPORT_EMAIL}`}
                   className="inline-flex items-center gap-2 text-sm font-bold text-primary hover:underline"
                 >
                   Contact Legal Department &rarr;

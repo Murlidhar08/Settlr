@@ -7,6 +7,11 @@ on:
         description: "Specific version to release (defaults to package.json version)"
         required: false
         type: string
+      create_branch:
+        description: "Create version branch"
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -65,6 +70,7 @@ jobs:
             ${{ env.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:latest
 
       - name: Create Version Branch
+        if: ${{ inputs.create_branch }}
         run: |
           VERSION="${{ steps.version.outputs.version }}"
           if [[ "$VERSION" =~ ^v ]]; then
@@ -87,9 +93,13 @@ jobs:
           else
             BRANCH_NAME="v$VERSION"
           fi
-          echo "## Docker Image Published & Version Branch Created 🚀" >> $GITHUB_STEP_SUMMARY
+          echo "## Docker Image Published 🚀" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "- Version: \`$VERSION\`" >> $GITHUB_STEP_SUMMARY
-          echo "- Branch created: \`$BRANCH_NAME\`" >> $GITHUB_STEP_SUMMARY
+          if [ "${{ inputs.create_branch }}" = "true" ]; then
+            echo "- Branch created: \`$BRANCH_NAME\`" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "- Branch created: Skipped" >> $GITHUB_STEP_SUMMARY
+          fi
           echo "- Version tag: \`${{ env.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:$VERSION\`" >> $GITHUB_STEP_SUMMARY
           echo "- Latest tag: \`${{ env.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:latest\`" >> $GITHUB_STEP_SUMMARY

@@ -1,4 +1,4 @@
-import { APP } from "@/lib/config/repo";
+import { APP, DEFAULT_CONFIG } from "@/lib/config/repo";
 import type { Metadata } from "next";
 import { LegalPageLayout, type LegalSection } from "./components/legal-page-layout";
 
@@ -178,7 +178,7 @@ export default function TermsAndServicesPage() {
           </p>
           <div className="p-4 rounded-2xl bg-card border border-border/50 text-sm font-medium space-y-1">
             <p><strong>{appName} Legal &amp; Governance Office</strong></p>
-            <p className="text-muted-foreground">Email: <a href="mailto:legal@example.app" className="text-primary hover:underline">legal@example.app</a></p>
+            <p className="text-muted-foreground">Email: <a href={`mailto:${DEFAULT_CONFIG.SUPPORT_EMAIL}`} className="text-primary hover:underline">{DEFAULT_CONFIG.SUPPORT_EMAIL}</a></p>
             <p className="text-muted-foreground">Platform Terms Version: 1.0 (Enterprise Release)</p>
           </div>
         </>

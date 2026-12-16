@@ -17,7 +17,14 @@ import { SignupPolicyStep } from "./signup-policy-step";
 
 type SignupStep = "details" | "policy";
 
-export function SignupForm() {
+interface SignupFormProps {
+  callbackUrl?: string;
+}
+
+export function SignupForm({ callbackUrl }: SignupFormProps) {
+  const loginHref = callbackUrl
+    ? `/login?callbackUrl=${encodeURIComponent(callbackUrl)}`
+    : "/login";
   const [step, setStep] = useState<SignupStep>("details");
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
@@ -36,15 +43,6 @@ export function SignupForm() {
   const turnstileRef = useRef<TurnstileInstance>(null);
   const copy = AUTH_PAGES_COPY.signup;
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
-
-  useEffect(() => {
-    authClient.getSession().then((session) => {
-      if (session.data) {
-        if (session.data.user.banned) router.push("/banned" as any);
-        else router.push("/dashboard" as any);
-      }
-    });
-  }, [router]);
 
   // Debounced username availability check
   useEffect(() => {
@@ -178,7 +176,7 @@ export function SignupForm() {
         toast.success(
           formatCopy("Registration successful! Please check your email for a link to confirm your account.")
         );
-        router.push("/login");
+        router.push(loginHref as any);
       }
     } catch (err) {
       turnstileRef.current?.reset();
@@ -198,7 +196,7 @@ export function SignupForm() {
           <div className="space-y-2 text-center text-sm">
             <p className="text-muted-foreground">
               {"Already have an account?"}{" "}
-              <Link href="/login" className="font-bold text-primary hover:text-primary/80 transition-colors">
+              <Link href={loginHref as any} className="font-bold text-primary hover:text-primary/80 transition-colors">
                 Sign In
               </Link>
             </p>

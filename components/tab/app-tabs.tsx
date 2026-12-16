@@ -21,15 +21,12 @@ import {
 } from "react";
 import { LoadingScreen } from "../loading-screen";
 import { TabItem } from "../navbar/tab-item";
-import {
-    useMobileTabActionsContext,
-    useSetMobileTabConfig,
-} from "../providers/mobile-tab-provider";
 
 interface AppTabsProps {
     tabs: TabItem[];
     defaultTab?: string;
     className?: string;
+    onTabChange?: (tabId: string) => void;
 }
 
 const SPRING_TRANSITION = {
@@ -42,6 +39,7 @@ export default function AppTabs({
     tabs,
     defaultTab,
     className = "w-full",
+    onTabChange,
 }: AppTabsProps) {
     const [activeTab, setActiveTab] = useState<string>(
         defaultTab || (tabs && tabs.length > 0 ? tabs[0].id : "")
@@ -57,6 +55,7 @@ export default function AppTabs({
                 const tabId = rawHash.split("?")[0];
                 if (tabId && tabs.some((tab) => tab.id === tabId)) {
                     setActiveTab(tabId);
+                    onTabChange?.(tabId);
                 }
             }
         };
@@ -64,29 +63,13 @@ export default function AppTabs({
         handleHashChange();
         window.addEventListener("hashchange", handleHashChange);
         return () => window.removeEventListener("hashchange", handleHashChange);
-    }, [tabs]);
+    }, [tabs, onTabChange]);
 
     const handleTabChange = useCallback((value: string) => {
         setActiveTab(value);
+        onTabChange?.(value);
         window.history.replaceState(null, "", `#${value}`);
-    }, []);
-
-    const mobileTabActions = useMobileTabActionsContext();
-    const hasMobileTab = Boolean(mobileTabActions);
-
-    const tabNavItems = useMemo(
-        () =>
-            tabs.map((tab) => ({
-                id: tab.id,
-                label: tab.label,
-                icon: tab.icon,
-                badgeCount: tab.badgeCount,
-                hidden: tab.hidden,
-                href: `#${tab.id}`,
-                active: activeTab === tab.id,
-            })),
-        [tabs, activeTab]
-    );
+    }, [onTabChange]);
 
     // Active tab item reference for mobile dropdown
     const activeTabItem = useMemo(

@@ -1,7 +1,7 @@
 import type { SystemUpdateStatus, TriggerUpdateResult } from "@/types/admin-dashboard";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { BRANCH, DEFAULT_REPO } from "../config/repo";
+import { APP, BRANCH, DEFAULT_REPO } from "../config/repo";
 
 /**
  * Normalizes any GitHub repo string (full URL, git@ URL, or owner/repo) to 'owner/repo'.
@@ -69,15 +69,126 @@ interface VersionCandidate {
 }
 
 /**
- * Checks GitHub for the latest version across Releases, Tags, Version Branches,
- * and remote package.json.
- * If fetching fails, captures and surfaces the exact error rather than predicting
- * or defaulting to the current version.
+ * Normalizes a Docker image reference into 'namespace/repository' for Docker Hub API.
+ * Official single-segment images (e.g. "nginx") map to "library/nginx".
+ */
+function normalizeDockerImage(rawImage: string): { namespace: string; repository: string } | null {
+  const cleaned = rawImage
+    .trim()
+    .replace(/^['"]|['"]$/g, "")
+    .replace(/^https?:\/\/hub\.docker\.com\/r\//i, "")
+    .split(":")[0]
+    .replace(/^\/+|\/+$/g, "");
+
+  if (!cleaned) return null;
+
+  const parts = cleaned.split("/").filter(Boolean);
+  if (parts.length === 1) {
+    return { namespace: "library", repository: parts[0] };
+  }
+  if (parts.length >= 2) {
+    return { namespace: parts[parts.length - 2], repository: parts[parts.length - 1] };
+  }
+  return null;
+}
+
+/**
+ * Checks Docker Hub for the latest semver tag of the configured APP.DOCKER_IMAGE.
+ * Returns null if no image is configured, image is not found, or no semver tags exist.
+ */
+async function checkDockerHubUpdate(
+  errors: string[]
+): Promise<VersionCandidate | null> {
+  const rawImage = APP.DOCKER_IMAGE?.trim();
+  if (!rawImage) return null;
+
+  const parsed = normalizeDockerImage(rawImage);
+  if (!parsed) return null;
+
+  const dockerToken = process.env.DOCKER_TOKEN?.trim();
+  const headers: Record<string, string> = {
+    "User-Agent": "auth-template-AutoUpdate/1.0",
+    Accept: "application/json",
+  };
+
+  if (dockerToken) {
+    headers.Authorization = `Bearer ${dockerToken}`;
+  }
+
+  try {
+    const res = await fetch(
+      `https://hub.docker.com/v2/repositories/${encodeURIComponent(parsed.namespace)}/${encodeURIComponent(parsed.repository)}/tags?page_size=25`,
+      { headers, cache: "no-store" }
+    );
+
+    if (!res.ok) {
+      if (res.status !== 404) {
+        errors.push(`Docker Hub returned status ${res.status}`);
+      }
+      return null;
+    }
+
+    const data = (await res.json()) as {
+      results?: Array<{
+        name?: string;
+        last_updated?: string;
+        tag_last_pushed?: string;
+      }>;
+    };
+
+    const dockerCandidates: VersionCandidate[] = [];
+    for (const tag of data.results || []) {
+      const clean = tag.name?.replace(/^v/, "").trim();
+      if (clean && /^\d+(\.\d+)+/.test(clean)) {
+        dockerCandidates.push({
+          version: clean,
+          source: "Docker Hub",
+          publishedAt: tag.tag_last_pushed || tag.last_updated,
+        });
+      }
+    }
+
+    if (dockerCandidates.length === 0) {
+      return null;
+    }
+
+    dockerCandidates.sort((a, b) => compareSemver(b.version, a.version));
+    return dockerCandidates[0];
+  } catch (err) {
+    errors.push(err instanceof Error ? err.message : "Failed to fetch Docker Hub tags");
+    return null;
+  }
+}
+
+/**
+ * Checks Docker Hub first for the latest version; if no Docker image or version
+ * tag is found, falls back to GitHub (package.json, Releases, Tags, Version Branches).
  */
 export async function checkForUpdates(): Promise<SystemUpdateStatus> {
   const repo = normalizeRepo(DEFAULT_REPO);
   const currentVersion = getLocalPackageVersion();
   const hasWebhook = Boolean(process.env.UPDATE_WEBHOOK_URL?.trim().length);
+
+  const errors: string[] = [];
+
+  // 0. Check Docker Hub first
+  const dockerCandidate = await checkDockerHubUpdate(errors);
+  if (dockerCandidate) {
+    const hasUpdate = compareSemver(dockerCandidate.version, currentVersion) > 0;
+    const latestVersion = compareSemver(dockerCandidate.version, currentVersion) >= 0
+      ? dockerCandidate.version
+      : currentVersion;
+
+    return {
+      currentVersion,
+      latestVersion,
+      hasUpdate,
+      publishedAt: dockerCandidate.publishedAt,
+      checkedAt: new Date().toISOString(),
+      hasWebhook,
+      source: dockerCandidate.source,
+    };
+  }
 
   const headers: Record<string, string> = {
     "User-Agent": "auth-template-AutoUpdate/1.0",
@@ -89,7 +200,6 @@ export async function checkForUpdates(): Promise<SystemUpdateStatus> {
   }
 
   const candidates: VersionCandidate[] = [];
-  const errors: string[] = [];
 
   // 1. Check GitHub Latest Release
   try {

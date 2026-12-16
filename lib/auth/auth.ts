@@ -25,6 +25,7 @@ import { getResetPasswordEmailHtml } from "../templates/email-reset-password";
 import { getVerificationEmailHtml } from "../templates/email-verification";
 import { toSlug } from "../utils";
 import { APP } from "@/lib/config/repo";
+import { buildLoginUrl } from "./redirect";
 
 /**
  * Generates an HMAC signature for authenticating internal admin setup calls.
@@ -466,14 +467,16 @@ export const getServerSession = async () => {
 };
 
 /**
- * Retrieves the current session and redirects to /login if unauthenticated.
+ * Retrieves the current session and redirects to /login (preserving requested URL) if unauthenticated.
  * Recommended for Server Components and protected pages.
  */
 export const getUserSession = async () => {
   const session = await getServerSession();
 
   if (session == null) {
-    redirect("/login" as any);
+    const reqHeaders = await headers();
+    const targetUrl = reqHeaders.get("x-current-url") || reqHeaders.get("x-pathname");
+    redirect(buildLoginUrl(targetUrl) as any);
   }
 
   return session;
