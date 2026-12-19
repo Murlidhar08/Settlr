@@ -7,19 +7,17 @@ import { CashbookList } from "./cashbook-list"
 
 interface CashbookContentProps {
   search?: string
-  category?: string
   startDate?: string
   endDate?: string
 }
 
 export function CashbookContent({
   search,
-  category,
   startDate,
   endDate
 }: CashbookContentProps) {
 
-  const { data, isLoading } = useCashbook({ search, category, startDate, endDate });
+  const { data, isLoading } = useCashbook({ search, startDate, endDate });
 
   const transactions = data?.transactions ?? []
   const totalIn = data?.totalIn ?? 0
