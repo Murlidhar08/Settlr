@@ -1,13 +1,17 @@
 import { envServer } from "../env.server";
 import { APP } from "@/lib/config/repo";
+import { escapeHtml, escapeHtmlUrl } from "./html-escape";
 
 export function getResetPasswordEmailHtml(
   email: string,
   resetUrl: string
 ): string {
   const primaryColor = "#7c3aed";
-  const appName = APP.NAME;
-  const appUrl = envServer.BETTER_AUTH_URL;
+  const appName = escapeHtml(APP.NAME);
+  const appUrl = escapeHtmlUrl(envServer.BETTER_AUTH_URL);
+  const safeEmail = escapeHtml(email);
+  const safeResetHref = escapeHtmlUrl(resetUrl);
+  const safeResetDisplay = escapeHtml(resetUrl);
 
   return `
   <!DOCTYPE html>
@@ -42,14 +46,14 @@ export function getResetPasswordEmailHtml(
                   Hello,
                 </p>
                 <p style="margin:0 0 24px 0; font-size:16px; line-height:24px; color:#475569;">
-                  We received a request to reset the password for your ${appName} account <strong>${email}</strong>. Click the button below to choose a new password.
+                  We received a request to reset the password for your ${appName} account <strong>${safeEmail}</strong>. Click the button below to choose a new password.
                 </p>
 
                 <!-- Button -->
                 <table width="100%" cellpadding="0" cellspacing="0">
                   <tr>
                     <td align="center" style="padding:10px 0 30px 0;">
-                      <a href="${resetUrl}" style="display:inline-block; padding:14px 32px; background-color:${primaryColor}; color:#ffffff; text-decoration:none; border-radius:12px; font-size:16px; font-weight:600; box-shadow:0 4px 10px rgba(124, 58, 237, 0.25);">
+                      <a href="${safeResetHref}" style="display:inline-block; padding:14px 32px; background-color:${primaryColor}; color:#ffffff; text-decoration:none; border-radius:12px; font-size:16px; font-weight:600; box-shadow:0 4px 10px rgba(124, 58, 237, 0.25);">
                         Reset Password
                       </a>
                     </td>
@@ -60,7 +64,7 @@ export function getResetPasswordEmailHtml(
                   Or copy and paste this link into your browser:
                 </p>
                 <div style="padding:12px; background-color:#f1f5f9; border-radius:8px; font-size:12px; color:${primaryColor}; word-break:break-all; text-align:center; font-family:monospace;">
-                  ${resetUrl}
+                  ${safeResetDisplay}
                 </div>
                 
                 <p style="margin:30px 0 0 0; font-size:14px; line-height:20px; color:#94a3b8; text-align:center;">

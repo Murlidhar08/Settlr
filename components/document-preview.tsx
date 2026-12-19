@@ -31,6 +31,16 @@ export function DocumentPreview({
     const [isLoading, setIsLoading] = useState(true);
 
     const fileUrl = getFileUrl(url);
+    const isSafeUrl = (() => {
+        if (!fileUrl) return false;
+        if (fileUrl.startsWith("/") && !fileUrl.startsWith("//")) return true;
+        try {
+            const parsed = new URL(fileUrl);
+            return parsed.protocol === "http:" || parsed.protocol === "https:";
+        } catch {
+            return false;
+        }
+    })();
 
     // Auto-detect extension if not provided
     const pathname = fileUrl.split('?')[0];
@@ -54,6 +64,7 @@ export function DocumentPreview({
     }, [isOpen, onClose]);
 
     const handleDownload = () => {
+        if (!isSafeUrl) return;
         const link = document.createElement('a');
         link.href = fileUrl;
         link.download = fileName;
@@ -63,8 +74,9 @@ export function DocumentPreview({
     };
 
     const handlePrint = () => {
+        if (!isSafeUrl) return;
         if (isPDF) {
-            const printWindow = window.open(fileUrl, '_blank');
+            const printWindow = window.open(fileUrl, '_blank', 'noopener,noreferrer');
             if (printWindow) {
                 printWindow.print();
             }
@@ -79,33 +91,37 @@ export function DocumentPreview({
             document.body.appendChild(iframe);
 
             const doc = iframe.contentWindow?.document;
-            if (doc) {
-                doc.open();
-                doc.write(`
-                    <html>
-                        <head>
-                            <title>Print - ${fileName}</title>
-                            <style>
-                                body { margin: 0; display: flex; align-items: center; justify-content: center; height: 100vh; }
-                                img { max-width: 100%; max-height: 100%; object-fit: contain; }
-                                @page { margin: 0; }
-                            </style>
-                        </head>
-                        <body>
-                            <img src="${fileUrl}" onload="window.print();" />
-                        </body>
-                    </html>
-                `);
-                doc.close();
+            if (doc && doc.head && doc.body) {
+                const titleEl = doc.createElement("title");
+                titleEl.textContent = `Print - ${fileName}`;
+
+                const styleEl = doc.createElement("style");
+                styleEl.textContent = `
+                    body { margin: 0; display: flex; align-items: center; justify-content: center; height: 100vh; }
+                    img { max-width: 100%; max-height: 100%; object-fit: contain; }
+                    @page { margin: 0; }
+                `;
+
+                const imgEl = doc.createElement("img");
+                imgEl.alt = fileName;
+                imgEl.addEventListener("load", () => {
+                    iframe.contentWindow?.print();
+                });
+                imgEl.src = fileUrl;
+
+                doc.head.replaceChildren(titleEl, styleEl);
+                doc.body.replaceChildren(imgEl);
 
                 iframe.onload = () => {
                     setTimeout(() => {
-                        document.body.removeChild(iframe);
+                        if (iframe.parentNode === document.body) {
+                            document.body.removeChild(iframe);
+                        }
                     }, 1000);
                 };
             }
         } else {
-            window.open(fileUrl, '_blank')?.print();
+            window.open(fileUrl, '_blank', 'noopener,noreferrer')?.print();
         }
     };
 

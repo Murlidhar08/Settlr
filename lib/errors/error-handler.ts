@@ -102,11 +102,12 @@ export function normalizeError(error: unknown): StandardErrorResponse {
   }
 
   // 4. Unknown non-Error throw
+  const isDev = process.env.NODE_ENV === "development";
   return {
     message: "An unknown error occurred",
     code: "UNKNOWN_ERROR",
     statusCode: 500,
-    details: String(error),
+    details: isDev ? String(error) : undefined,
   };
 }
 

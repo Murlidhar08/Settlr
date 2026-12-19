@@ -1,5 +1,6 @@
 import { envServer } from "../env.server";
 import { APP } from "@/lib/config/repo";
+import { escapeHtml, escapeHtmlUrl } from "./html-escape";
 
 export interface TestEmailDetails {
     toEmail: string;
@@ -11,8 +12,12 @@ export interface TestEmailDetails {
 
 export function getTestEmailHtml(details: TestEmailDetails): string {
     const primaryColor = "#7c3aed";
-    const appName = APP.NAME;
-    const appUrl = envServer.BETTER_AUTH_URL;
+    const appName = escapeHtml(APP.NAME);
+    const appUrl = escapeHtmlUrl(envServer.BETTER_AUTH_URL);
+    const safeToEmail = escapeHtml(details.toEmail);
+    const safeSmtpHost = escapeHtml(details.smtpHost);
+    const safeSmtpPort = escapeHtml(details.smtpPort);
+    const safeSmtpUser = escapeHtml(details.smtpUser);
 
     return `
   <!DOCTYPE html>
@@ -57,15 +62,15 @@ export function getTestEmailHtml(details: TestEmailDetails): string {
                   <table width="100%" cellpadding="0" cellspacing="0" style="font-size:14px;">
                     <tr>
                       <td style="padding:8px 0; color:#64748b; border-bottom:1px solid #edf2f7;">Recipient:</td>
-                      <td style="padding:8px 0; color:#0f172a; font-weight:600; text-align:right; border-bottom:1px solid #edf2f7;">${details.toEmail}</td>
+                      <td style="padding:8px 0; color:#0f172a; font-weight:600; text-align:right; border-bottom:1px solid #edf2f7;">${safeToEmail}</td>
                     </tr>
                     <tr>
                       <td style="padding:8px 0; color:#64748b; border-bottom:1px solid #edf2f7;">Host:</td>
-                      <td style="padding:8px 0; color:#0f172a; font-weight:600; text-align:right; border-bottom:1px solid #edf2f7; font-family:monospace;">${details.smtpHost}</td>
+                      <td style="padding:8px 0; color:#0f172a; font-weight:600; text-align:right; border-bottom:1px solid #edf2f7; font-family:monospace;">${safeSmtpHost}</td>
                     </tr>
                     <tr>
                       <td style="padding:8px 0; color:#64748b; border-bottom:1px solid #edf2f7;">Port:</td>
-                      <td style="padding:8px 0; color:#0f172a; font-weight:600; text-align:right; border-bottom:1px solid #edf2f7; font-family:monospace;">${details.smtpPort}</td>
+                      <td style="padding:8px 0; color:#0f172a; font-weight:600; text-align:right; border-bottom:1px solid #edf2f7; font-family:monospace;">${safeSmtpPort}</td>
                     </tr>
                     <tr>
                       <td style="padding:8px 0; color:#64748b; border-bottom:1px solid #edf2f7;">Security:</td>
@@ -73,7 +78,7 @@ export function getTestEmailHtml(details: TestEmailDetails): string {
                     </tr>
                     <tr>
                       <td style="padding:8px 0; color:#64748b;">Username:</td>
-                      <td style="padding:8px 0; color:#0f172a; font-weight:600; text-align:right; font-family:monospace;">${details.smtpUser}</td>
+                      <td style="padding:8px 0; color:#0f172a; font-weight:600; text-align:right; font-family:monospace;">${safeSmtpUser}</td>
                     </tr>
                   </table>
                 </div>

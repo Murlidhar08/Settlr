@@ -17,12 +17,16 @@ export const ensureDir = (dirPath: string) => {
  * Enforces strict boundary verification to prevent directory traversal attacks.
  */
 export const getAbsolutePath = (relativePath: string): string => {
+    if (typeof relativePath !== "string" || relativePath.includes("\0")) {
+        throw new Error("Access denied: Invalid file path");
+    }
+
     // 1. Normalize and strip leading slashes/backslashes
     const normalized = path.normalize(relativePath).replace(/^[/\\]+/, "");
 
-    // 2. Strip leading 'uploads' prefix if present
+    // 2. Strip leading 'uploads' directory prefix only when exact directory match
     let safePath = normalized;
-    if (safePath.toLowerCase().startsWith("uploads")) {
+    if (/^uploads(?:[/\\]|$)/i.test(safePath)) {
         safePath = safePath.slice(7).replace(/^[/\\]+/, "");
     }
 
@@ -30,9 +34,25 @@ export const getAbsolutePath = (relativePath: string): string => {
     const resolvedPath = path.resolve(UPLOAD_ROOT, safePath);
 
     // 4. Strict check: path MUST remain inside UPLOAD_ROOT
-    const rootWithSep = UPLOAD_ROOT.endsWith(path.sep) ? UPLOAD_ROOT : `${UPLOAD_ROOT}${path.sep}`;
-    if (resolvedPath !== UPLOAD_ROOT && !resolvedPath.startsWith(rootWithSep)) {
+    const realRoot = fs.existsSync(UPLOAD_ROOT) ? fs.realpathSync(UPLOAD_ROOT) : path.resolve(UPLOAD_ROOT);
+    const rootWithSep = realRoot.endsWith(path.sep) ? realRoot : `${realRoot}${path.sep}`;
+    const resolvedWithSep = UPLOAD_ROOT.endsWith(path.sep) ? UPLOAD_ROOT : `${UPLOAD_ROOT}${path.sep}`;
+    if (resolvedPath !== UPLOAD_ROOT && !resolvedPath.startsWith(resolvedWithSep)) {
         throw new Error("Access denied: Invalid file path traversal attempt");
+    }
+
+    // 5. Verify symlink containment if target or any existing ancestor exists on disk
+    let checkTarget = resolvedPath;
+    while (checkTarget !== UPLOAD_ROOT && !fs.existsSync(checkTarget)) {
+        const parent = path.dirname(checkTarget);
+        if (parent === checkTarget) break;
+        checkTarget = parent;
+    }
+    if (fs.existsSync(checkTarget)) {
+        const realTarget = fs.realpathSync(checkTarget);
+        if (realTarget !== realRoot && !realTarget.startsWith(rootWithSep)) {
+            throw new Error("Access denied: Symlink escapes upload root");
+        }
     }
 
     return resolvedPath;

@@ -4,6 +4,7 @@ import { requirePermission } from "./auth/guard";
 import z from "zod";
 import { testSmtpSchema } from "./zod/email/smtpschema";
 import { getTestEmailHtml } from "./templates/email-test";
+import { validateSmtpHost } from "./utils/smtp-validation";
 
 async function getSmtpTransporter() {
   const config = await getAppConfig();
@@ -12,6 +13,8 @@ async function getSmtpTransporter() {
   if (!config.smtpHost || !config.smtpPort || !config.smtpUser || !config.smtpPass) {
     throw new Error("SMTP is not enabled");
   }
+
+  validateSmtpHost(config.smtpHost, config.smtpPort);
 
   return createTransport({
     host: config.smtpHost,
@@ -88,6 +91,7 @@ export async function testSmtpConfig(data: z.infer<typeof testSmtpSchema>) {
   await requirePermission("config", "update");
 
   const validated = testSmtpSchema.parse(data);
+  validateSmtpHost(validated.smtpHost, validated.smtpPort);
 
   const transporter = createTransport({
     host: validated.smtpHost,

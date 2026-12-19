@@ -11,36 +11,12 @@ import { requirePermission } from "@/lib/auth/guard";
 import { NotFoundError, ValidationError } from "@/lib/errors";
 import { testSmtpConfig as runTestSmtpConfig } from "@/lib/nodemailer";
 import { prisma } from "@/lib/prisma/prisma";
+import { validateSmtpHost, validateSmtpPort } from "@/lib/utils/smtp-validation";
 import { APP_CONFIG_KEYS, type AdminAppConfigData, type AppConfigEntry } from "@/types";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
 const MASKED_SECRET = "********";
-
-/**
- * N-5: Validates SMTP host to forbid loopback, private ranges, and cloud metadata SSRF targets in production.
- */
-function validateSmtpHost(host?: string | null): void {
-  if (!host) return;
-  const trimmed = host.trim().toLowerCase();
-  if (process.env.NODE_ENV === "production") {
-    if (
-      trimmed === "localhost" ||
-      trimmed === "127.0.0.1" ||
-      trimmed === "::1" ||
-      trimmed === "0.0.0.0" ||
-      trimmed.startsWith("127.") ||
-      trimmed.startsWith("10.") ||
-      trimmed.startsWith("192.168.") ||
-      trimmed.startsWith("169.254.") || // AWS / GCP / Azure metadata service
-      /^172\.(1[6-9]|2[0-9]|3[0-1])\./.test(trimmed)
-    ) {
-      throw new ValidationError(
-        "Configuring internal or private network hosts as SMTP servers is restricted in production"
-      );
-    }
-  }
-}
 
 const appConfigSchema = z.object({
   smtpHost: z.string().optional().nullable(),
@@ -113,7 +89,7 @@ export async function updateAppConfig(data: z.infer<typeof appConfigSchema>) {
   const { user: actor } = await requirePermission("config", "update");
 
   const validated = appConfigSchema.parse(data);
-  validateSmtpHost(validated.smtpHost);
+  validateSmtpHost(validated.smtpHost, validated.smtpPort);
 
   const existingRows = await prisma.appConfig.findMany();
   const existingMap = new Map(existingRows.map((row) => [row.id, row]));
@@ -174,6 +150,8 @@ export async function upsertAppConfigEntry(
 
   if (validated.id === APP_CONFIG_KEYS.SMTP_HOST) {
     validateSmtpHost(validated.value);
+  } else if (validated.id === APP_CONFIG_KEYS.SMTP_PORT) {
+    validateSmtpPort(validated.value);
   }
 
   const existing = await prisma.appConfig.findUnique({
@@ -251,6 +229,6 @@ export async function deleteAppConfigEntry(id: string) {
 
 export async function testSmtpConfig(data: Parameters<typeof runTestSmtpConfig>[0]) {
   await requirePermission("config", "update");
-  validateSmtpHost(data?.smtpHost);
+  validateSmtpHost(data?.smtpHost, data?.smtpPort);
   return runTestSmtpConfig(data);
 }

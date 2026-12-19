@@ -6,7 +6,8 @@ import { requirePermission } from "@/lib/auth/guard";
 import { auth } from "@/lib/auth/auth";
 import { parseRoles, stringifyRoles } from "@/lib/auth/permissions";
 import { deleteFile, uploadFile, validateMagicBytes } from "@/lib/file-operations";
-import { UserStatus } from "@/lib/generated/prisma/enums";
+import { UserDocumentType, UserStatus } from "@/lib/generated/prisma/enums";
+import { FILE_UPLOAD_LIMITS } from "@/lib/config/constants";
 import { prisma } from "@/lib/prisma/prisma";
 import { deleteUserAndAllData } from "@/lib/user-cleanup";
 import { cookies, headers } from "next/headers";
@@ -81,12 +82,66 @@ export async function getDeviceSessions() {
     });
 }
 
-export async function setActiveSession(sessionToken: string) {
-    await requireActiveSession();
+async function verifyAndSwitchDeviceSession(params: {
+    actor: { id: string; email: string };
+    matcher: (entry: Awaited<ReturnType<typeof auth.api.listDeviceSessions>>[number]) => boolean;
+}) {
+    const reqHeaders = await headers();
+    const rawSessions = await auth.api.listDeviceSessions({
+        headers: reqHeaders,
+    });
 
-    return await auth.api.setActiveSession({
-        body: { sessionToken },
-        headers: await headers(),
+    const target = rawSessions.find(params.matcher);
+    if (!target) {
+        throw new NotFoundError("Selected account session was not found on this device");
+    }
+
+    if ((target.session as { impersonatedBy?: string | null }).impersonatedBy) {
+        throw new ForbiddenError("Cannot switch directly into an impersonated session");
+    }
+
+    const targetUserDb = await prisma.user.findUnique({
+        where: { id: target.user.id },
+        select: { id: true, email: true, banned: true, status: true },
+    });
+
+    if (targetUserDb?.banned || targetUserDb?.status === UserStatus.banned) {
+        throw new ForbiddenError("Cannot switch to a banned account");
+    }
+
+    if (targetUserDb?.status === UserStatus.suspended) {
+        throw new ForbiddenError("Cannot switch to a suspended account");
+    }
+
+    const result = await auth.api.setActiveSession({
+        body: { sessionToken: target.session.token },
+        headers: reqHeaders,
+    });
+
+    await logAudit({
+        actorId: params.actor.id,
+        actorEmail: params.actor.email,
+        action: "ACCOUNT_SWITCH",
+        targetId: target.user.id,
+        metadata: {
+            fromEmail: params.actor.email,
+            toEmail: target.user.email,
+            targetSessionId: target.session.id,
+        },
+    });
+
+    return result;
+}
+
+export async function setActiveSession(sessionToken: string) {
+    if (!sessionToken) {
+        throw new ValidationError("Session token is required");
+    }
+
+    const currentSession = await requireActiveSession();
+    return verifyAndSwitchDeviceSession({
+        actor: currentSession.user,
+        matcher: (entry) => entry.session.token === sessionToken,
     });
 }
 
@@ -162,47 +217,9 @@ export async function listDeviceAccounts(): Promise<DeviceAccountItem[]> {
 export async function switchAccount(sessionId: string) {
     const currentSession = await requireValidSession();
 
-    const rawSessions = await auth.api.listDeviceSessions({
-        headers: await headers(),
-    });
-
-    const target = rawSessions.find((s) => s.session.id === sessionId);
-    if (!target) {
-        throw new NotFoundError("Selected account session was not found on this device");
-    }
-
-    if ((target.session as any).impersonatedBy) {
-        throw new ForbiddenError("Cannot switch directly into an impersonated session");
-    }
-
-    const targetUserDb = await prisma.user.findUnique({
-        where: { id: target.user.id },
-        select: { id: true, email: true, banned: true, status: true },
-    });
-
-    if (targetUserDb?.banned || targetUserDb?.status === UserStatus.banned) {
-        throw new ForbiddenError("Cannot switch to a banned account");
-    }
-
-    if (targetUserDb?.status === UserStatus.suspended) {
-        throw new ForbiddenError("Cannot switch to a suspended account");
-    }
-
-    await auth.api.setActiveSession({
-        body: { sessionToken: target.session.token },
-        headers: await headers(),
-    });
-
-    await logAudit({
-        actorId: currentSession.user.id,
-        actorEmail: currentSession.user.email,
-        action: "ACCOUNT_SWITCH",
-        targetId: target.user.id,
-        metadata: {
-            fromEmail: currentSession.user.email,
-            toEmail: target.user.email,
-            targetSessionId: target.session.id,
-        },
+    await verifyAndSwitchDeviceSession({
+        actor: currentSession.user,
+        matcher: (entry) => entry.session.id === sessionId,
     });
 
     return { success: true };
@@ -284,6 +301,9 @@ export async function uploadProfileImage(formData: FormData, userId?: string) {
 
     const file = formData.get("file") as File;
     if (!file) throw new ValidationError("No file uploaded");
+    if (file.size <= 0 || file.size > FILE_UPLOAD_LIMITS.MAX_FILE_SIZE_BYTES) {
+        throw new ValidationError("File size exceeds the maximum allowed limit (10MB)");
+    }
 
     // 1. Strict allow-list of image extensions
     const rawExt = (file.name.split(".").pop() || "png").toLowerCase();
@@ -463,6 +483,13 @@ export async function confirmDeleteAccountWithToken(token: string) {
     const userId = verification.value;
 
     try {
+        const otherUsersCount = await prisma.user.count({
+            where: { id: { not: userId } },
+        });
+        if (otherUsersCount > 0) {
+            await assertNotLastAdmin(userId);
+        }
+
         await deleteUserAndAllData(userId);
 
         // Delete verification record
@@ -538,12 +565,13 @@ export async function updateUser(id: string, data: any) {
 
     const isBanning = validated.status === UserStatus.banned;
     const isSuspension = validated.status === UserStatus.suspended;
+    const isDisabling = validated.status !== undefined && validated.status !== UserStatus.approved;
     const isDemotingAdmin = userRole !== undefined && targetUser.role.includes("admin") && !userRole.includes("admin");
 
-    // N-4: Prevent self-lockout (demoting or banning/suspending own account)
+    // N-4: Prevent self-lockout (demoting or banning/suspending/disabling own account)
     if (actor.id === id) {
-        if (isBanning || isSuspension) {
-            throw new ForbiddenError("Cannot ban or suspend your own account");
+        if (isDisabling) {
+            throw new ForbiddenError("Cannot ban, suspend, or disable your own account");
         }
         if (isDemotingAdmin) {
             throw new ForbiddenError("Cannot remove your own administrator role");
@@ -551,7 +579,7 @@ export async function updateUser(id: string, data: any) {
     }
 
     // N-4: Last-admin invariant check
-    if (isBanning || isSuspension || isDemotingAdmin) {
+    if (isDisabling || isDemotingAdmin) {
         await assertNotLastAdmin(id);
     }
 
@@ -588,8 +616,8 @@ export async function updateUser(id: string, data: any) {
         data: updateData,
     });
 
-    // Revoke sessions immediately if banned or suspended to cut off active attacker sessions
-    if (isBanning || isSuspension) {
+    // Revoke sessions immediately if user is banned, suspended, or set to pendingapproval
+    if (isDisabling) {
         await prisma.session.deleteMany({
             where: { userId: id }
         }).catch(() => { });
@@ -656,6 +684,13 @@ export async function uploadUserDocument(userId: string, formData: FormData) {
     const file = formData.get("file") as File;
     const documentType = formData.get("documentType") as string;
     if (!file) throw new ValidationError("No file uploaded");
+    if (file.size <= 0 || file.size > FILE_UPLOAD_LIMITS.MAX_FILE_SIZE_BYTES) {
+        throw new ValidationError("File size exceeds the maximum allowed limit (10MB)");
+    }
+    const validDocumentTypes = new Set<string>(Object.values(UserDocumentType));
+    if (!documentType || !validDocumentTypes.has(documentType)) {
+        throw new ValidationError("Invalid document type");
+    }
 
     // 1. Quota check (N-12): limit to maximum 20 documents per user to prevent disk exhaustion
     const existingDocCount = await prisma.userDocument.count({
@@ -698,7 +733,7 @@ export async function uploadUserDocument(userId: string, formData: FormData) {
                 fileName: path.basename(file.name),
                 extension: ext,
                 documentRelativePath: relativePath,
-                documentType: documentType as any,
+                documentType: documentType as UserDocumentType,
                 createdBy: session.user.id
             }
         });
