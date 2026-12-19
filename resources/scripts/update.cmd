@@ -2,7 +2,7 @@
 setlocal EnableExtensions EnableDelayedExpansion
 
 REM ==========================================
-REM Docker Image Updater - Property Hub
+REM Docker Image Updater - Next Template
 REM ==========================================
 
 REM Add all Docker images to check here.

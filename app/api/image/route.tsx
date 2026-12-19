@@ -212,8 +212,9 @@ export async function GET(req: NextRequest) {
 
     // Extract accent palette
     const accentParam = (searchParams.get("accent") || "indigo").toLowerCase();
+    const safeHexAccent = /^#[0-9a-f]{3,8}$/i.test(accentParam) ? accentParam : "#6366f1";
     const accent = ACCENT_PALETTES[accentParam] || {
-      primary: accentParam.startsWith("#") ? accentParam : "#6366f1",
+      primary: safeHexAccent,
       secondary: "#8b5cf6",
       glow: "rgba(99, 102, 241, 0.28)",
       text: "#c7d2fe",

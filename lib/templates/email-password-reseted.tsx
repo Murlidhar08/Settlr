@@ -1,13 +1,16 @@
 import { envServer } from "../env.server";
 import { APP } from "@/lib/config/repo";
+import { escapeHtml, escapeHtmlUrl } from "./html-escape";
 
 export function getPasswordResetSuccessEmailHtml(
   email: string,
   loginUrl: string
 ): string {
   const primaryColor = "#7c3aed";
-  const appName = APP.NAME;
-  const appUrl = envServer.BETTER_AUTH_URL;
+  const appName = escapeHtml(APP.NAME);
+  const appUrl = escapeHtmlUrl(envServer.BETTER_AUTH_URL);
+  const safeEmail = escapeHtml(email);
+  const safeLoginHref = escapeHtmlUrl(`${loginUrl.replace(/\/+$/, "")}/login`);
 
   return `
   <!DOCTYPE html>
@@ -42,14 +45,14 @@ export function getPasswordResetSuccessEmailHtml(
                   Hello,
                 </p>
                 <p style="margin:0 0 24px 0; font-size:16px; line-height:24px; color:#475569;">
-                  The password for your ${appName} account <strong>${email}</strong> has been successfully changed. You can now sign in with your new password.
+                  The password for your ${appName} account <strong>${safeEmail}</strong> has been successfully changed. You can now sign in with your new password.
                 </p>
 
                 <!-- Button -->
                 <table width="100%" cellpadding="0" cellspacing="0">
                   <tr>
                     <td align="center" style="padding:10px 0 30px 0;">
-                      <a href="${loginUrl}/login" style="display:inline-block; padding:14px 32px; background-color:${primaryColor}; color:#ffffff; text-decoration:none; border-radius:12px; font-size:16px; font-weight:600; box-shadow:0 4px 10px rgba(124, 58, 237, 0.25);">
+                      <a href="${safeLoginHref}" style="display:inline-block; padding:14px 32px; background-color:${primaryColor}; color:#ffffff; text-decoration:none; border-radius:12px; font-size:16px; font-weight:600; box-shadow:0 4px 10px rgba(124, 58, 237, 0.25);">
                         Sign In Now
                       </a>
                     </td>

@@ -1,48 +1,78 @@
 import { FooterButtons } from "@/components/footer-buttons";
-import MobileNav from "@/components/tab/mobile-tab";
 import { AddTransactionModal } from "@/components/transaction/add-transaction-modal";
 import { Button } from "@/components/ui/button";
 import { Language, t } from "@/lib/languages/i18n";
 import { getUserConfig } from "@/lib/user-config";
 import { TransactionDirection } from "@/types/transaction/TransactionDirection";
-import { format } from "date-fns";
+import { endOfMonth, endOfYear, format, startOfMonth, startOfYear } from "date-fns";
 import { Plus } from "lucide-react";
 import { Suspense } from "react";
-import CashFilters from "./components/cash-filters";
+import CashFilters, { type CashbookPeriod } from "./components/cash-filters";
 import { CashbookContent } from "./components/cashbook-content";
 import { CashbookSkeleton } from "./components/cashbook-skeleton";
 
 interface CashbookPageProps {
   searchParams: Promise<{
     search?: string;
-    category?: string;
+    period?: string;
     startDate?: string;
     endDate?: string;
   }>;
 }
 
+const VALID_PERIODS: CashbookPeriod[] = ["month", "year", "all"];
+
+function parsePeriod(value?: string): CashbookPeriod | undefined {
+  if (value && VALID_PERIODS.includes(value as CashbookPeriod)) {
+    return value as CashbookPeriod;
+  }
+  return undefined;
+}
+
 export default async function CashbookPage({ searchParams }: CashbookPageProps) {
   const params = await searchParams;
-  const today = format(new Date(), "yyyy-MM-dd");
+  const now = new Date();
+  const today = format(now, "yyyy-MM-dd");
   const userConfig = await getUserConfig();
   const lang = (userConfig?.language || "en") as Language;
 
-  const isSearchActive = !!params.search;
-  const effectiveStartDate = params.startDate || (!isSearchActive ? today : undefined);
-  const effectiveEndDate = params.endDate || (!isSearchActive ? today : undefined);
+  const hasCustomDateRange = Boolean(params.startDate || params.endDate);
+  const activePeriod = hasCustomDateRange ? undefined : parsePeriod(params.period);
+  const isDefaultToday = !hasCustomDateRange && !activePeriod;
+
+  let effectiveStartDate: string | undefined;
+  let effectiveEndDate: string | undefined;
+
+  if (hasCustomDateRange) {
+    effectiveStartDate = params.startDate;
+    effectiveEndDate = params.endDate;
+  } else if (activePeriod === "month") {
+    effectiveStartDate = format(startOfMonth(now), "yyyy-MM-dd");
+    effectiveEndDate = format(endOfMonth(now), "yyyy-MM-dd");
+  } else if (activePeriod === "year") {
+    effectiveStartDate = format(startOfYear(now), "yyyy-MM-dd");
+    effectiveEndDate = format(endOfYear(now), "yyyy-MM-dd");
+  } else if (isDefaultToday) {
+    effectiveStartDate = today;
+    effectiveEndDate = today;
+  }
 
   return (
     <div className="w-full flex-1 bg-background">
       <div className="mx-auto w-full max-w-4xl">
-        <CashFilters effectiveStartDate={effectiveStartDate} effectiveEndDate={effectiveEndDate} />
+        <CashFilters
+          activePeriod={activePeriod}
+          effectiveStartDate={effectiveStartDate}
+          effectiveEndDate={effectiveEndDate}
+          isDefaultToday={isDefaultToday}
+        />
 
         <Suspense
-          key={`${params.search}-${params.category}-${effectiveStartDate}-${effectiveEndDate}`}
+          key={`${params.search ?? ""}-${activePeriod ?? (isDefaultToday ? "today" : "custom")}-${effectiveStartDate ?? ""}-${effectiveEndDate ?? ""}`}
           fallback={<CashbookSkeleton />}
         >
           <CashbookContent
             search={params.search}
-            category={params.category}
             startDate={effectiveStartDate}
             endDate={effectiveEndDate}
           />

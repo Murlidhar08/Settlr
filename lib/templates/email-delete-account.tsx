@@ -1,13 +1,17 @@
 import { envServer } from "../env.server";
 import { APP } from "@/lib/config/repo";
+import { escapeHtml, escapeHtmlUrl } from "./html-escape";
 
 export function getDeleteAccountEmailHtml(
   email: string,
   deleteUrl: string
 ): string {
   const primaryColor = "#dc2626"; // Vibrant danger red
-  const appName = APP.NAME;
-  const appUrl = envServer.BETTER_AUTH_URL;
+  const appName = escapeHtml(APP.NAME);
+  const appUrl = escapeHtmlUrl(envServer.BETTER_AUTH_URL);
+  const safeEmail = escapeHtml(email);
+  const safeDeleteHref = escapeHtmlUrl(deleteUrl);
+  const safeDeleteDisplay = escapeHtml(deleteUrl);
 
   return `
   <!DOCTYPE html>
@@ -42,7 +46,7 @@ export function getDeleteAccountEmailHtml(
                   Hello,
                 </p>
                 <p style="margin:0 0 20px 0; font-size:16px; line-height:24px; color:#475569;">
-                  We received a request to permanently delete the ${appName} account associated with <strong>${email}</strong>.
+                  We received a request to permanently delete the ${appName} account associated with <strong>${safeEmail}</strong>.
                 </p>
 
                 <!-- Danger Warning Card -->
@@ -63,7 +67,7 @@ export function getDeleteAccountEmailHtml(
                 <table width="100%" cellpadding="0" cellspacing="0">
                   <tr>
                     <td align="center" style="padding:10px 0 28px 0;">
-                      <a href="${deleteUrl}" style="display:inline-block; padding:14px 32px; background-color:${primaryColor}; color:#ffffff; text-decoration:none; border-radius:12px; font-size:15px; font-weight:700; letter-spacing:0.5px; text-transform:uppercase; box-shadow:0 4px 14px rgba(220, 38, 38, 0.35);">
+                      <a href="${safeDeleteHref}" style="display:inline-block; padding:14px 32px; background-color:${primaryColor}; color:#ffffff; text-decoration:none; border-radius:12px; font-size:15px; font-weight:700; letter-spacing:0.5px; text-transform:uppercase; box-shadow:0 4px 14px rgba(220, 38, 38, 0.35);">
                         Permanently Delete Account
                       </a>
                     </td>
@@ -74,7 +78,7 @@ export function getDeleteAccountEmailHtml(
                   Or copy and paste this link into your browser:
                 </p>
                 <div style="padding:12px; background-color:#fef2f2; border:1px solid #fee2e2; border-radius:8px; font-size:12px; color:${primaryColor}; word-break:break-all; text-align:center; font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;">
-                  ${deleteUrl}
+                  ${safeDeleteDisplay}
                 </div>
                 
                 <p style="margin:28px 0 0 0; font-size:13px; line-height:20px; color:#94a3b8; text-align:center;">

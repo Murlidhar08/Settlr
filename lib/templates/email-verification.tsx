@@ -1,13 +1,16 @@
 import { envServer } from "../env.server";
 import { APP } from "@/lib/config/repo";
+import { escapeHtml, escapeHtmlUrl } from "./html-escape";
 
 export function getVerificationEmailHtml(
   email: string,
   verifyUrl: string
 ): string {
   const primaryColor = "#7c3aed";
-  const appName = APP.NAME;
-  const appUrl = envServer.BETTER_AUTH_URL;
+  const appName = escapeHtml(APP.NAME);
+  const appUrl = escapeHtmlUrl(envServer.BETTER_AUTH_URL);
+  const safeVerifyHref = escapeHtmlUrl(verifyUrl);
+  const safeVerifyDisplay = escapeHtml(verifyUrl);
 
   return `
   <!DOCTYPE html>
@@ -46,7 +49,7 @@ export function getVerificationEmailHtml(
                 <table width="100%" cellpadding="0" cellspacing="0">
                   <tr>
                     <td align="center" style="padding:10px 0 30px 0;">
-                      <a href="${verifyUrl}" style="display:inline-block; padding:14px 32px; background-color:${primaryColor}; color:#ffffff; text-decoration:none; border-radius:12px; font-size:16px; font-weight:600; box-shadow:0 4px 10px rgba(124, 58, 237, 0.25);">
+                      <a href="${safeVerifyHref}" style="display:inline-block; padding:14px 32px; background-color:${primaryColor}; color:#ffffff; text-decoration:none; border-radius:12px; font-size:16px; font-weight:600; box-shadow:0 4px 10px rgba(124, 58, 237, 0.25);">
                         Verify Email Address
                       </a>
                     </td>
@@ -57,7 +60,7 @@ export function getVerificationEmailHtml(
                   Or copy and paste this link into your browser:
                 </p>
                 <div style="padding:12px; background-color:#f1f5f9; border-radius:8px; font-size:12px; color:${primaryColor}; word-break:break-all; text-align:center; font-family:monospace;">
-                  ${verifyUrl}
+                  ${safeVerifyDisplay}
                 </div>
                 
                 <p style="margin:30px 0 0 0; font-size:14px; line-height:20px; color:#94a3b8; text-align:center;">
