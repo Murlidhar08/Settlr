@@ -32,6 +32,7 @@ export function SignupForm({ callbackUrl }: SignupFormProps) {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [acceptedPolicy, setAcceptedPolicy] = useState(false);
+  const [confirmedAgeConsent, setConfirmedAgeConsent] = useState(false);
 
   const [usernameAvailable, setUsernameAvailable] = useState<boolean | null>(null);
   const [checkingUsername, setCheckingUsername] = useState(false);
@@ -135,6 +136,11 @@ export function SignupForm({ callbackUrl }: SignupFormProps) {
 
     if (!acceptedPolicy) {
       setError("Please read and accept the Privacy Policy to create your account");
+      return;
+    }
+
+    if (!confirmedAgeConsent) {
+      setError("Please confirm that you meet the minimum age (18+) or parental consent requirement");
       return;
     }
 
@@ -288,6 +294,8 @@ export function SignupForm({ callbackUrl }: SignupFormProps) {
                 <SignupPolicyStep
                   acceptedPolicy={acceptedPolicy}
                   onAcceptedPolicyChange={setAcceptedPolicy}
+                  confirmedAgeConsent={confirmedAgeConsent}
+                  onConfirmedAgeConsentChange={setConfirmedAgeConsent}
                   loading={loading}
                   turnstileRef={turnstileRef}
                   onCaptchaSuccess={(token) => setCaptchaToken(token)}

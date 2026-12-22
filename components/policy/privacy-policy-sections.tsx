@@ -198,7 +198,21 @@ export function getPrivacyPolicySections(appName: string): LegalSection[] {
             </table>
           </div>
           <p className="text-xs">
-            We do not use invasive third-party tracking, cross-site profiling, or advertising cookies.
+            We do not use invasive third-party tracking, cross-site profiling, session replay recording, or advertising cookies, and fonts are self-hosted without sending visitor IP addresses to external font providers at runtime.
+          </p>
+        </>
+      ),
+    },
+    {
+      id: "children-privacy",
+      title: "Children’s Privacy & Age Eligibility",
+      content: (
+        <>
+          <p>
+            {appName} is intended for individuals who are at least 18 years of age (or the age of digital consent in their jurisdiction). Users under 18 may only register or use the platform with verifiable consent from a parent or legal guardian, where applicable under laws such as India&apos;s Digital Personal Data Protection (DPDP) Act and GDPR.
+          </p>
+          <p>
+            If we learn that personal data from a minor was collected without required parental or guardian consent, we will promptly delete the associated account and records upon request.
           </p>
         </>
       ),
