@@ -1,66 +1,13 @@
+import { UpdateSource } from "@/lib/generated/prisma/enums";
 import type { SystemUpdateStatus, TriggerUpdateResult } from "@/types/admin-dashboard";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { getAppConfig } from "../app-config";
 import { APP, BRANCH, DEFAULT_REPO } from "../config/repo";
 
-/**
- * Normalizes any GitHub repo string (full URL, git@ URL, or owner/repo) to 'owner/repo'.
- */
-export function normalizeRepo(rawInput: string): string {
-  const trimmed = rawInput.trim().replace(/^['"]|['"]$/g, "");
-  const match = trimmed.match(/github\.com[:/]([^/]+)\/([^/.]+?)(?:\.git)?$/i);
-  if (match) {
-    return `${match[1]}/${match[2]}`;
-  }
-  const simpleMatch = trimmed.match(/^([^/]+)\/([^/.]+)$/);
-  if (simpleMatch) {
-    return `${simpleMatch[1]}/${simpleMatch[2]}`;
-  }
-  return trimmed.replace(/\.git$/, "");
-}
-
-/**
- * Parses a semver string into [major, minor, patch] numbers.
- */
-export function parseSemver(v: string): [number, number, number] {
-  if (!v) return [0, 0, 0];
-  const clean = v.replace(/^v/, "").trim().split("-")[0].split("+")[0];
-  const parts = clean.split(".").map((n) => parseInt(n, 10) || 0);
-  return [parts[0] || 0, parts[1] || 0, parts[2] || 0];
-}
-
-/**
- * Compares two semver strings a and b.
- * Returns:
- *   1 if a > b (a is newer than b)
- *  -1 if a < b (a is older than b)
- *   0 if a === b (equal versions)
- */
-export function compareSemver(a: string, b: string): number {
-  const [aMajor, aMinor, aPatch] = parseSemver(a);
-  const [bMajor, bMinor, bPatch] = parseSemver(b);
-
-  if (aMajor !== bMajor) return aMajor > bMajor ? 1 : -1;
-  if (aMinor !== bMinor) return aMinor > bMinor ? 1 : -1;
-  if (aPatch !== bPatch) return aPatch > bPatch ? 1 : -1;
-  return 0;
-}
-
-/**
- * Reads local package.json version.
- */
-export function getLocalPackageVersion(): string {
-  try {
-    const pkgPath = resolve(process.cwd(), "package.json");
-    if (existsSync(pkgPath)) {
-      const pkg = JSON.parse(readFileSync(pkgPath, "utf8"));
-      return pkg.version || "0.0.1";
-    }
-  } catch {
-    // fallback
-  }
-  return "0.0.1";
-}
+const USER_AGENT = "Auth-Template-AutoUpdate/1.0";
+const WEBHOOK_TIMEOUT_MS = 15_000;
+const DEFAULT_VERSION = "0.0.1";
 
 interface VersionCandidate {
   version: string;
@@ -68,130 +15,88 @@ interface VersionCandidate {
   publishedAt?: string;
 }
 
-/**
- * Normalizes a Docker image reference into 'namespace/repository' for Docker Hub API.
- * Official single-segment images (e.g. "nginx") map to "library/nginx".
- */
-function normalizeDockerImage(rawImage: string): { namespace: string; repository: string } | null {
-  const cleaned = rawImage
-    .trim()
-    .replace(/^['"]|['"]$/g, "")
-    .replace(/^https?:\/\/hub\.docker\.com\/r\//i, "")
-    .split(":")[0]
-    .replace(/^\/+|\/+$/g, "");
-
-  if (!cleaned) return null;
-
-  const parts = cleaned.split("/").filter(Boolean);
-  if (parts.length === 1) {
-    return { namespace: "library", repository: parts[0] };
-  }
-  if (parts.length >= 2) {
-    return { namespace: parts[parts.length - 2], repository: parts[parts.length - 1] };
-  }
-  return null;
+interface DockerAuthResponse {
+  access_token?: string;
+  token?: string;
 }
 
-/**
- * Checks Docker Hub for the latest semver tag of the configured APP.DOCKER_IMAGE.
- * Returns null if no image is configured, image is not found, or no semver tags exist.
- */
-async function checkDockerHubUpdate(
-  errors: string[]
-): Promise<VersionCandidate | null> {
-  const rawImage = APP.DOCKER_IMAGE?.trim();
-  if (!rawImage) return null;
+interface DockerTagsResponse {
+  results?: Array<{
+    name?: string;
+    last_updated?: string;
+    tag_last_pushed?: string;
+  }>;
+}
 
-  const parsed = normalizeDockerImage(rawImage);
-  if (!parsed) return null;
+interface GitHubContentResponse {
+  content?: string;
+  message?: string;
+}
 
-  const dockerToken = process.env.DOCKER_TOKEN?.trim();
-  const headers: Record<string, string> = {
-    "User-Agent": "auth-template-AutoUpdate/1.0",
-    Accept: "application/json",
-  };
+interface PackageJson {
+  version?: string;
+}
 
-  if (dockerToken) {
-    headers.Authorization = `Bearer ${dockerToken}`;
+/** Convert a GitHub URL, SSH URL, or owner/repository value to owner/repository. */
+export function normalizeRepo(value: string): string {
+  const input = value.trim().replace(/^['"]|['"]$/g, "");
+  const githubMatch = input.match(/github\.com[:/]([^/]+)\/([^/.]+?)(?:\.git)?$/i);
+
+  if (githubMatch) {
+    return `${githubMatch[1]}/${githubMatch[2]}`;
   }
 
+  const repositoryMatch = input.match(/^([^/]+)\/([^/.]+)$/);
+  return repositoryMatch
+    ? `${repositoryMatch[1]}/${repositoryMatch[2]}`
+    : input.replace(/\.git$/, "");
+}
+
+/** Parse a version into its major, minor, and patch numbers. */
+export function parseSemver(version: string): [number, number, number] {
+  const cleanVersion = version.trim().replace(/^v/i, "").split(/[+-]/)[0];
+  const [major = "0", minor = "0", patch = "0"] = cleanVersion.split(".");
+
+  return [
+    Number.parseInt(major, 10) || 0,
+    Number.parseInt(minor, 10) || 0,
+    Number.parseInt(patch, 10) || 0,
+  ];
+}
+
+/** Return 1 when a is newer, -1 when older, and 0 when equal. */
+export function compareSemver(a: string, b: string): number {
+  const versionA = parseSemver(a);
+  const versionB = parseSemver(b);
+
+  for (let index = 0; index < 3; index += 1) {
+    if (versionA[index] !== versionB[index]) {
+      return versionA[index] > versionB[index] ? 1 : -1;
+    }
+  }
+
+  return 0;
+}
+
+/** Read the installed application version from package.json. */
+export function getLocalPackageVersion(): string {
   try {
-    const res = await fetch(
-      `https://hub.docker.com/v2/repositories/${encodeURIComponent(parsed.namespace)}/${encodeURIComponent(parsed.repository)}/tags?page_size=25`,
-      { headers, cache: "no-store" }
-    );
+    const packagePath = resolve(process.cwd(), "package.json");
 
-    if (!res.ok) {
-      if (res.status !== 404) {
-        errors.push(`Docker Hub returned status ${res.status}`);
-      }
-      return null;
+    if (existsSync(packagePath)) {
+      const packageJson = JSON.parse(readFileSync(packagePath, "utf8")) as PackageJson;
+      return packageJson.version || DEFAULT_VERSION;
     }
-
-    const data = (await res.json()) as {
-      results?: Array<{
-        name?: string;
-        last_updated?: string;
-        tag_last_pushed?: string;
-      }>;
-    };
-
-    const dockerCandidates: VersionCandidate[] = [];
-    for (const tag of data.results || []) {
-      const clean = tag.name?.replace(/^v/, "").trim();
-      if (clean && /^\d+(\.\d+)+/.test(clean)) {
-        dockerCandidates.push({
-          version: clean,
-          source: "Docker Hub",
-          publishedAt: tag.tag_last_pushed || tag.last_updated,
-        });
-      }
-    }
-
-    if (dockerCandidates.length === 0) {
-      return null;
-    }
-
-    dockerCandidates.sort((a, b) => compareSemver(b.version, a.version));
-    return dockerCandidates[0];
-  } catch (err) {
-    errors.push(err instanceof Error ? err.message : "Failed to fetch Docker Hub tags");
-    return null;
+  } catch {
+    // Use the default version if package.json cannot be read.
   }
+
+  return DEFAULT_VERSION;
 }
 
-/**
- * Checks Docker Hub first for the latest version; if no Docker image or version
- * tag is found, falls back to GitHub (package.json, Releases, Tags, Version Branches).
- */
-export async function checkForUpdates(): Promise<SystemUpdateStatus> {
-  const repo = normalizeRepo(DEFAULT_REPO);
-  const currentVersion = getLocalPackageVersion();
-  const hasWebhook = Boolean(process.env.UPDATE_WEBHOOK_URL?.trim().length);
-
-  const errors: string[] = [];
-
-  // 0. Check Docker Hub first
-  const dockerCandidate = await checkDockerHubUpdate(errors);
-  if (dockerCandidate) {
-    const hasUpdate = compareSemver(dockerCandidate.version, currentVersion) > 0;
-    const latestVersion = compareSemver(dockerCandidate.version, currentVersion) >= 0
-      ? dockerCandidate.version
-      : currentVersion;
-
-    return {
-      currentVersion,
-      latestVersion,
-      hasUpdate,
-      publishedAt: dockerCandidate.publishedAt,
-      checkedAt: new Date().toISOString(),
-      hasWebhook,
-      source: dockerCandidate.source,
-    };
-  }
-
+function getGitHubHeaders(): Record<string, string> {
   const headers: Record<string, string> = {
-    "User-Agent": "auth-template-AutoUpdate/1.0",
+    "User-Agent": USER_AGENT,
     Accept: "application/vnd.github.v3+json",
   };
 
@@ -199,180 +104,240 @@ export async function checkForUpdates(): Promise<SystemUpdateStatus> {
     headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   }
 
-  const candidates: VersionCandidate[] = [];
+  return headers;
+}
 
-  // 1. Check GitHub Latest Release
+/** Read a version from the configured GitHub branch's package.json. */
+async function checkGitHubUpdate(
+  repository: string,
+  errors: string[],
+): Promise<VersionCandidate | null> {
+  const packageUrl = `https://raw.githubusercontent.com/${repository}/${encodeURIComponent(BRANCH)}/package.json`;
+
   try {
-    const releaseRes = await fetch(
-      `https://api.github.com/repos/${repo}/releases/latest`,
-      { headers, cache: "no-store" }
+    // Try the GitHub Contents API first (useful for private repositories).
+    const contentsResponse = await fetch(
+      `https://api.github.com/repos/${repository}/contents/package.json?ref=${encodeURIComponent(BRANCH)}`,
+      { headers: getGitHubHeaders(), cache: "no-store" },
     );
 
-    if (releaseRes.ok) {
-      const release = await releaseRes.json();
-      if (release.tag_name) {
-        candidates.push({
-          version: release.tag_name.replace(/^v/, "").trim(),
-          source: "GitHub Release",
-          publishedAt: release.published_at,
-        });
+    if (contentsResponse.ok) {
+      const data = (await contentsResponse.json()) as GitHubContentResponse;
+
+      if (data.content) {
+        const packageJson = JSON.parse(
+          Buffer.from(data.content, "base64").toString("utf8"),
+        ) as PackageJson;
+
+        if (packageJson.version) {
+          return {
+            version: String(packageJson.version).replace(/^v/i, "").trim(),
+            source: `GitHub (${BRANCH}/package.json)`,
+          };
+        }
       }
-    } else if (releaseRes.status === 403) {
-      const body = await releaseRes.json().catch(() => null);
+    } else if (contentsResponse.status === 403) {
+      const data = (await contentsResponse.json().catch(() => null)) as
+        | GitHubContentResponse
+        | null;
+
       errors.push(
-        body?.message?.includes("rate limit")
+        data?.message?.toLowerCase().includes("rate limit")
           ? "GitHub API rate limit exceeded (403)"
-          : `GitHub API forbidden (403): ${body?.message || "Access denied"}`
+          : `GitHub API forbidden (403): ${data?.message || "Access denied"}`,
       );
-    } else if (releaseRes.status !== 404) {
-      errors.push(`GitHub Releases returned status ${releaseRes.status}`);
     }
-  } catch (err) {
-    errors.push(err instanceof Error ? err.message : "Failed to fetch GitHub releases");
-  }
 
-  // 2. Check GitHub Tags (in case tags are created without formal Releases)
-  try {
-    const tagsRes = await fetch(
-      `https://api.github.com/repos/${repo}/tags?per_page=20`,
-      { headers, cache: "no-store" }
-    );
-
-    if (tagsRes.ok) {
-      const tags = (await tagsRes.json()) as Array<{ name: string }>;
-      if (Array.isArray(tags)) {
-        for (const tag of tags) {
-          const clean = tag.name?.replace(/^v/, "").trim();
-          if (clean && /^\d+(\.\d+)+/.test(clean)) {
-            candidates.push({
-              version: clean,
-              source: `Git Tag (${tag.name})`,
-            });
-          }
-        }
-      }
-    } else if (tagsRes.status === 403 && !errors.some((e) => e.includes("403"))) {
-      errors.push("GitHub API rate limit exceeded (403)");
-    }
-  } catch {
-    // Ignore secondary tag check errors if other checks succeed
-  }
-
-  // 3. Check remote package.json on target branch (main) via GitHub API contents
-  try {
-    const contentsRes = await fetch(
-      `https://api.github.com/repos/${repo}/contents/package.json?ref=${encodeURIComponent(BRANCH)}`,
-      { headers, cache: "no-store" }
-    );
-
-    if (contentsRes.ok) {
-      const data = await contentsRes.json();
-      if (data?.content) {
-        const decoded = Buffer.from(data.content, "base64").toString("utf8");
-        const remotePkg = JSON.parse(decoded);
-        if (remotePkg.version) {
-          candidates.push({
-            version: remotePkg.version.replace(/^v/, "").trim(),
-            source: `${BRANCH} branch package.json`,
-          });
-        }
-      }
-    } else {
-      // Fallback to raw.githubusercontent.com
-      const rawHeaders: Record<string, string> = {
-        "User-Agent": "auth-template-AutoUpdate/1.0",
-      };
-      if (process.env.GITHUB_TOKEN) {
-        rawHeaders.Authorization = `token ${process.env.GITHUB_TOKEN}`;
-      }
-      const rawPkgRes = await fetch(
-        `https://raw.githubusercontent.com/${repo}/${encodeURIComponent(BRANCH)}/package.json?t=${Date.now()}`,
-        { headers: rawHeaders, cache: "no-store" }
-      );
-      if (rawPkgRes.ok) {
-        const remotePkg = await rawPkgRes.json();
-        if (remotePkg.version) {
-          candidates.push({
-            version: remotePkg.version.replace(/^v/, "").trim(),
-            source: `${BRANCH} branch package.json`,
-          });
-        }
-      } else if (contentsRes.status !== 404 && rawPkgRes.status !== 404) {
-        errors.push(`Remote package.json returned status ${contentsRes.status}`);
-      }
-    }
-  } catch (err) {
-    errors.push(err instanceof Error ? err.message : "Failed to fetch remote package.json");
-  }
-
-  // 4. Check GitHub Branches (version branches such as v0.0.5 created by CI/CD)
-  try {
-    const branchesRes = await fetch(
-      `https://api.github.com/repos/${repo}/branches?per_page=30`,
-      { headers, cache: "no-store" }
-    );
-
-    if (branchesRes.ok) {
-      const branches = (await branchesRes.json()) as Array<{ name: string }>;
-      if (Array.isArray(branches)) {
-        for (const branch of branches) {
-          const match = branch.name?.match(/^v?(\d+\.\d+(?:\.\d+)?)/);
-          if (match && match[1]) {
-            candidates.push({
-              version: match[1],
-              source: `Version Branch (${branch.name})`,
-            });
-          }
-        }
-      }
-    }
-  } catch {
-    // Ignore secondary branch check errors
-  }
-
-  // Helper to determine source priority weight when semvers are equal
-  const getSourcePriority = (source: string): number => {
-    if (source.startsWith("GitHub Release")) return 4;
-    if (source.startsWith("Git Tag")) return 3;
-    if (source.includes("branch package.json")) return 2;
-    if (source.startsWith("Version Branch")) return 1;
-    return 0;
-  };
-
-  // Determine latest version from collected candidates
-  if (candidates.length > 0) {
-    // Sort descending by semver to find highest version; break ties by source priority
-    candidates.sort((a, b) => {
-      const cmp = compareSemver(b.version, a.version);
-      if (cmp !== 0) return cmp;
-      return getSourcePriority(b.source) - getSourcePriority(a.source);
+    // Fall back to raw.githubusercontent.com.
+    const rawResponse = await fetch(packageUrl, {
+      headers: process.env.GITHUB_TOKEN
+        ? { "User-Agent": USER_AGENT, Authorization: `token ${process.env.GITHUB_TOKEN}` }
+        : { "User-Agent": USER_AGENT },
+      cache: "no-store",
     });
 
-    const highest = candidates[0];
+    if (rawResponse.ok) {
+      const packageJson = (await rawResponse.json()) as PackageJson;
 
-    // Is there a strictly newer version available on remote?
-    const hasUpdate = compareSemver(highest.version, currentVersion) > 0;
+      if (packageJson.version) {
+        return {
+          version: String(packageJson.version).replace(/^v/i, "").trim(),
+          source: `GitHub (${BRANCH}/package.json)`,
+        };
+      }
+    }
 
-    // Latest version cannot be older than current running version
-    const latestVersion = compareSemver(highest.version, currentVersion) >= 0
-      ? highest.version
-      : currentVersion;
+    if (
+      contentsResponse.status !== 404 &&
+      rawResponse.status !== 404 &&
+      errors.length === 0
+    ) {
+      errors.push(`GitHub package.json returned status ${rawResponse.status}`);
+    }
+  } catch (error) {
+    errors.push(
+      error instanceof Error ? error.message : "Failed to fetch GitHub package.json",
+    );
+  }
+
+  return null;
+}
+
+/** Exchange a Docker Hub username and password/PAT for an access token. */
+async function getDockerHubAuthToken(
+  username: string,
+  secret: string,
+): Promise<string | null> {
+  // A three-part value is already a JWT.
+  if (secret.split(".").length === 3) {
+    return secret;
+  }
+
+  const headers = {
+    "Content-Type": "application/json",
+    Accept: "application/json",
+    "User-Agent": USER_AGENT,
+  };
+
+  try {
+    const tokenResponse = await fetch("https://hub.docker.com/v2/auth/token", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ identifier: username, secret }),
+      cache: "no-store",
+    });
+
+    if (tokenResponse.ok) {
+      const data = (await tokenResponse.json()) as DockerAuthResponse;
+      const token = data.access_token || data.token;
+
+      if (token) return token;
+    }
+
+    // Keep compatibility with Docker Hub's legacy login endpoint.
+    const loginResponse = await fetch("https://hub.docker.com/v2/users/login", {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ username, password: secret }),
+      cache: "no-store",
+    });
+
+    if (loginResponse.ok) {
+      const data = (await loginResponse.json()) as DockerAuthResponse;
+      return data.token || null;
+    }
+  } catch {
+    // The caller reports an authentication failure.
+  }
+
+  return null;
+}
+
+/** Read the newest semantic-version tag from the configured Docker Hub image. */
+async function checkDockerHubUpdate(
+  errors: string[],
+): Promise<VersionCandidate | null> {
+  const username = APP.DOCKER_USERNAME?.trim();
+  const repository = APP.DOCKER_REPO?.trim();
+
+  if (!repository) return null;
+
+  const namespace = username || "library";
+  const imageName = repository.replace(/^\/+|\/+$/g, "");
+  const headers: Record<string, string> = {
+    "User-Agent": USER_AGENT,
+    Accept: "application/json",
+  };
+
+  const dockerToken = process.env.DOCKER_TOKEN?.trim();
+
+  if (dockerToken) {
+    if (username) {
+      const token = await getDockerHubAuthToken(username, dockerToken);
+
+      if (!token) {
+        errors.push("Docker Hub authentication failed (invalid DOCKER_TOKEN or DOCKER_USERNAME)");
+        return null;
+      }
+
+      headers.Authorization = `Bearer ${token}`;
+    } else if (dockerToken.split(".").length === 3) {
+      headers.Authorization = `Bearer ${dockerToken}`;
+    }
+  }
+
+  try {
+    const response = await fetch(
+      `https://hub.docker.com/v2/repositories/${encodeURIComponent(namespace)}/${encodeURIComponent(imageName)}/tags?page_size=25`,
+      { headers, cache: "no-store" },
+    );
+
+    if (!response.ok) {
+      if (response.status !== 404) {
+        errors.push(`Docker Hub returned status ${response.status}`);
+      }
+      return null;
+    }
+
+    const data = (await response.json()) as DockerTagsResponse;
+    const candidates = (data.results || [])
+      .filter((tag) => {
+        const version = tag.name?.replace(/^v/i, "").trim();
+        return Boolean(version && /^\d+(\.\d+)+/.test(version));
+      })
+      .map((tag): VersionCandidate => ({
+        version: tag.name!.replace(/^v/i, "").trim(),
+        source: "Docker Hub",
+        publishedAt: tag.tag_last_pushed || tag.last_updated,
+      }))
+      .sort((a, b) => compareSemver(b.version, a.version));
+
+    return candidates[0] || null;
+  } catch (error) {
+    errors.push(
+      error instanceof Error ? error.message : "Failed to fetch Docker Hub tags",
+    );
+    return null;
+  }
+}
+
+/** Check the configured update source: GitHub package.json or Docker Hub tags. */
+export async function checkForUpdates(): Promise<SystemUpdateStatus> {
+  const repository = normalizeRepo(DEFAULT_REPO);
+  const currentVersion = getLocalPackageVersion();
+  const hasWebhook = Boolean(process.env.UPDATE_WEBHOOK_URL?.trim());
+  const { updateFrom } = await getAppConfig();
+  const errors: string[] = [];
+
+  // Only the selected source is checked.
+  const candidate =
+    updateFrom === UpdateSource.GITHUB_PACKAGE_JSON
+      ? await checkGitHubUpdate(repository, errors)
+      : await checkDockerHubUpdate(errors);
+
+  if (candidate) {
+    const comparison = compareSemver(candidate.version, currentVersion);
 
     return {
       currentVersion,
-      latestVersion,
-      hasUpdate,
-      publishedAt: highest.publishedAt,
+      latestVersion: comparison >= 0 ? candidate.version : currentVersion,
+      hasUpdate: comparison > 0,
+      publishedAt: candidate.publishedAt,
       checkedAt: new Date().toISOString(),
       hasWebhook,
-      source: highest.source,
+      source: candidate.source,
+      updateFrom,
     };
   }
 
-  // No candidates could be fetched - surface the exact error rather than predicting/defaulting
-  const combinedError = errors.length > 0
-    ? errors[0]
-    : `Unable to retrieve remote version from ${repo}. Please verify repository access.`;
+  const dockerImage = [APP.DOCKER_USERNAME?.trim(), APP.DOCKER_REPO?.trim()]
+    .filter(Boolean)
+    .join("/");
+
+  const defaultError =
+    updateFrom === UpdateSource.GITHUB_PACKAGE_JSON
+      ? `Unable to retrieve package.json version from ${repository} (${BRANCH}).`
+      : `Unable to retrieve version tags from Docker Hub (${dockerImage}).`;
 
   return {
     currentVersion,
@@ -380,44 +345,48 @@ export async function checkForUpdates(): Promise<SystemUpdateStatus> {
     hasUpdate: false,
     checkedAt: new Date().toISOString(),
     hasWebhook,
-    error: combinedError,
+    updateFrom,
+    error: errors[0] || defaultError,
   };
 }
 
-/**
- * Triggers the update webhook URL to deploy or update the application.
- */
+/** Trigger the configured deployment/update webhook. */
 export async function triggerUpdateWebhook(): Promise<TriggerUpdateResult> {
   const webhookUrl = process.env.UPDATE_WEBHOOK_URL?.trim();
 
   if (!webhookUrl) {
-    throw new Error("Update webhook URL is not configured. Please set UPDATE_WEBHOOK_URL in your environment variables.");
+    throw new Error(
+      "Update webhook URL is not configured. Please set UPDATE_WEBHOOK_URL in your environment variables.",
+    );
   }
 
   let parsedUrl: URL;
+
   try {
     parsedUrl = new URL(webhookUrl);
   } catch {
-    throw new Error("Configured UPDATE_WEBHOOK_URL is not a valid URL. Please check your environment variables.");
+    throw new Error(
+      "Configured UPDATE_WEBHOOK_URL is not a valid URL. Please check your environment variables.",
+    );
   }
 
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 15000);
+  const timeout = setTimeout(() => controller.abort(), WEBHOOK_TIMEOUT_MS);
 
   try {
     const response = await fetch(parsedUrl.toString(), {
       method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-      },
+      headers: { "Content-Type": "application/json" },
       signal: controller.signal,
     });
 
-    clearTimeout(timeoutId);
-
     if (!response.ok) {
-      const errorText = await response.text().catch(() => "");
-      throw new Error(`Update webhook returned error status ${response.status}${errorText ? `: ${errorText.slice(0, 100)}` : ""}`);
+      const responseText = await response.text().catch(() => "");
+      const details = responseText ? `: ${responseText.slice(0, 100)}` : "";
+
+      throw new Error(
+        `Update webhook returned error status ${response.status}${details}`,
+      );
     }
 
     return {
@@ -425,11 +394,13 @@ export async function triggerUpdateWebhook(): Promise<TriggerUpdateResult> {
       message: "Application update triggered successfully. Deployment started.",
       statusCode: response.status,
     };
-  } catch (error: any) {
-    clearTimeout(timeoutId);
-    if (error.name === "AbortError") {
+  } catch (error) {
+    if (error instanceof Error && error.name === "AbortError") {
       throw new Error("Update webhook request timed out after 15 seconds.");
     }
+
     throw error;
+  } finally {
+    clearTimeout(timeout);
   }
 }

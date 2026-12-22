@@ -55,13 +55,15 @@ export function SystemUpdateCard() {
     handleApplyUpdate();
   };
 
+  const isBusy = isChecking || isUpdating;
+
   return (
     <>
       <div className="rounded-2xl border border-border/60 bg-card p-5 sm:p-6 shadow-xs space-y-4">
         {/* Header row */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary">
                 <GitBranch className="h-4 w-4" />
               </div>
@@ -81,7 +83,7 @@ export function SystemUpdateCard() {
                   v{status?.currentVersion || "-"}
                 </strong>
               </span>
-              {status?.latestVersion ? (
+              {!hasError && status?.latestVersion ? (
                 <span>
                   Latest Version:{" "}
                   <strong className="text-foreground font-mono">
@@ -98,7 +100,7 @@ export function SystemUpdateCard() {
               variant="outline"
               size="sm"
               onClick={handleCheckUpdates}
-              disabled={isChecking || isUpdating}
+              disabled={isBusy}
               className="h-9 px-3 text-xs font-semibold rounded-xl border-border/60 hover:bg-muted/60 transition-all cursor-pointer"
             >
               <RefreshCw
@@ -114,7 +116,7 @@ export function SystemUpdateCard() {
               <Button
                 size="sm"
                 onClick={handleApplicationUpdate}
-                disabled={isUpdating}
+                disabled={isBusy}
                 className="h-9 px-3.5 text-xs font-bold rounded-xl bg-primary text-primary-foreground shadow-sm hover:shadow-md transition-all active:scale-95 cursor-pointer"
               >
                 {isUpdating ? (
@@ -151,7 +153,7 @@ export function SystemUpdateCard() {
               variant="outline"
               size="xs"
               onClick={handleCheckUpdates}
-              disabled={isChecking}
+              disabled={isBusy}
               className="px-3 rounded-lg self-start sm:self-auto shrink-0 cursor-pointer"
             >
               Retry

@@ -62,7 +62,9 @@ export function useSystemUpdate() {
    */
   const handleApplyUpdate = async () => {
     try {
-      toast.loading("Triggering application update webhook...", { id: "trigger-update" });
+      toast.loading("Triggering application update webhook...", {
+        id: "trigger-update",
+      });
       const res = await triggerUpdateMutation();
       toast.success(res.message || "Application update triggered successfully!", {
         id: "trigger-update",

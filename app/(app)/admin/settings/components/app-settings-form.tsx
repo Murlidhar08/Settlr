@@ -11,13 +11,21 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
 import { emailRegex } from "@/lib/constants/regex-list";
+import { UpdateSource } from "@/lib/generated/prisma/enums";
 import { tran } from "@/lib/languages/i18n";
 import { useUpdateAppConfig } from "@/tanstacks/admin";
-import type { AdminAppConfigData } from "@/types";
+import { UPDATE_SOURCE_OPTIONS, type AdminAppConfigData } from "@/types";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { motion } from "framer-motion";
-import { Mail, PenLine } from "lucide-react";
+import { Mail, PenLine, RefreshCw } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "@/lib/utils/toast";
@@ -34,6 +42,7 @@ function createAppConfigSchema(invalidEmailMessage: string) {
         fromEmail: z.string().refine((val) => !val || emailRegex.test(val), {
             message: invalidEmailMessage,
         }).optional().nullable().or(z.literal("")),
+        updateFrom: z.enum(UpdateSource).default(UpdateSource.DOCKER_HUB),
     });
 }
 
@@ -60,6 +69,7 @@ export function AppSettingsForm({ initialData }: AppSettingsFormProps) {
             smtpPass: initialData.smtpPass || "",
             smtpSecure: !!initialData.smtpSecure,
             fromEmail: initialData.fromEmail || "",
+            updateFrom: initialData.updateFrom || UpdateSource.DOCKER_HUB,
         },
     });
 
@@ -73,6 +83,7 @@ export function AppSettingsForm({ initialData }: AppSettingsFormProps) {
             smtpPass: initialData.smtpPass || "",
             smtpSecure: !!initialData.smtpSecure,
             fromEmail: initialData.fromEmail || "",
+            updateFrom: initialData.updateFrom || UpdateSource.DOCKER_HUB,
         });
     }, [reset, initialData]);
 
@@ -161,6 +172,49 @@ export function AppSettingsForm({ initialData }: AppSettingsFormProps) {
 
                 {/* Test Email Section */}
                 <SendMail form={form} />
+                </ConfigCard>
+
+                {/* System Updates Card */}
+                <ConfigCard
+                    value="system_updates"
+                    title="System Updates"
+                    description="Choose where the application checks for newer releases."
+                    icon={<RefreshCw className="w-5 h-5" />}
+                >
+                    <div className="space-y-2">
+                        <Label className="text-xs font-black uppercase tracking-widest opacity-50 ml-1">
+                            Update From
+                        </Label>
+                        <Select
+                            items={UPDATE_SOURCE_OPTIONS}
+                            value={form.watch("updateFrom")}
+                            onValueChange={(val) => {
+                                if (val) {
+                                    form.setValue("updateFrom", val as UpdateSource, {
+                                        shouldDirty: true,
+                                    });
+                                }
+                            }}
+                        >
+                            <SelectTrigger className="h-12 w-full sm:w-80 rounded-2xl border-none bg-muted/40 shadow-inner focus-visible:ring-primary/20 transition-all font-bold px-4">
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent className="rounded-2xl shadow-xl">
+                                {UPDATE_SOURCE_OPTIONS.map((option) => (
+                                    <SelectItem
+                                        key={option.value}
+                                        value={option.value}
+                                        className="rounded-lg font-medium"
+                                    >
+                                        {option.label}
+                                    </SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
+                        <p className="text-[11px] font-medium text-muted-foreground ml-1">
+                            Checks either published Docker Hub image tags or the remote GitHub repository&apos;s package.json version.
+                        </p>
+                    </div>
                 </ConfigCard>
             </Accordion>
 

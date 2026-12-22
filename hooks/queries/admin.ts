@@ -39,6 +39,7 @@ export const useUpdateAppConfig = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.admin.appConfig });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.admin.dashboard });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.admin.systemUpdate });
     },
   });
 };
@@ -51,6 +52,7 @@ export const useUpsertAppConfigEntry = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.admin.appConfig });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.admin.dashboard });
+      queryClient.invalidateQueries({ queryKey: QUERY_KEYS.admin.systemUpdate });
     },
   });
 };
