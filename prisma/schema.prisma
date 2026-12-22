@@ -41,6 +41,11 @@ enum UserDocumentType {
   other
 }
 
+enum UpdateSource {
+  DOCKER_HUB
+  GITHUB_PACKAGE_JSON
+}
+
 // Better Auth tables
 
 model User {

@@ -1,4 +1,4 @@
-import { UserStatus } from "@/lib/generated/prisma/client";
+import { UpdateSource, UserStatus } from "@/lib/generated/prisma/client";
 
 export interface UserMetrics {
   totalUsers: number;
@@ -108,6 +108,7 @@ export interface SystemUpdateStatus {
   hasWebhook?: boolean;
   error?: string;
   source?: string;
+  updateFrom?: UpdateSource;
 }
 
 export interface TriggerUpdateResult {

@@ -3,8 +3,17 @@
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { useSystemUpdate } from "@/hooks/use-system-update";
+import { UpdateSource } from "@/lib/generated/prisma/enums";
 import { cn } from "@/lib/utils";
+import { UPDATE_SOURCE_OPTIONS } from "@/types";
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -19,14 +28,17 @@ export function SystemUpdateCard() {
   const confirm = useConfirm();
   const {
     status,
+    updateFrom,
     isLoading,
     isChecking,
     isUpdating,
+    isUpdatingSource,
     isUpToDate,
     hasUpdate,
     hasError,
     hasWebhook,
     handleCheckUpdates,
+    handleChangeUpdateSource,
     handleApplyUpdate,
   } = useSystemUpdate();
 
@@ -55,13 +67,15 @@ export function SystemUpdateCard() {
     handleApplyUpdate();
   };
 
+  const isBusy = isChecking || isUpdating || isUpdatingSource;
+
   return (
     <>
       <div className="rounded-2xl border border-border/60 bg-card p-5 sm:p-6 shadow-xs space-y-4">
         {/* Header row */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary/10 border border-primary/20 text-primary">
                 <GitBranch className="h-4 w-4" />
               </div>
@@ -81,7 +95,7 @@ export function SystemUpdateCard() {
                   v{status?.currentVersion || "-"}
                 </strong>
               </span>
-              {status?.latestVersion ? (
+              {!hasError && status?.latestVersion ? (
                 <span>
                   Latest Version:{" "}
                   <strong className="text-foreground font-mono">
@@ -92,29 +106,68 @@ export function SystemUpdateCard() {
             </p>
           </div>
 
-          {/* Action buttons */}
+          {/* Action buttons & Update Source selector */}
           <div className="flex items-center flex-wrap gap-2 shrink-0">
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] font-semibold text-muted-foreground hidden sm:inline">
+                Update from:
+              </span>
+              <Select
+                items={UPDATE_SOURCE_OPTIONS}
+                value={updateFrom}
+                onValueChange={(val) => {
+                  if (val) {
+                    handleChangeUpdateSource(val as UpdateSource);
+                  }
+                }}
+                disabled={isBusy}
+              >
+                <SelectTrigger
+                  size="sm"
+                  aria-label="Select update source"
+                  className="h-9 min-w-44 px-3 text-xs font-semibold rounded-xl border-border/60 bg-background hover:bg-muted/60 transition-all cursor-pointer"
+                >
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="rounded-xl shadow-xl">
+                  {UPDATE_SOURCE_OPTIONS.map((option) => (
+                    <SelectItem
+                      key={option.value}
+                      value={option.value}
+                      className="text-xs font-medium rounded-lg cursor-pointer"
+                    >
+                      {option.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
             <Button
               variant="outline"
               size="sm"
               onClick={handleCheckUpdates}
-              disabled={isChecking || isUpdating}
+              disabled={isBusy}
               className="h-9 px-3 text-xs font-semibold rounded-xl border-border/60 hover:bg-muted/60 transition-all cursor-pointer"
             >
               <RefreshCw
                 className={cn(
                   "h-3.5 w-3.5 mr-1.5",
-                  isChecking && "animate-spin text-primary"
+                  (isChecking || isUpdatingSource) && "animate-spin text-primary"
                 )}
               />
-              {isChecking ? "Checking..." : "Check for Updates"}
+              {isUpdatingSource
+                ? "Switching..."
+                : isChecking
+                  ? "Checking..."
+                  : "Check for Updates"}
             </Button>
 
             {hasUpdate && hasWebhook && (
               <Button
                 size="sm"
                 onClick={handleApplicationUpdate}
-                disabled={isUpdating}
+                disabled={isBusy}
                 className="h-9 px-3.5 text-xs font-bold rounded-xl bg-primary text-primary-foreground shadow-sm hover:shadow-md transition-all active:scale-95 cursor-pointer"
               >
                 {isUpdating ? (
@@ -151,7 +204,7 @@ export function SystemUpdateCard() {
               variant="outline"
               size="xs"
               onClick={handleCheckUpdates}
-              disabled={isChecking}
+              disabled={isBusy}
               className="px-3 rounded-lg self-start sm:self-auto shrink-0 cursor-pointer"
             >
               Retry

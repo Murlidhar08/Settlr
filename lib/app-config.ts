@@ -1,3 +1,4 @@
+import { UpdateSource } from "@/lib/generated/prisma/enums";
 import { APP_CONFIG_KEYS, type AppConfigData, type AppConfigEntry } from "@/types";
 import { prisma } from "./prisma/prisma";
 
@@ -12,6 +13,7 @@ export const DEFAULT_APP_CONFIG: AppConfigData = {
   smtpPass: null,
   smtpSecure: false,
   fromEmail: null,
+  updateFrom: UpdateSource.DOCKER_HUB,
 };
 
 /**
@@ -48,6 +50,27 @@ export function parseNumberConfig(
 }
 
 /**
+ * Parses a stored string value into a valid UpdateSource enum with DOCKER_HUB fallback.
+ */
+export function parseUpdateSourceConfig(
+  value: string | null | undefined,
+  fallback: UpdateSource = UpdateSource.DOCKER_HUB
+): UpdateSource {
+  if (!value) return fallback;
+  const normalized = value.trim().toUpperCase();
+  if (normalized === UpdateSource.DOCKER_HUB || normalized === "DOCKER HUB") {
+    return UpdateSource.DOCKER_HUB;
+  }
+  if (
+    normalized === UpdateSource.GITHUB_PACKAGE_JSON ||
+    normalized === "GITHUB PACKAGE JSON"
+  ) {
+    return UpdateSource.GITHUB_PACKAGE_JSON;
+  }
+  return fallback;
+}
+
+/**
  * Maps `app_config` key-value rows into the structured `AppConfigData` object.
  */
 export function mapRowsToAppConfig(rows: AppConfigEntry[]): AppConfigData {
@@ -64,11 +87,15 @@ export function mapRowsToAppConfig(rows: AppConfigEntry[]): AppConfigData {
     smtpPass: valueMap[APP_CONFIG_KEYS.SMTP_PASS] ?? null,
     smtpSecure: parseBooleanConfig(valueMap[APP_CONFIG_KEYS.SMTP_SECURE], false),
     fromEmail: valueMap[APP_CONFIG_KEYS.EMAIL_FROM] ?? null,
+    updateFrom: parseUpdateSourceConfig(
+      valueMap[APP_CONFIG_KEYS.UPDATE_FROM],
+      UpdateSource.DOCKER_HUB
+    ),
   };
 }
 
 /**
- * Builds the default seed rows when `app_config` is empty.
+ * Builds the default seed rows for core keys in `app_config`.
  */
 export function buildInitialAppConfigEntries(): AppConfigEntry[] {
   return [
@@ -78,20 +105,26 @@ export function buildInitialAppConfigEntries(): AppConfigEntry[] {
     { id: APP_CONFIG_KEYS.SMTP_USER, value: null },
     { id: APP_CONFIG_KEYS.SMTP_PASS, value: null },
     { id: APP_CONFIG_KEYS.SMTP_SECURE, value: "false" },
+    { id: APP_CONFIG_KEYS.UPDATE_FROM, value: UpdateSource.DOCKER_HUB },
   ];
 }
 
 /**
- * Ensures initial core config rows exist in `app_config` and returns all rows.
+ * Ensures all initial core config rows exist in `app_config` and returns all rows.
  */
 export async function ensureInitialAppConfigRows(): Promise<AppConfigEntry[]> {
   let rows = await prisma.appConfig.findMany({
     orderBy: { id: "asc" },
   });
 
-  if (rows.length === 0) {
+  const existingIds = new Set(rows.map((row) => row.id));
+  const missingEntries = buildInitialAppConfigEntries().filter(
+    (entry) => !existingIds.has(entry.id)
+  );
+
+  if (missingEntries.length > 0) {
     await prisma.appConfig.createMany({
-      data: buildInitialAppConfigEntries(),
+      data: missingEntries,
       skipDuplicates: true,
     });
 

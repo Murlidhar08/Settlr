@@ -1,0 +1,2 @@
+-- CreateEnum
+CREATE TYPE "UpdateSource" AS ENUM ('DOCKER_HUB', 'GITHUB_PACKAGE_JSON');
