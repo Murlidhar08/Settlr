@@ -8,12 +8,12 @@ import { UserRole } from "@/lib/generated/prisma/enums";
 import { tran } from "@/lib/languages/i18n";
 import { cn, getFileUrl } from "@/lib/utils";
 import type { DeviceAccountItem } from "@/types";
-import { getInitials } from "@/utility/common-function";
 import { LayoutDashboard, LogOut, User as UserIcon, UserPlus, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/utils/toast";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
+import { WinkfoldAvatar } from "./winkfold-avatar";
 import {
     DropdownMenu,
     DropdownMenuContent,
@@ -103,8 +103,8 @@ export default function ProfileAvatar() {
                                 )}
                             >
                                 <AvatarImage src={getFileUrl(session?.user?.image) || ""} className="object-cover" />
-                                <AvatarFallback className="bg-primary text-primary-foreground text-[10px] sm:text-[11px] font-bold font-mono">
-                                    {getInitials(session?.user?.name)}
+                                <AvatarFallback className="p-0 overflow-hidden bg-transparent">
+                                    <WinkfoldAvatar name={session?.user?.name || session?.user?.email} />
                                 </AvatarFallback>
                             </Avatar>
                         </div>
@@ -117,8 +117,8 @@ export default function ProfileAvatar() {
                 <div className="flex items-center gap-2.5 px-2.5 py-2 border-b border-border/50 mb-1">
                     <Avatar className="h-8 w-8 border border-border/50 shrink-0">
                         <AvatarImage src={getFileUrl(session?.user?.image) || ""} className="object-cover" />
-                        <AvatarFallback className="bg-primary/10 text-primary text-xs font-bold font-mono">
-                            {getInitials(session?.user?.name)}
+                        <AvatarFallback className="p-0 overflow-hidden bg-transparent">
+                            <WinkfoldAvatar name={session?.user?.name || session?.user?.email} />
                         </AvatarFallback>
                     </Avatar>
                     <div className="flex flex-col min-w-0 flex-1">
@@ -177,8 +177,8 @@ export default function ProfileAvatar() {
                                                             src={getFileUrl(account.image) || ""}
                                                             className="object-cover"
                                                         />
-                                                        <AvatarFallback className="bg-primary/10 text-primary text-[10px] font-bold font-mono">
-                                                            {getInitials(account.name)}
+                                                        <AvatarFallback className="p-0 overflow-hidden bg-transparent">
+                                                            <WinkfoldAvatar name={account.name || account.email} />
                                                         </AvatarFallback>
                                                     </Avatar>
                                                     <div className="flex flex-col min-w-0">

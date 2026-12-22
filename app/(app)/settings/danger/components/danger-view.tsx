@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertOctagon } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/utils/toast";
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { containerVariants, itemVariants } from "@/lib/animations";
 import { authClient, signOutThisAccount, useSession } from "@/lib/auth/auth-client";

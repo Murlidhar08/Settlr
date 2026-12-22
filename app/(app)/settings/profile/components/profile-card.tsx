@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { DocumentPreview } from "@/components/document-preview";
+import { WinkfoldAvatar } from "@/components/user/winkfold-avatar";
 import { cn, getFileUrl } from "@/lib/utils";
-import { getInitials } from "@/utility/common-function";
 
 interface ProfileCardProps {
   user?: {
@@ -34,8 +34,8 @@ export function ProfileCard({ user }: ProfileCardProps) {
               src={getFileUrl(user?.image)}
               alt={user?.name ?? "User"}
             />
-            <AvatarFallback className="bg-primary/10 text-primary text-2xl sm:text-3xl font-black">
-              {getInitials(user?.name)}
+            <AvatarFallback className="p-0 overflow-hidden bg-transparent">
+              <WinkfoldAvatar name={user?.name || user?.username} interactive />
             </AvatarFallback>
           </Avatar>
           <div className="absolute inset-0 rounded-full bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl" />

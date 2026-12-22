@@ -1,5 +1,7 @@
 "use client"
 
+import "@winkfold/avatars/styles.css";
+import { WinkfoldProvider } from "@winkfold/avatars";
 import { ThemeProvider } from "next-themes";
 import { ReactNode } from "react";
 import { ConfirmProvider } from "./confirm-provider";
@@ -30,11 +32,13 @@ export function AppProviders({ children }: { children: ReactNode }) {
             disableTransitionOnChange
         >
             <QueryProvider>
-                <ConfirmProvider>
-                    <PromptProvider>
-                        {children}
-                    </PromptProvider>
-                </ConfirmProvider>
+                <WinkfoldProvider embedStyles={false}>
+                    <ConfirmProvider>
+                        <PromptProvider>
+                            {children}
+                        </PromptProvider>
+                    </ConfirmProvider>
+                </WinkfoldProvider>
             </QueryProvider>
         </ThemeProvider>
     )

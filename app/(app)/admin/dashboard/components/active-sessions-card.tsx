@@ -1,6 +1,7 @@
 "use client";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { WinkfoldAvatar } from "@/components/user/winkfold-avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ROLES } from "@/lib/utils";
@@ -73,14 +74,6 @@ export function ActiveSessionsCard({
             const isCurrentSession = Boolean(
               (currentSessionId && session.id === currentSessionId) || session.isCurrent
             );
-            const initials = session.userName
-              ? session.userName
-                .split(" ")
-                .map((n) => n[0])
-                .slice(0, 2)
-                .join("")
-                .toUpperCase()
-              : "U";
 
             return (
               <div
@@ -103,8 +96,8 @@ export function ActiveSessionsCard({
                       {session.userImage && (
                         <AvatarImage src={session.userImage} alt={session.userName} />
                       )}
-                      <AvatarFallback className="rounded-xl font-bold text-xs bg-sky-500/10 text-sky-500">
-                        {initials}
+                      <AvatarFallback className="rounded-xl p-0 overflow-hidden bg-transparent">
+                        <WinkfoldAvatar name={session.userName || session.userId} />
                       </AvatarFallback>
                     </Avatar>
 

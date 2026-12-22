@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { Database, RefreshCw } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/utils/toast";
 import { Button } from "@/components/ui/button";
 import { useStorageItems } from "@/hooks/queries/storage";
 import { StorageTreeView } from "./storage-tree-view";

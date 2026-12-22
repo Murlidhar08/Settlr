@@ -1,7 +1,7 @@
 "use client";
 
 import { Calendar, Clock, Globe, IndianRupee, Languages, Terminal } from "lucide-react";
-import { toast } from "sonner";
+import { toast } from "@/lib/utils/toast";
 import { Button } from "@/components/ui/button";
 import {
   Select,

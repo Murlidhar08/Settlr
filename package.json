@@ -21,7 +21,8 @@
     "typecheck": "tsc --noEmit",
     "reset-password": "node scripts/reset-password.js",
     "sync-template": "git fetch upstream && git merge upstream/main",
-    "sync-template:dev": "git fetch upstream && git merge upstream/develop"
+    "sync-template:dev": "git fetch upstream && git merge upstream/develop",
+    "clean:dev": "npx rimraf .next lib/generated && npm run db:generate"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
@@ -32,6 +33,7 @@
     "@marsidev/react-turnstile": "^1.7.0",
     "@prisma/prisma7": "^7.10.1",
     "@tanstack/react-query": "^5.108.7",
+    "@winkfold/avatars": "^2.5.0",
     "better-auth": "^1.7.30",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

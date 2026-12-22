@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { parseRoles, Role, ROLES, USER_ROLE_OPTIONS } from "@/utility/users-fn";
 import { Check } from "lucide-react";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/utils/toast";
 
 interface UserRoleModalProps {
     user: any | null;

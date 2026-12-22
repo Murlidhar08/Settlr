@@ -12,7 +12,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { AtSign, Eye, EyeOff, KeyRound, Mail, ShieldCheck, User } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/utils/toast";
 
 export default function SetupForm() {
   const router = useRouter();

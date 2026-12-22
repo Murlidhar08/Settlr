@@ -16,7 +16,7 @@ import { useRemoveUserProfile, useUserById } from "@/tanstacks/user";
 import { Eye, EyeOff, Lock, Pencil, RefreshCw, Trash } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/utils/toast";
 
 interface UserHeaderMenuProps {
     userId: string;

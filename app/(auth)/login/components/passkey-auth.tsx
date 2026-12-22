@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { authClient, onIdentityChange } from "@/lib/auth/auth-client";
 import { Fingerprint } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/utils/toast";
 
 export default function PasskeyAuth({
     lastLogin,

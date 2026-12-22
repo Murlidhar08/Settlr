@@ -7,7 +7,7 @@ import {
 } from "@/hooks/queries/admin-dashboard";
 import { UserStatus } from "@/lib/generated/prisma/enums";
 import { useMemo, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/utils/toast";
 
 export type DashboardTimeframe = "14d" | "6m";
 export type DashboardTab = "overview" | "users" | "sessions" | "system";
