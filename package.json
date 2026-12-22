@@ -33,6 +33,7 @@
     "@marsidev/react-turnstile": "^1.7.0",
     "@prisma/prisma7": "^7.10.1",
     "@tanstack/react-query": "^5.108.7",
+    "@winkfold/avatars": "^2.5.0",
     "better-auth": "^1.7.30",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

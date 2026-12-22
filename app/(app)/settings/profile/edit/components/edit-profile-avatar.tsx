@@ -6,10 +6,10 @@ import { Camera, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { WinkfoldAvatar } from "@/components/user/winkfold-avatar";
 import { tran } from "@/lib/languages/i18n";
 import { getFileUrl } from "@/lib/utils";
 import { useRemoveUserProfile, useUploadProfileImage } from "@/tanstacks/user";
-import { getInitials } from "@/utility/common-function";
 
 interface EditProfileAvatarProps {
   user?: {
@@ -83,8 +83,8 @@ export function EditProfileAvatar({ user }: EditProfileAvatarProps) {
           onClick={handleAvatarClick}
         >
           <AvatarImage src={getFileUrl(user?.image)} className="object-cover" />
-          <AvatarFallback className="text-2xl sm:text-3xl font-black bg-primary/10 text-primary">
-            {getInitials(user?.name)}
+          <AvatarFallback className="p-0 overflow-hidden bg-transparent">
+            <WinkfoldAvatar name={user?.name || user?.id} interactive />
           </AvatarFallback>
           {isUploading && (
             <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-white">

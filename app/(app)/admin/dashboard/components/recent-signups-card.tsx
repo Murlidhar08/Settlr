@@ -4,8 +4,8 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { UserRole } from "@/lib/generated/prisma/enums";
-import { ROLES, USER_ROLE_OPTIONS } from "@/lib/utils";
+import { WinkfoldAvatar } from "@/components/user/winkfold-avatar";
+import { ROLES } from "@/lib/utils";
 import { formatCompactTimeAgo, formatDateDifferenceToNow } from "@/lib/utils/formatters";
 import type { RecentUser } from "@/types/admin-dashboard";
 import { CheckCircle2, KeyRound, Search, UserCheck, Users } from "lucide-react";
@@ -60,15 +60,6 @@ export function RecentSignupsCard({
           </div>
         ) : (
           users.map((user) => {
-            const initials = user.name
-              ? user.name
-                .split(" ")
-                .map((n) => n[0])
-                .slice(0, 2)
-                .join("")
-                .toUpperCase()
-              : "U";
-
             const isPending = user.status === "pendingapproval";
             const isApproved = user.status === "approved";
             const isSuspended = user.status === "suspended";
@@ -93,8 +84,8 @@ export function RecentSignupsCard({
                   <div className="relative shrink-0">
                     <Avatar className="h-10 w-10 rounded-xl border border-border/50">
                       {user.image && <AvatarImage src={user.image} alt={user.name} />}
-                      <AvatarFallback className="rounded-xl font-bold text-xs bg-primary/10 text-primary">
-                        {initials}
+                      <AvatarFallback className="rounded-xl p-0 overflow-hidden bg-transparent">
+                        <WinkfoldAvatar name={user.name || user.email || user.id} />
                       </AvatarFallback>
                     </Avatar>
 
