@@ -3,17 +3,8 @@
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { useSystemUpdate } from "@/hooks/use-system-update";
-import { UpdateSource } from "@/lib/generated/prisma/enums";
 import { cn } from "@/lib/utils";
-import { UPDATE_SOURCE_OPTIONS } from "@/types";
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -28,17 +19,14 @@ export function SystemUpdateCard() {
   const confirm = useConfirm();
   const {
     status,
-    updateFrom,
     isLoading,
     isChecking,
     isUpdating,
-    isUpdatingSource,
     isUpToDate,
     hasUpdate,
     hasError,
     hasWebhook,
     handleCheckUpdates,
-    handleChangeUpdateSource,
     handleApplyUpdate,
   } = useSystemUpdate();
 
@@ -67,7 +55,7 @@ export function SystemUpdateCard() {
     handleApplyUpdate();
   };
 
-  const isBusy = isChecking || isUpdating || isUpdatingSource;
+  const isBusy = isChecking || isUpdating;
 
   return (
     <>
@@ -106,43 +94,8 @@ export function SystemUpdateCard() {
             </p>
           </div>
 
-          {/* Action buttons & Update Source selector */}
+          {/* Action buttons */}
           <div className="flex items-center flex-wrap gap-2 shrink-0">
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] font-semibold text-muted-foreground hidden sm:inline">
-                Update from:
-              </span>
-              <Select
-                items={UPDATE_SOURCE_OPTIONS}
-                value={updateFrom}
-                onValueChange={(val) => {
-                  if (val) {
-                    handleChangeUpdateSource(val as UpdateSource);
-                  }
-                }}
-                disabled={isBusy}
-              >
-                <SelectTrigger
-                  size="sm"
-                  aria-label="Select update source"
-                  className="h-9 min-w-44 px-3 text-xs font-semibold rounded-xl border-border/60 bg-background hover:bg-muted/60 transition-all cursor-pointer"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent className="rounded-xl shadow-xl">
-                  {UPDATE_SOURCE_OPTIONS.map((option) => (
-                    <SelectItem
-                      key={option.value}
-                      value={option.value}
-                      className="text-xs font-medium rounded-lg cursor-pointer"
-                    >
-                      {option.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
             <Button
               variant="outline"
               size="sm"
@@ -153,14 +106,10 @@ export function SystemUpdateCard() {
               <RefreshCw
                 className={cn(
                   "h-3.5 w-3.5 mr-1.5",
-                  (isChecking || isUpdatingSource) && "animate-spin text-primary"
+                  isChecking && "animate-spin text-primary"
                 )}
               />
-              {isUpdatingSource
-                ? "Switching..."
-                : isChecking
-                  ? "Checking..."
-                  : "Check for Updates"}
+              {isChecking ? "Checking..." : "Check for Updates"}
             </Button>
 
             {hasUpdate && hasWebhook && (
