@@ -20,7 +20,7 @@ import { motion } from "framer-motion";
 import { Mail, PenLine } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
+import { toast } from "@/lib/utils/toast";
 import * as z from "zod";
 import { SendMail } from "./send-mail";
 

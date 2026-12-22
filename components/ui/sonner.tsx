@@ -4,13 +4,24 @@ import { useTheme } from "next-themes"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
 import { CircleCheckIcon, InfoIcon, TriangleAlertIcon, OctagonXIcon, Loader2Icon } from "lucide-react"
 
-const Toaster = ({ swipeDirections = ["left", "right"], ...props }: ToasterProps) => {
+const Toaster = ({
+  swipeDirections = ["left", "right"],
+  expand = false,
+  visibleToasts = 4,
+  gap = 10,
+  closeButton = true,
+  ...props
+}: ToasterProps) => {
   const { theme = "system" } = useTheme()
 
   return (
     <Sonner
       theme={theme as ToasterProps["theme"]}
       swipeDirections={swipeDirections}
+      expand={expand}
+      visibleToasts={visibleToasts}
+      gap={gap}
+      closeButton={closeButton}
       className="toaster group"
       icons={{
         success: (

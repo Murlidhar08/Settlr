@@ -11,7 +11,7 @@ import type { DeviceAccountItem } from "@/types";
 import { LayoutDashboard, LogOut, User as UserIcon, UserPlus, Users } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/utils/toast";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { WinkfoldAvatar } from "./winkfold-avatar";
 import {

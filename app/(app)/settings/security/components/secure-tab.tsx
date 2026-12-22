@@ -8,7 +8,7 @@ import { tran } from "@/lib/languages/i18n";
 import { motion } from "framer-motion";
 import { Mail } from "lucide-react";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
+import { toast } from "@/lib/utils/toast";
 
 const itemVariants = {
     hidden: { opacity: 0, y: 15 },

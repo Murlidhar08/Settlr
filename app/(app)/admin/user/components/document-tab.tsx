@@ -21,7 +21,7 @@ import { useDeleteUserDocument, useRenameUserDocument, useUserDocuments } from "
 import { Download, Eye, FileText, MoreVertical, Pencil, Trash2 } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/utils/toast";
 
 interface DocumentTabProps {
     userId: string;

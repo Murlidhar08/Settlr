@@ -2,7 +2,7 @@
 
 import { type ComponentProps, type ReactNode, useTransition } from "react"
 import { Button } from "@/components/ui/button"
-import { toast } from "sonner"
+import { toast } from "@/lib/utils/toast"
 import { LoadingSwap } from "@/components/ui/loading-swap"
 import {
   AlertDialog,

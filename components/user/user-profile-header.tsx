@@ -11,7 +11,7 @@ import { WinkfoldAvatar } from "./winkfold-avatar";
 import { AtSign, Camera, Cog, Loader2, MapPin } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/utils/toast";
 
 interface UserProfileHeaderProps {
     user?: any;

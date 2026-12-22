@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { AtSign, Check, CheckCircle2, Edit3, Loader2, Mail, Phone, User, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
-import { toast } from "sonner";
+import { toast } from "@/lib/utils/toast";
 import { checkContactNoUnique } from "@/actions/user.actions";
 import { FooterButtons } from "@/components/footer-buttons";
 import { Button } from "@/components/ui/button";
