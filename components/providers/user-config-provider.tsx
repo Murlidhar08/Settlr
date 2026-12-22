@@ -33,6 +33,12 @@ export interface UserConfigProviderProps {
   children: React.ReactNode;
 }
 
+const THEME_MAP: Record<ThemeMode, string> = {
+  [ThemeMode.AUTO]: "system",
+  [ThemeMode.LIGHT]: "light",
+  [ThemeMode.DARK]: "dark",
+};
+
 export function UserConfigProvider({ config, children }: UserConfigProviderProps) {
   const [state, setState] = useState(config);
   const [theme, setThemeState] = useState<ThemeMode>(config.theme);
@@ -59,18 +65,14 @@ export function UserConfigProvider({ config, children }: UserConfigProviderProps
   // Synchronize next-themes mode
   useEffect(() => {
     if (theme) {
-      const themeMap: Record<ThemeMode, string> = {
-        [ThemeMode.AUTO]: "system",
-        [ThemeMode.LIGHT]: "light",
-        [ThemeMode.DARK]: "dark",
-      };
-      setNextTheme(themeMap[theme]);
+      setNextTheme(THEME_MAP[theme]);
     }
   }, [theme, setNextTheme]);
 
   const setTheme = (newTheme: ThemeMode) => {
     setThemeState(newTheme);
     setState((prev) => ({ ...prev, theme: newTheme }));
+    setNextTheme(THEME_MAP[newTheme]);
   };
 
   const updateConfig = (
