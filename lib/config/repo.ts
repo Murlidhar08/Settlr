@@ -12,7 +12,8 @@ export const APP = {
     HIDE_CAPTCHA: true,
 
     // Docker
-    DOCKER_IMAGE: "chavda2772/next-template",
+    DOCKER_USERNAME: "chavda2772",
+    DOCKER_REPO: "next-template",
 }
 
 export const DEFAULT_CONFIG = {
