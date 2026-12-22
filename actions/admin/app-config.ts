@@ -5,10 +5,12 @@ import {
   ensureInitialAppConfigRows,
   isSecretConfigKey,
   mapRowsToAppConfig,
+  parseUpdateSourceConfig,
 } from "@/lib/app-config";
 import { logAudit } from "@/lib/audit";
 import { requirePermission } from "@/lib/auth/guard";
 import { NotFoundError, ValidationError } from "@/lib/errors";
+import { UpdateSource } from "@/lib/generated/prisma/enums";
 import { testSmtpConfig as runTestSmtpConfig } from "@/lib/nodemailer";
 import { prisma } from "@/lib/prisma/prisma";
 import { validateSmtpHost, validateSmtpPort } from "@/lib/utils/smtp-validation";
@@ -25,6 +27,7 @@ const appConfigSchema = z.object({
   smtpPass: z.string().optional().nullable(),
   smtpSecure: z.boolean().default(false),
   fromEmail: z.string().optional().nullable().or(z.literal("")),
+  updateFrom: z.enum(UpdateSource).optional(),
 });
 
 const appConfigEntrySchema = z.object({
@@ -109,6 +112,12 @@ export async function updateAppConfig(data: z.infer<typeof appConfigSchema>) {
     [APP_CONFIG_KEYS.SMTP_PASS]: smtpPass,
     [APP_CONFIG_KEYS.SMTP_SECURE]: String(!!validated.smtpSecure),
     [APP_CONFIG_KEYS.EMAIL_FROM]: normalizeStringValue(validated.fromEmail),
+    [APP_CONFIG_KEYS.UPDATE_FROM]:
+      validated.updateFrom ??
+      parseUpdateSourceConfig(
+        existingMap.get(APP_CONFIG_KEYS.UPDATE_FROM)?.value,
+        UpdateSource.DOCKER_HUB
+      ),
   };
 
   await prisma.$transaction(
@@ -130,6 +139,7 @@ export async function updateAppConfig(data: z.infer<typeof appConfigSchema>) {
       smtpHost: resolvedValues[APP_CONFIG_KEYS.SMTP_HOST],
       smtpPort: resolvedValues[APP_CONFIG_KEYS.SMTP_PORT],
       fromEmail: resolvedValues[APP_CONFIG_KEYS.EMAIL_FROM],
+      updateFrom: resolvedValues[APP_CONFIG_KEYS.UPDATE_FROM],
       hasSmtpPass: !!smtpPass,
     },
   });
@@ -152,6 +162,13 @@ export async function upsertAppConfigEntry(
     validateSmtpHost(validated.value);
   } else if (validated.id === APP_CONFIG_KEYS.SMTP_PORT) {
     validateSmtpPort(validated.value);
+  } else if (validated.id === APP_CONFIG_KEYS.UPDATE_FROM) {
+    const parsedSource = z.enum(UpdateSource).safeParse(validated.value);
+    if (!parsedSource.success) {
+      throw new ValidationError(
+        `Invalid update source. Allowed values: ${Object.values(UpdateSource).join(", ")}`
+      );
+    }
   }
 
   const existing = await prisma.appConfig.findUnique({
