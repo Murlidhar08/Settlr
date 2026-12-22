@@ -6,7 +6,7 @@ import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { authClient, onIdentityChange } from "@/lib/auth/auth-client";
-import { toast } from "sonner";
+import { toast } from "@/lib/utils/toast";
 
 type TotpFormValues = {
   code: string;

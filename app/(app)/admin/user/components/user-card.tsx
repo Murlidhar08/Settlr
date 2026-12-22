@@ -29,13 +29,13 @@ import {
     UserX
 } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/utils/toast";
 
 import { UserStatus } from "@/lib/generated/prisma/enums";
 import { tran } from "@/lib/languages/i18n";
 import { cn, getFileUrl } from "@/lib/utils";
+import { WinkfoldAvatar } from "@/components/user/winkfold-avatar";
 import { useComprehensiveDeleteUser } from "@/tanstacks/admin";
-import { getInitials } from "@/utility/common-function";
 import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 
@@ -184,8 +184,8 @@ export function UserCard({ user, refetch }: { user: User, refetch: () => void })
                     <div className="relative shrink-0">
                         <Avatar className="h-12 w-12 border-2 border-background shadow-lg ring-2 ring-border/10">
                             <AvatarImage src={getFileUrl(user.image)} alt={user.name} />
-                            <AvatarFallback className="bg-primary/10 text-primary font-black uppercase text-lg">
-                                {getInitials(user.name)}
+                            <AvatarFallback className="p-0 overflow-hidden bg-transparent">
+                                <WinkfoldAvatar name={user.name || user.email || user.id} />
                             </AvatarFallback>
                         </Avatar>
                         {user.banned && (

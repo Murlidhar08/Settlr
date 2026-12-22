@@ -6,7 +6,7 @@ import {
 } from "@/hooks/queries/admin";
 import { APP_CONFIG_KEYS, type AppConfigEntry } from "@/types";
 import { useMemo, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/utils/toast";
 
 const CORE_KEYS = new Set<string>(Object.values(APP_CONFIG_KEYS));
 

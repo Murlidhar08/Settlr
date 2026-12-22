@@ -4,9 +4,9 @@ import { motion } from "framer-motion";
 import { Loader2, LogOut } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
+import { WinkfoldAvatar } from "@/components/user/winkfold-avatar";
 import { getFileUrl } from "@/lib/utils";
 import type { DeviceAccountItem } from "@/types";
-import { getInitials } from "@/utility/common-function";
 
 interface SessionCardProps {
   account: DeviceAccountItem;
@@ -24,7 +24,6 @@ export function SessionCard({
   const userName = account.name || "Account";
   const userEmail = account.email || "";
   const userImage = getFileUrl(account.image) || "";
-  const initials = getInitials(userName);
   const isCurrent = account.isCurrent;
 
   return (
@@ -46,8 +45,8 @@ export function SessionCard({
             }`}
           >
             <AvatarImage src={userImage} alt={userName} className="object-cover" />
-            <AvatarFallback className="bg-primary/10 text-primary text-xs font-bold">
-              {initials}
+            <AvatarFallback className="p-0 overflow-hidden bg-transparent">
+              <WinkfoldAvatar name={userName || userEmail} />
             </AvatarFallback>
           </Avatar>
           {isCurrent && (

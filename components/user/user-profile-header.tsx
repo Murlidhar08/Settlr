@@ -6,11 +6,12 @@ import { Badge } from "@/components/ui/badge";
 import { useSession } from "@/lib/auth/auth-client";
 import { cn, getFileUrl } from "@/lib/utils";
 import { useUploadProfileImage } from "@/tanstacks/user";
-import { getInitials, getRoleBadgeColor } from "@/utility/common-function";
+import { getRoleBadgeColor } from "@/utility/common-function";
+import { WinkfoldAvatar } from "./winkfold-avatar";
 import { AtSign, Camera, Cog, Loader2, MapPin } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/utils/toast";
 
 interface UserProfileHeaderProps {
     user?: any;
@@ -34,8 +35,8 @@ export function UserProfileHeader({ user, isEditing = false }: UserProfileHeader
                     <div className="relative group">
                         <div className="h-24 w-24 sm:h-28 sm:w-28 absolute -inset-1.5 bg-linear-to-tr from-indigo-500 to-primary rounded-full blur opacity-25" />
                         <Avatar className="h-24 w-24 sm:h-28 sm:w-28 rounded-full border-4 border-background shadow-2xl relative overflow-hidden">
-                            <AvatarFallback className="rounded-full bg-primary/5 text-primary text-3xl font-black">
-                                NU
+                            <AvatarFallback className="rounded-full p-0 overflow-hidden bg-transparent">
+                                <WinkfoldAvatar name="New User" interactive />
                             </AvatarFallback>
                         </Avatar>
                     </div>
@@ -113,8 +114,8 @@ export function UserProfileHeader({ user, isEditing = false }: UserProfileHeader
                             className="rounded-full object-cover"
                         />
 
-                        <AvatarFallback className="rounded-full bg-primary/5 text-primary text-3xl font-black">
-                            {getInitials(user.name)}
+                        <AvatarFallback className="rounded-full p-0 overflow-hidden bg-transparent">
+                            <WinkfoldAvatar name={user.name || user.email || user.id} interactive />
                         </AvatarFallback>
 
                         {/* Hover overlay for desktop */}

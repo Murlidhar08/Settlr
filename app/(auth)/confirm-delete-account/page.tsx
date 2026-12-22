@@ -10,7 +10,7 @@ import { motion } from "framer-motion";
 import { AlertTriangle, CheckCircle2, Home, ShieldAlert, Trash2 } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, useTransition } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/utils/toast";
 
 function ConfirmDeleteAccountContent() {
     const router = useRouter();

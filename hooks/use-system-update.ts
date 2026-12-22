@@ -4,7 +4,7 @@ import {
   useSystemUpdateStatus,
   useTriggerSystemUpdate,
 } from "@/hooks/queries/admin-dashboard";
-import { toast } from "sonner";
+import { toast } from "@/lib/utils/toast";
 
 export function useSystemUpdate() {
   const {

@@ -3,9 +3,9 @@
 import { ShieldAlert } from "lucide-react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { WinkfoldAvatar } from "@/components/user/winkfold-avatar";
 import { tran } from "@/lib/languages/i18n";
 import { getFileUrl } from "@/lib/utils";
-import { getInitials } from "@/utility/common-function";
 
 interface DangerAccountCardProps {
   user?: {
@@ -29,8 +29,8 @@ export function DangerAccountCard({ user }: DangerAccountCardProps) {
         <div className="flex items-center gap-4 min-w-0">
           <Avatar className="size-12 sm:size-14 border-2 border-background shadow-md ring-2 ring-destructive/20 shrink-0">
             <AvatarImage src={getFileUrl(user.image)} alt={userName} />
-            <AvatarFallback className="bg-destructive/10 text-destructive font-black uppercase text-base sm:text-lg">
-              {getInitials(userName)}
+            <AvatarFallback className="p-0 overflow-hidden bg-transparent">
+              <WinkfoldAvatar name={userName || userEmail} />
             </AvatarFallback>
           </Avatar>
 

@@ -31,7 +31,7 @@ import { format } from "date-fns";
 import { motion } from "framer-motion";
 import { Calendar, Fingerprint, Key, Pencil, Plus, ShieldCheck, Trash2 } from "lucide-react";
 import { useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/utils/toast";
 
 const itemVariants = {
     hidden: { opacity: 0, y: 15 },

@@ -4,8 +4,8 @@ import { motion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { WinkfoldAvatar } from "@/components/user/winkfold-avatar";
 import { getFileUrl } from "@/lib/utils";
-import { getInitials } from "@/utility/common-function";
 
 interface SettingsUserCardProps {
   sessionUser?: {
@@ -35,8 +35,8 @@ export function SettingsUserCard({ sessionUser }: SettingsUserCardProps) {
             src={getFileUrl(sessionUser?.image)}
             alt={sessionUser?.name ?? "User avatar"}
           />
-          <AvatarFallback className="bg-primary/10 text-primary font-black text-lg sm:text-xl">
-            {getInitials(sessionUser?.name)}
+          <AvatarFallback className="p-0 overflow-hidden bg-transparent">
+            <WinkfoldAvatar name={sessionUser?.name || sessionUser?.email} />
           </AvatarFallback>
         </Avatar>
         <div className="absolute inset-0 rounded-full bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-xl" />

@@ -7,7 +7,7 @@ import { tran } from "@/lib/languages/i18n";
 import { useTestSmtpConfig } from "@/tanstacks/admin";
 import { Loader2, Send } from "lucide-react";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/utils/toast";
 
 interface SendMailProps {
     form: any

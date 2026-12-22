@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { UserStatus } from "@/lib/generated/prisma/enums";
 import { useUpdateUserStatus } from "@/tanstacks/admin";
 import { useEffect, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/utils/toast";
 
 interface UserStatusModalProps {
     user: any | null;

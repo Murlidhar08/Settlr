@@ -14,7 +14,7 @@ import { useUploadUserDocument } from "@/tanstacks/user";
 import { FileUp, RotateCw, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { toast } from "sonner";
+import { toast } from "@/lib/utils/toast";
 
 interface DocumentUploadProps {
     userId: string;
