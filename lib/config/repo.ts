@@ -33,5 +33,5 @@ export const DEFAULT_CONFIG = {
 # Update docker release path in below file
 # /resources/scripts/docker-release.sh at line 18
 # Update below line to your docker hub image
-# IMAGE="chavda2772/next-template"
+# IMAGE="chavda2772/settlr"
 */
