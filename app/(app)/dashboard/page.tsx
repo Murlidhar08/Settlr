@@ -7,6 +7,7 @@ import { Laptop, Lock, Server, ShieldCheck, Unlock } from "lucide-react";
 
 import { DashboardClient } from "./components/dashboard-client";
 import { DashboardInteractions } from "./components/dashboard-interactions";
+import { PwaInstaller } from "./components/pwa-installer";
 
 export default async function Page() {
   const session = await getUserSession();
@@ -15,6 +16,7 @@ export default async function Page() {
 
   return (
     <div className=" space-y-6 sm:space-y-8 pb-34 max-w-4xl mx-auto w-full">
+      <PwaInstaller />
       <DashboardClient firstName={firstName} email={session?.user.email} />
 
       {/* Permission Gate Testing Suite */}
