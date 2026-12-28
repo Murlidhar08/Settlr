@@ -21,13 +21,6 @@ import { ensureDir, getAbsolutePath } from "@/lib/file-operations";
 const SEED_PASSWORD = "Admin@123";
 const INVOICE_DIR = "invoice/transaction";
 
-const PARTY_COLORS: Record<PartyType, { color: string; textColor: string }> = {
-  [PartyType.CUSTOMER]: { color: "#dbeafe", textColor: "#1d4ed8" },
-  [PartyType.SUPPLIER]: { color: "#fef3c7", textColor: "#b45309" },
-  [PartyType.EMPLOYEE]: { color: "#dcfce7", textColor: "#15803d" },
-  [PartyType.OTHER]: { color: "#ede9fe", textColor: "#6d28d9" },
-};
-
 interface SeedInvoiceSpec {
   invoiceNo: string;
   title: string;
@@ -447,7 +440,6 @@ async function seedBusiness(ownerId: string, spec: SeedBusinessSpec) {
         },
       },
     });
-    const palette = PARTY_COLORS[pSpec.type];
     const party =
       existingParty ??
       (await prisma.party.create({
@@ -455,8 +447,6 @@ async function seedBusiness(ownerId: string, spec: SeedBusinessSpec) {
           businessId: business.id,
           name: pSpec.name,
           contactNo: pSpec.contactNo,
-          color: palette.color,
-          textColor: palette.textColor,
           isActive: pSpec.isActive ?? true,
           isDelete: pSpec.isDelete ?? false,
         },
