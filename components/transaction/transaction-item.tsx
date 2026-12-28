@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 import { TransactionDirection } from "@/types/transaction/TransactionDirection"
 import { formatAmount } from "@/utility/transaction"
 import { motion } from "framer-motion"
-import { ArrowDownLeft, ArrowRight, ArrowUpRight, Tag, Wallet2 } from "lucide-react"
+import { ArrowDownLeft, ArrowRight, ArrowUpRight, Paperclip, Tag, Wallet2 } from "lucide-react"
 import Link from "next/link"
 
 interface TransactionProp {
@@ -23,6 +23,7 @@ interface TransactionProp {
   fromAccountType?: string
   toAccountType?: string
   partyName?: string
+  attachmentCount?: number
 }
 
 const TransactionItem = ({
@@ -38,7 +39,8 @@ const TransactionItem = ({
   toAccount,
   fromAccountType,
   toAccountType,
-  partyName
+  partyName,
+  attachmentCount = 0
 }: TransactionProp) => {
   // Determine direction based on context
   const direction = accountId
@@ -111,6 +113,16 @@ const TransactionItem = ({
                   <ArrowRight size={8} className="opacity-40" />
                   <span className="truncate max-w-20 text-foreground/40">{toAccount || '...'}</span>
                 </div>
+              )}
+
+              {attachmentCount > 0 && (
+                <span
+                  className="shrink-0 inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-primary/10 text-primary text-[10px] font-bold tabular-nums"
+                  title={`${attachmentCount} ${attachmentCount === 1 ? "attachment" : "attachments"}`}
+                >
+                  <Paperclip size={10} />
+                  {attachmentCount}
+                </span>
               )}
             </div>
           </div>

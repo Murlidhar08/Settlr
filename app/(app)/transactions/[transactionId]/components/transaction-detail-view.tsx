@@ -20,6 +20,8 @@ import { getFileUrl, formatFileSize } from "@/lib/utils/file"
 import Link from "next/link"
 import { useRouter } from "next/navigation"
 import { useState } from "react"
+import { FooterButtons } from "@/components/footer-buttons"
+import { Button } from "@/components/ui/button"
 
 interface TransactionDetailViewProps {
     transaction: any
@@ -81,12 +83,6 @@ export function TransactionDetailView({ transaction, isIn }: TransactionDetailVi
                         icon: <ArrowLeftRight size={18} />,
                         label: "Move Transaction",
                         onClick: () => setIsMoveOpen(true),
-                        destructive: false
-                    },
-                    {
-                        icon: <Pencil size={18} />,
-                        label: tran("transactions.edit_entry"),
-                        onClick: () => setIsEditOpen(true),
                         destructive: false
                     },
                     {
@@ -384,6 +380,15 @@ export function TransactionDetailView({ transaction, isIn }: TransactionDetailVi
                     </div>
                 </div>
             </main>
+
+            <FooterButtons>
+                <Button onClick={() => setIsEditOpen(true)} className="h-14 w-14 md:w-auto md:px-12 rounded-full md:gap-3 font-semibold uppercase bg-primary text-white shadow-lg shadow-primary/30 transition-all hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 p-0 md:py-2">
+                    <Pencil className="size-6 sm:size-5" />
+                    <span className="hidden md:block text-center font-black tracking-[0.2em] text-sm">
+                        {tran("transactions.edit_entry")}
+                    </span>
+                </Button>
+            </FooterButtons>
 
             <AddTransactionModal
                 title={tran("transactions.edit_entry_audit")}

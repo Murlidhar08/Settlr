@@ -218,6 +218,9 @@ export const getRecentTransactions = async function getRecentTransactions() {
       },
       toAccount: {
         select: { name: true, type: true }
+      },
+      _count: {
+        select: { documents: true }
       }
     },
   });
@@ -287,7 +290,8 @@ export const getCashbookTransactions = async function getCashbookTransactions(fi
     include: {
       fromAccount: { select: { name: true, type: true } },
       toAccount: { select: { name: true, type: true } },
-      party: { select: { name: true } }
+      party: { select: { name: true } },
+      _count: { select: { documents: true } }
     }
   });
 
@@ -363,7 +367,8 @@ export const getPartyStatement = async function getPartyStatement(partyId: strin
     orderBy: { date: "desc" },
     include: {
       fromAccount: { select: { name: true, type: true } },
-      toAccount: { select: { name: true, type: true } }
+      toAccount: { select: { name: true, type: true } },
+      _count: { select: { documents: true } }
     }
   });
 
@@ -561,7 +566,8 @@ export const getAccountTransactions = async function getAccountTransactions(
       include: {
         fromAccount: { select: { name: true, type: true } },
         toAccount: { select: { name: true, type: true } },
-        party: { select: { name: true } }
+        party: { select: { name: true } },
+        _count: { select: { documents: true } }
       }
     }),
     prisma.transaction.count({
@@ -693,8 +699,8 @@ export async function uploadTransactionFile(formData: FormData) {
     throw new ValidationError("Invalid file content: file signature does not match declared extension");
   }
 
-  // 4. Upload file to /uploads/transaction
-  const destinationDir = "transaction";
+  // 4. Upload file to /uploads/invoice/transaction
+  const destinationDir = "invoice/transaction";
   const ext = `.${rawExt}`;
   const safeBaseName = path.basename(file.name, ext).replace(/[^a-zA-Z0-9_-]/g, "_").slice(0, 50);
   const uniqueName = `${Date.now()}_${crypto.randomUUID().slice(0, 8)}_${safeBaseName}${ext}`;

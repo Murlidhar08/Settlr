@@ -20,7 +20,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { DocumentPreview } from "@/components/document-preview"
 
 // Actions
-import { addTransaction, uploadTransactionFile, deleteTransactionFile } from "@/actions/transaction.actions"
+import { addTransaction, deleteTransactionFile } from "@/actions/transaction.actions"
 
 // Library
 import { CategoryType, FinancialAccountType } from "@/lib/generated/prisma/enums"
@@ -50,6 +50,66 @@ interface TransactionProps {
 }
 
 const EMPTY_ACCOUNTS: any[] = [];
+
+interface UploadProgressItem {
+  id: string;
+  fileName: string;
+  fileSize: number;
+  progress: number;
+  status: "uploading" | "processing";
+}
+
+function uploadFileWithProgress(
+  file: File,
+  onProgress: (progress: number, status: "uploading" | "processing") => void
+): Promise<{
+  fileName: string;
+  fileSize: number;
+  fileType: string;
+  documentRelativePath: string;
+}> {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/transactions/upload", true);
+    xhr.withCredentials = true;
+
+    xhr.upload.onprogress = (event) => {
+      if (event.lengthComputable && event.total > 0) {
+        const percent = Math.min(100, Math.round((event.loaded / event.total) * 100));
+        onProgress(percent, percent >= 100 ? "processing" : "uploading");
+      }
+    };
+
+    xhr.onload = () => {
+      try {
+        const response = JSON.parse(xhr.responseText);
+        if (xhr.status >= 200 && xhr.status < 300 && response?.success && response?.data) {
+          resolve(response.data);
+          return;
+        }
+        const message =
+          response?.error?.message ||
+          response?.error ||
+          `Failed to upload ${file.name}`;
+        reject(new Error(typeof message === "string" ? message : `Failed to upload ${file.name}`));
+      } catch {
+        reject(new Error(`Failed to upload ${file.name} (HTTP ${xhr.status})`));
+      }
+    };
+
+    xhr.onerror = () => {
+      reject(new Error(`Network error while uploading ${file.name}`));
+    };
+
+    xhr.onabort = () => {
+      reject(new Error(`Upload cancelled for ${file.name}`));
+    };
+
+    const formData = new FormData();
+    formData.append("file", file);
+    xhr.send(formData);
+  });
+}
 
 export const AddTransactionModal = ({
   title,
@@ -105,8 +165,8 @@ export const AddTransactionModal = ({
   })
 
   // Document Upload & Preview States
-  const [uploadingCount, setUploadingCount] = useState(0)
-  const isUploading = uploadingCount > 0
+  const [activeUploads, setActiveUploads] = useState<UploadProgressItem[]>([])
+  const isUploading = activeUploads.length > 0
   const [isDragging, setIsDragging] = useState(false)
   const [previewDoc, setPreviewDoc] = useState<{ url: string; fileName: string } | null>(null)
   const [previewOpen, setPreviewOpen] = useState(false)
@@ -146,26 +206,39 @@ export const AddTransactionModal = ({
 
     if (validFiles.length === 0) return;
 
-    setUploadingCount(prev => prev + validFiles.length);
+    const queuedUploads = validFiles.map((file) => ({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`,
+      file,
+      meta: {
+        fileName: file.name,
+        fileSize: file.size,
+        progress: 0,
+        status: "uploading" as const,
+      },
+    }));
 
-    for (const file of validFiles) {
+    setActiveUploads((prev) => [
+      ...prev,
+      ...queuedUploads.map((item) => ({ id: item.id, ...item.meta })),
+    ]);
+
+    for (const item of queuedUploads) {
       try {
-        const formData = new FormData();
-        formData.append("file", file);
-        const uploaded = await uploadTransactionFile(formData);
+        const uploaded = await uploadFileWithProgress(item.file, (progress, status) => {
+          setActiveUploads((prev) =>
+            prev.map((u) => (u.id === item.id ? { ...u, progress, status } : u))
+          );
+        });
 
         setData((prev: any) => ({
           ...prev,
-          documents: [
-            ...(prev.documents || []),
-            uploaded
-          ]
+          documents: [...(prev.documents || []), uploaded],
         }));
-        toast.success(`Attached ${file.name}`);
+        toast.success(`Attached ${item.file.name}`);
       } catch (err: any) {
-        toast.error(err?.message || `Failed to upload ${file.name}`);
+        toast.error(err?.message || `Failed to upload ${item.file.name}`);
       } finally {
-        setUploadingCount(prev => Math.max(0, prev - 1));
+        setActiveUploads((prev) => prev.filter((u) => u.id !== item.id));
       }
     }
   };
@@ -855,9 +928,34 @@ export const AddTransactionModal = ({
                     className="hidden"
                   />
                   {isUploading ? (
-                    <div className="flex items-center gap-3 py-2 text-primary">
-                      <Loader2 className="animate-spin" size={20} />
-                      <span className="text-xs font-bold uppercase tracking-wider">Uploading invoice documents...</span>
+                    <div className="w-full space-y-2 py-1">
+                      <div className="flex items-center justify-between text-primary">
+                        <div className="flex items-center gap-2">
+                          <Loader2 className="animate-spin shrink-0" size={16} />
+                          <span className="text-xs font-bold uppercase tracking-wider">
+                            Uploading {activeUploads.length}{" "}
+                            {activeUploads.length === 1 ? "file" : "files"}...
+                          </span>
+                        </div>
+                        <span className="text-xs font-black tabular-nums">
+                          {Math.round(
+                            activeUploads.reduce((sum, u) => sum + u.progress, 0) /
+                              activeUploads.length
+                          )}
+                          %
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-primary/15 overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-primary transition-all duration-150 ease-out"
+                          style={{
+                            width: `${Math.round(
+                              activeUploads.reduce((sum, u) => sum + u.progress, 0) /
+                                activeUploads.length
+                            )}%`,
+                          }}
+                        />
+                      </div>
                     </div>
                   ) : (
                     <div className="flex items-center gap-3 py-1 text-center sm:text-left">
@@ -875,6 +973,43 @@ export const AddTransactionModal = ({
                     </div>
                   )}
                 </div>
+
+                {/* Active Upload Progress List */}
+                {activeUploads.length > 0 && (
+                  <div className="space-y-2 mt-2">
+                    {activeUploads.map((upload) => (
+                      <div
+                        key={upload.id}
+                        className="p-3 rounded-2xl bg-primary/5 border border-primary/20 space-y-2"
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <Loader2 className="animate-spin text-primary shrink-0" size={16} />
+                            <div className="min-w-0">
+                              <p className="text-xs font-bold text-foreground truncate">
+                                {upload.fileName}
+                              </p>
+                              <p className="text-[10px] text-muted-foreground font-semibold">
+                                {formatFileSize(upload.fileSize)}
+                              </p>
+                            </div>
+                          </div>
+                          <span className="shrink-0 text-[10px] font-black uppercase tracking-wider text-primary tabular-nums">
+                            {upload.status === "processing"
+                              ? "Processing..."
+                              : `${upload.progress}%`}
+                          </span>
+                        </div>
+                        <div className="h-1.5 w-full rounded-full bg-primary/15 overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-primary transition-all duration-150 ease-out"
+                            style={{ width: `${upload.progress}%` }}
+                          />
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
 
                 {/* Document List */}
                 {data.documents?.length > 0 && (

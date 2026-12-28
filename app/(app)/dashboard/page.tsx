@@ -1,4 +1,3 @@
-import MobileNav from "@/components/tab/mobile-tab";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getUserSession } from "@/lib/auth/auth";
 import { tran } from "@/lib/languages/i18n";
@@ -14,7 +13,7 @@ import RecentTransaction from "./components/recent-transaction";
 import SummaryCard, { SummaryCardSkeleton } from "./components/summary-card";
 import { TransactionListSkeletons } from "./components/transaction-item-skeleton";
 import WelcomeNote from "./components/welcome-note";
-
+import { PwaInstaller } from "./components/pwa-installer";
 
 export default async function Page() {
   const session = await getUserSession();
@@ -23,6 +22,8 @@ export default async function Page() {
   return (
     <>
       <div className="flex-1 space-y-6 sm:space-y-8">
+        <PwaInstaller />
+
         {/* Header Section */}
         <section className="flex flex-col md:flex-row md:items-end justify-between gap-4 pt-4">
           <WelcomeNote firstName={firstName} />

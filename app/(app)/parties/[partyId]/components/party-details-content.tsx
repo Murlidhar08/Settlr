@@ -103,7 +103,7 @@ export function PartyDetailsContent({ partyId, currency }: PartyDetailsContentPr
                         </div>
 
                         {/* Search and Filter */}
-                        <section className="sticky top-16 z-10 bg-background px-4 py-2 lg:static lg:px-0">
+                        <section className="sticky -top-5 z-10 bg-background px-4 py-2 lg:static lg:px-0">
                             <div className="flex items-center gap-3">
                                 <div className="relative flex-1">
                                     <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
