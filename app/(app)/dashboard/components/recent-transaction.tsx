@@ -29,6 +29,7 @@ export default async function RecentTransaction() {
             fromAccountType={tx.fromAccount?.type}
             toAccountType={tx.toAccount?.type}
             partyName={tx.party?.name}
+            attachmentCount={tx._count?.documents ?? 0}
           />
         );
       })}

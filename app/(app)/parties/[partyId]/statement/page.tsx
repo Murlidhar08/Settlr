@@ -157,6 +157,7 @@ async function StatementContent({ partyId, filters }: { partyId: string, filters
                         toAccount={tx.toAccount?.name}
                         fromAccountType={tx.fromAccount?.type}
                         toAccountType={tx.toAccount?.type}
+                        attachmentCount={tx._count?.documents ?? 0}
                       />
                     ))}
                   </div>

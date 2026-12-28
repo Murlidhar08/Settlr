@@ -41,4 +41,5 @@ export interface TransactionRes {
   toAccount?: { name: string; type: string };
   party?: { name: string };
   documents?: TransactionDocumentRes[];
+  _count?: { documents: number };
 }

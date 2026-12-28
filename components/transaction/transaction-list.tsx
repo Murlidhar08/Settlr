@@ -96,6 +96,7 @@ const TransactionList = ({ transactions, accountId, accountType, groupByDate = t
                       fromAccountType={transaction.fromAccount?.type}
                       toAccountType={transaction.toAccount?.type}
                       partyName={transaction.party?.name}
+                      attachmentCount={transaction._count?.documents ?? transaction.documents?.length ?? 0}
                     />
                   ))}
                 </div>
@@ -119,6 +120,7 @@ const TransactionList = ({ transactions, accountId, accountType, groupByDate = t
                 fromAccountType={transaction.fromAccount?.type}
                 toAccountType={transaction.toAccount?.type}
                 partyName={transaction.party?.name}
+                attachmentCount={transaction._count?.documents ?? transaction.documents?.length ?? 0}
               />
             ))}
           </div>

@@ -286,6 +286,7 @@ export async function getPartyTransactions(partyId: string, period: 'month' | 'y
     include: {
       fromAccount: { select: { id: true, name: true, type: true } },
       toAccount: { select: { id: true, name: true, type: true } },
+      _count: { select: { documents: true } },
     },
     orderBy: [
       { date: "desc" },

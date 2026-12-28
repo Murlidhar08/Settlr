@@ -318,13 +318,13 @@ export function MoveTransactionModal({
           </div>
         </div>
 
-        <DialogFooter className="gap-2 sm:gap-2 pt-2">
+        <DialogFooter className="gap-2 md:gap-2 pt-2">
           <Button
             type="button"
             variant="outline"
             onClick={() => onOpenChange(false)}
             disabled={moveMutation.isPending}
-            className="h-11 rounded-2xl font-bold flex-1"
+            className="min-h-11 rounded-2xl font-bold flex-1"
           >
             Cancel
           </Button>
@@ -332,7 +332,7 @@ export function MoveTransactionModal({
             type="button"
             onClick={handleMove}
             disabled={loadingAccounts || moveMutation.isPending || isUnchanged}
-            className="h-11 rounded-2xl font-bold flex-1 gap-2"
+            className="min-h-11 rounded-2xl font-bold flex-1 gap-2"
           >
             {moveMutation.isPending ? (
               <>
