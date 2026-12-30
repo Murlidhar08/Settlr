@@ -41,6 +41,7 @@ export default function ProfileAvatar() {
   const { mutate: switchAccount, isPending: isSwitching } = useSwitchAccount();
   const router = useRouter();
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [open, setOpen] = useState(false);
 
   const isAtLimit = (deviceAccounts?.length ?? 0) >= MAX_ACCOUNTS;
 
@@ -94,14 +95,19 @@ export default function ProfileAvatar() {
   };
 
   return (
-    <DropdownMenu>
+    <DropdownMenu open={open} onOpenChange={setOpen}>
       <DropdownMenuTrigger
         render={
           <button
             type="button"
             aria-label={isAdmin ? "Admin account menu" : "User account menu"}
             title={isAdmin ? "Admin account" : undefined}
-            className="relative rounded-full cursor-pointer inline-flex items-center justify-center transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            className={cn(
+              "relative rounded-full cursor-pointer inline-flex items-center justify-center transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+              open
+                ? "scale-105 ring-2 ring-primary/40 ring-offset-2 ring-offset-background"
+                : "hover:scale-105 active:scale-95"
+            )}
           >
             <Avatar
               className={cn(
