@@ -1,25 +1,27 @@
 "use client"
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-export default function EmailAuth({ lastLogin, loading }: { lastLogin: string, loading: boolean }) {
+import { Loader2 } from "lucide-react";
 
+export default function EmailAuth({ lastLogin, loading }: { lastLogin: string, loading: boolean }) {
     return (
         <Button
             type="submit"
             tabIndex={3}
             disabled={loading}
-            className="relative rounded-2xl h-14 w-full text-lg font-bold shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all duration-300 active:scale-[0.98] mt-2"
+            className="relative rounded-lg h-11 w-full text-sm font-medium transition-colors duration-150 active:scale-[0.98] cursor-pointer"
         >
             {loading ? (
-                <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
-                    Authenticating...
-                </div>
-            ) : "Sign In"}
+                <span className="flex items-center gap-2">
+                    <Loader2 className="size-4 animate-spin" />
+                    Signing in...
+                </span>
+            ) : "Sign in"}
 
-            {lastLogin === "email" && (
-                <Badge variant="secondary" className="absolute -top-3 -right-2 px-3 py-1 bg-background border-primary/20 text-primary shadow-md">Last used</Badge>
+            {lastLogin === "email" && !loading && (
+                <span className="absolute -top-2 right-2 px-1.5 py-0.5 rounded-md bg-background border border-primary/30 text-primary text-xs font-medium leading-none">
+                    Last used
+                </span>
             )}
         </Button>
     )

@@ -18,7 +18,7 @@ export function AppContentScrollArea({ children }: { children: React.ReactNode }
     <div
       ref={scrollRef}
       className={cn(
-        "w-full h-full overflow-y-auto overflow-x-hidden relative p-4 md:p-6 scroll-pb-24",
+        "w-full h-full overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable] relative p-4 md:p-6 scroll-pb-24",
         DEFAULT_CONFIG.BOTTOM_NAV ? "pb-32" : ""
       )}
     >

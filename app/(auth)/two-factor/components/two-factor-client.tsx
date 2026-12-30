@@ -20,8 +20,8 @@ export default function TwoFactorClient({ callbackUrl }: { callbackUrl?: string 
         <div className="text-center">
           <p className="text-muted-foreground text-sm font-medium">
             Need help?{" "}
-            <a href={`mailto:${DEFAULT_CONFIG.SUPPORT_EMAIL}`} className="font-bold text-primary hover:text-primary/80 transition-colors">
-              Contact Support
+            <a href={`mailto:${DEFAULT_CONFIG.SUPPORT_EMAIL}`} className="font-medium text-primary hover:underline">
+              Contact support
             </a>
           </p>
         </div>

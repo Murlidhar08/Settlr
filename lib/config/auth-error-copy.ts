@@ -39,57 +39,57 @@ export function formatCopy(
 export const ERROR_PAGES_COPY = {
   banned: {
     hero: {
-      titleLine1: "Access",
-      titleLine2: "Restricted.",
-      description: "This account has been flagged and suspended for violating our platform's terms of use.",
+      titleLine1: "Account",
+      titleLine2: "banned",
+      description: "This account is blocked due to a policy violation.",
     },
   },
 
   expired: {
     hero: {
-      titleLine1: "Access Link",
-      titleLine2: "Expired.",
-      description: "For security purposes, verification links are single-use and have short lifespans.",
+      titleLine1: "Link",
+      titleLine2: "expired",
+      description: "Verification links are single-use and expire shortly after they are sent.",
     },
   },
 
   notFound: {
     hero: {
-      titleLine1: "Lost in",
-      titleLine2: "Space?",
-      description: "It seems you've wandered off the grid. Let's guide you back.",
+      titleLine1: "Page",
+      titleLine2: "not found",
+      description: "This route does not exist or may have moved.",
     },
   },
 
   pendingApproval: {
     hero: {
-      titleLine1: "Verification",
-      titleLine2: "In Progress.",
-      description: "We're currently reviewing your credentials to maintain platform security.",
+      titleLine1: "Pending",
+      titleLine2: "approval",
+      description: "An administrator is reviewing this account before enabling access.",
     },
   },
 
   serverError: {
     hero: {
-      titleLine1: "System",
-      titleLine2: "Interrupted.",
-      description: "Our servers encountered an unexpected failure. Please try again shortly or return home.",
+      titleLine1: "Server",
+      titleLine2: "error",
+      description: "An unexpected error occurred on our side. Try again shortly.",
     },
   },
 
   suspended: {
     hero: {
-      titleLine1: "Access",
-      titleLine2: "Suspended.",
-      description: "This account is temporarily suspended. Please contact us to resolve this block.",
+      titleLine1: "Account",
+      titleLine2: "suspended",
+      description: "Access is temporarily paused. Contact support to resolve the hold.",
     },
   },
 
   unauthorized: {
     hero: {
       titleLine1: "Access",
-      titleLine2: "Restricted.",
-      description: "This resource requires higher security clearance or a different administrative level.",
+      titleLine2: "denied",
+      description: "Your role does not include permission to view this resource.",
     },
   },
 } as const;
@@ -100,42 +100,42 @@ export const ERROR_PAGES_COPY = {
 export const AUTH_PAGES_COPY = {
   login: {
     hero: {
-      titleLine1: "Master your",
-      titleLine2: "financial destiny.",
-      description: "Experience the next generation of finance management with real-time insights and enterprise security.",
+      titleLine1: "Sign in to",
+      titleLine2: APP.NAME,
+      description: "Use your password, passkey, or linked account to continue.",
     },
   },
 
   signup: {
-    subtitle: "Start your financial journey with {appName} today.",
+    subtitle: `Create your ${APP.NAME} account.`,
     hero: {
-      titleLine1: "The future of",
-      titleLine2: "wealth management.",
-      description: "Join thousands of professionals using {appName} to streamline their financial operations.",
+      titleLine1: "Create an",
+      titleLine2: "account",
+      description: "Register with your email and a unique username to get access.",
     },
   },
 
   forgotPassword: {
     hero: {
-      titleLine1: "Secure Identity",
-      titleLine2: "Protection.",
-      description: "{appName} uses multi-layer encryption to ensure your account remains under your control, always.",
+      titleLine1: "Account",
+      titleLine2: "recovery",
+      description: "Request a single-use link to choose a new password.",
     },
   },
 
   resetPassword: {
     hero: {
-      titleLine1: "Account Security",
-      titleLine2: "Restored.",
-      description: "Once you reset your password, your sessions will be updated across all devices for maximum protection.",
+      titleLine1: "Set a new",
+      titleLine2: "password",
+      description: "Resetting your password updates active sessions across your devices.",
     },
   },
 
   twoFactor: {
     hero: {
-      titleLine1: "Extra Layer of",
-      titleLine2: "Protection.",
-      description: "By enabling 2FA, you ensure that only you can access your account, even if someone else knows your password.",
+      titleLine1: "Two-factor",
+      titleLine2: "verification",
+      description: "Confirm your identity with a time-based code or backup code.",
     },
   },
 
@@ -143,37 +143,37 @@ export const AUTH_PAGES_COPY = {
     hero: {
       confirm: {
         titleLine1: "Permanent",
-        titleLine2: "Deletion.",
-        description: "Confirming this action will permanently remove your account, profile, documents, and data.",
+        titleLine2: "deletion",
+        description: "Confirming removes your account, profile, documents, and sessions.",
       },
       deleted: {
         titleLine1: "Account",
-        titleLine2: "Deleted.",
-        description: "All your data and active sessions have been safely removed from our platform.",
+        titleLine2: "deleted",
+        description: "Your data and active sessions have been removed.",
       },
       expired: {
         titleLine1: "Link",
-        titleLine2: "Expired.",
+        titleLine2: "expired",
         description: "This deletion link is invalid or has expired.",
       },
     },
   },
 
   setup: {
-    subtitle: "Create the primary root account to secure your {appName} instance.",
-    footer: "Self-hosted instance of {appName}",
+    subtitle: `Create the first administrator account for ${APP.NAME}.`,
+    footer: `Self-hosted ${APP.NAME} instance`,
     hero: {
-      titleLine1: "Deployment",
-      titleLine2: "Successful.",
-      description: "You are just one step away from launching your private financial architect platform.",
+      titleLine1: "Initial",
+      titleLine2: "setup",
+      description: "Configure the root administrator account using the token from server logs.",
     },
   },
 
   error: {
     hero: {
-      titleLine1: "Excellence in",
-      titleLine2: "Digital Finance.",
-      description: "Our infrastructure is built for ultimate resilience, ensuring your data stays protected and accessible.",
+      titleLine1: "Request",
+      titleLine2: "failed",
+      description: "Review the details below or return to sign in.",
     },
   },
 } as const;

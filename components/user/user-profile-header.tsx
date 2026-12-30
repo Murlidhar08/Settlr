@@ -99,7 +99,7 @@ export function UserProfileHeader({
   };
 
   return (
-    <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-border/70">
+    <header className="flex flex-row items-center justify-between gap-4 pb-5 border-b border-border/70">
       <div className="flex items-center gap-4 min-w-0">
         <div
           className={cn(
@@ -199,6 +199,7 @@ export function UserProfileHeader({
           </div>
         </div>
       </div>
+
 
       <div className="flex items-center flex-wrap gap-1.5 shrink-0">
         {(user.roleTypes || []).map((role: any) => (

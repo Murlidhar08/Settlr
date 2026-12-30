@@ -99,6 +99,9 @@ export interface AuthLayoutProps {
   homeUrl?: string;
 }
 
+const PRIMARY_TOP_GRADIENT =
+  "bg-linear-to-b from-primary/15 via-primary/5 to-background dark:from-primary/20 dark:via-primary/6 dark:to-background";
+
 const THEME_STYLES: Record<
   string,
   {
@@ -109,85 +112,85 @@ const THEME_STYLES: Record<
   }
 > = {
   primary: {
-    leftBg: "bg-background",
+    leftBg: PRIMARY_TOP_GRADIENT,
     logoBg: "bg-primary/10 border-primary/20",
     logoBorderHover: "group-hover:border-primary/40",
     rightBg: "bg-primary",
   },
   destructive: {
-    leftBg: "bg-background",
+    leftBg: PRIMARY_TOP_GRADIENT,
     logoBg: "bg-destructive/10 border-destructive/20",
     logoBorderHover: "group-hover:border-destructive/40",
     rightBg: "bg-destructive",
   },
   red: {
-    leftBg: "bg-background",
+    leftBg: PRIMARY_TOP_GRADIENT,
     logoBg: "bg-destructive/10 border-destructive/20",
     logoBorderHover: "group-hover:border-destructive/40",
     rightBg: "bg-destructive",
   },
   amber: {
-    leftBg: "bg-background",
+    leftBg: PRIMARY_TOP_GRADIENT,
     logoBg: "bg-amber-500/10 border-amber-500/20",
     logoBorderHover: "group-hover:border-amber-500/40",
     rightBg: "bg-amber-600",
   },
   yellow: {
-    leftBg: "bg-background",
+    leftBg: PRIMARY_TOP_GRADIENT,
     logoBg: "bg-amber-500/10 border-amber-500/20",
     logoBorderHover: "group-hover:border-amber-500/40",
     rightBg: "bg-amber-600",
   },
   emerald: {
-    leftBg: "bg-background",
+    leftBg: PRIMARY_TOP_GRADIENT,
     logoBg: "bg-emerald-500/10 border-emerald-500/20",
     logoBorderHover: "group-hover:border-emerald-500/40",
     rightBg: "bg-emerald-600",
   },
   green: {
-    leftBg: "bg-background",
+    leftBg: PRIMARY_TOP_GRADIENT,
     logoBg: "bg-emerald-500/10 border-emerald-500/20",
     logoBorderHover: "group-hover:border-emerald-500/40",
     rightBg: "bg-emerald-600",
   },
   rose: {
-    leftBg: "bg-background",
+    leftBg: PRIMARY_TOP_GRADIENT,
     logoBg: "bg-rose-500/10 border-rose-500/20",
     logoBorderHover: "group-hover:border-rose-500/40",
     rightBg: "bg-rose-600",
   },
   slate: {
-    leftBg: "bg-background",
+    leftBg: PRIMARY_TOP_GRADIENT,
     logoBg: "bg-slate-500/10 border-slate-500/20",
     logoBorderHover: "group-hover:border-slate-500/40",
     rightBg: "bg-slate-800",
   },
   gray: {
-    leftBg: "bg-background",
+    leftBg: PRIMARY_TOP_GRADIENT,
     logoBg: "bg-slate-500/10 border-slate-500/20",
     logoBorderHover: "group-hover:border-slate-500/40",
     rightBg: "bg-slate-800",
   },
   zinc: {
-    leftBg: "bg-background",
+    leftBg: PRIMARY_TOP_GRADIENT,
     logoBg: "bg-zinc-500/10 border-zinc-500/20",
     logoBorderHover: "group-hover:border-zinc-500/40",
     rightBg: "bg-zinc-800",
   },
   blue: {
-    leftBg: "bg-background",
+    leftBg: PRIMARY_TOP_GRADIENT,
     logoBg: "bg-blue-500/10 border-blue-500/20",
     logoBorderHover: "group-hover:border-blue-500/40",
     rightBg: "bg-blue-600",
   },
   indigo: {
-    leftBg: "bg-background",
+    leftBg: PRIMARY_TOP_GRADIENT,
     logoBg: "bg-indigo-500/10 border-indigo-500/20",
     logoBorderHover: "group-hover:border-indigo-500/40",
     rightBg: "bg-indigo-600",
   },
   purple: {
-    leftBg: "bg-background",
+    leftBg: PRIMARY_TOP_GRADIENT,
     logoBg: "bg-purple-500/10 border-purple-500/20",
     logoBorderHover: "group-hover:border-purple-500/40",
     rightBg: "bg-purple-600",
@@ -243,7 +246,7 @@ export function AuthCenterLayout({
 
   const theme = isCustomClass
     ? {
-      leftBg: "bg-background",
+      leftBg: PRIMARY_TOP_GRADIENT,
       logoBg: "bg-primary/10 border-primary/20",
       logoBorderHover: "group-hover:border-primary/40",
       rightBg: activeColorKey,

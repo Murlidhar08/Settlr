@@ -51,11 +51,11 @@ function ConfirmDeleteAccountContent() {
             : delLabels.hero.confirm;
 
     const heroIcon = deleted ? (
-        <CheckCircle2 size={56} className="text-white relative z-10 transition-transform duration-200 group-hover:scale-105 stroke-[1.5]" />
+        <CheckCircle2 size={56} className="text-white relative z-10 stroke-[1.5]" />
     ) : error ? (
-        <AlertTriangle size={56} className="text-white relative z-10 transition-transform duration-200 group-hover:scale-105 stroke-[1.5]" />
+        <AlertTriangle size={56} className="text-white relative z-10 stroke-[1.5]" />
     ) : (
-        <Trash2 size={56} className="text-white relative z-10 transition-transform duration-200 group-hover:scale-105 stroke-[1.5]" />
+        <Trash2 size={56} className="text-white relative z-10 stroke-[1.5]" />
     );
 
     const theme: AuthLayoutColorTheme = deleted ? "emerald" : error ? "amber" : "destructive";

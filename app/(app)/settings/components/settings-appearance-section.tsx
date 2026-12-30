@@ -1,12 +1,15 @@
 "use client";
 
 import type { MouseEvent } from "react";
-import { flushSync } from "react-dom";
 import { motion } from "framer-motion";
 import { Laptop, Moon, Paintbrush, Sun } from "lucide-react";
 import { ThemeMode } from "@/lib/generated/prisma/enums";
 import { tran } from "@/lib/languages/i18n";
 import { cn } from "@/lib/utils";
+import {
+  resolveNextThemeMode,
+  runThemeTransition,
+} from "@/lib/utils/theme-transition";
 import { SettingsRow, SettingsSection } from "./settings-section-row";
 
 interface SettingsAppearanceSectionProps {
@@ -38,59 +41,14 @@ export function SettingsAppearanceSection({
   ) => {
     if (mode === theme) return;
 
-    const rect = event.currentTarget.getBoundingClientRect();
-    const x = event.clientX > 0 ? event.clientX : rect.left + rect.width / 2;
-    const y = event.clientY > 0 ? event.clientY : rect.top + rect.height / 2;
-    const endRadius = Math.hypot(
-      Math.max(x, window.innerWidth - x),
-      Math.max(y, window.innerHeight - y)
+    runThemeTransition(
+      event,
+      () => {
+        setTheme(mode);
+        updateConfig({ theme: mode });
+      },
+      resolveNextThemeMode(mode)
     );
-
-    const applyThemeState = () => {
-      setTheme(mode);
-      updateConfig({ theme: mode });
-    };
-
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-
-    if (
-      typeof document.startViewTransition === "function" &&
-      !prefersReducedMotion
-    ) {
-      const transition = document.startViewTransition(() => {
-        flushSync(applyThemeState);
-      });
-
-      transition.ready
-        .then(() => {
-          document.documentElement.animate(
-            {
-              clipPath: [
-                `circle(0px at ${x}px ${y}px)`,
-                `circle(${endRadius}px at ${x}px ${y}px)`,
-              ],
-            },
-            {
-              duration: 420,
-              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
-              pseudoElement: "::view-transition-new(root)",
-            }
-          );
-        })
-        .catch(() => {
-          // Ignore interrupted transitions on rapid clicks
-        });
-    } else {
-      if (!prefersReducedMotion) {
-        document.documentElement.classList.add("theme-transitioning");
-        window.setTimeout(() => {
-          document.documentElement.classList.remove("theme-transitioning");
-        }, 300);
-      }
-      applyThemeState();
-    }
 
     await upsertSettingsMutation.mutateAsync({ theme: mode });
   };
