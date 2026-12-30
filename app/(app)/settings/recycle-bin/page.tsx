@@ -1,6 +1,7 @@
 "use client";
 
 import { DeletedItem, emptyRecycleBin, getDeletedItems, permanentlyDeleteItem, restoreItem } from "@/actions/recycle-bin.actions";
+import { AppHeader } from "@/components/header";
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -11,9 +12,14 @@ import {
     DropdownMenuTrigger
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipProvider,
+    TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { format } from "date-fns";
-import { AnimatePresence, motion } from "framer-motion";
 import {
     Building2,
     Calendar,
@@ -26,20 +32,18 @@ import {
     Users,
     Wallet
 } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
-import { AppHeader } from "@/components/header";
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from "@/components/ui/tooltip";
+const FILTER_LABELS: Record<string, string> = {
+    all: "All items",
+    Business: "Business",
+    FinancialAccount: "Accounts",
+    Party: "Parties",
+    Transaction: "Transactions",
+};
 
 export default function RecycleBinPage() {
-    const router = useRouter();
     const confirm = useConfirm();
     const [items, setItems] = useState<DeletedItem[]>([]);
     const [loading, setLoading] = useState(true);
@@ -56,7 +60,7 @@ export default function RecycleBinPage() {
         try {
             const data = await getDeletedItems();
             setItems(data);
-        } catch (error) {
+        } catch {
             toast.error("Failed to load deleted items");
         } finally {
             setLoading(false);
@@ -107,7 +111,7 @@ export default function RecycleBinPage() {
             await permanentlyDeleteItem(item.id, item.type);
             toast.success("Item permanently deleted");
             await loadItems();
-        } catch (error) {
+        } catch {
             toast.error("Failed to delete item");
         } finally {
             setActionLoading(null);
@@ -119,7 +123,7 @@ export default function RecycleBinPage() {
 
         const isConfirmed = await confirm({
             title: "Empty Recycle Bin",
-            description: "Are you sure you want to permanently delete ALL items in the recycle bin? This action is IRREVERSIBLE.",
+            description: "Are you sure you want to permanently delete all items in the recycle bin? This action cannot be undone.",
             confirmText: "Empty Bin",
             destructive: true
         });
@@ -131,7 +135,7 @@ export default function RecycleBinPage() {
             await emptyRecycleBin();
             toast.success("Recycle bin emptied successfully");
             await loadItems();
-        } catch (error) {
+        } catch {
             toast.error("Failed to empty recycle bin");
             setLoading(false);
         }
@@ -140,15 +144,15 @@ export default function RecycleBinPage() {
     const getTypeConfig = (type: string) => {
         switch (type) {
             case "Business":
-                return { icon: Building2, color: "indigo", bg: "bg-indigo-500/10", text: "text-indigo-600", border: "border-indigo-500/20" };
+                return { icon: Building2, bg: "bg-indigo-500/10", text: "text-indigo-600 dark:text-indigo-400", border: "border-indigo-500/20" };
             case "FinancialAccount":
-                return { icon: Wallet, color: "emerald", bg: "bg-emerald-500/10", text: "text-emerald-600", border: "border-emerald-500/20" };
+                return { icon: Wallet, bg: "bg-emerald-500/10", text: "text-emerald-600 dark:text-emerald-400", border: "border-emerald-500/20" };
             case "Party":
-                return { icon: Users, color: "amber", bg: "bg-amber-500/10", text: "text-amber-600", border: "border-amber-500/20" };
+                return { icon: Users, bg: "bg-amber-500/10", text: "text-amber-600 dark:text-amber-400", border: "border-amber-500/20" };
             case "Transaction":
-                return { icon: Receipt, color: "rose", bg: "bg-rose-500/10", text: "text-rose-600", border: "border-rose-500/20" };
+                return { icon: Receipt, bg: "bg-rose-500/10", text: "text-rose-600 dark:text-rose-400", border: "border-rose-500/20" };
             default:
-                return { icon: History, color: "slate", bg: "bg-slate-500/10", text: "text-slate-600", border: "border-slate-500/20" };
+                return { icon: History, bg: "bg-muted", text: "text-muted-foreground", border: "border-border" };
         }
     };
 
@@ -159,23 +163,24 @@ export default function RecycleBinPage() {
                 showProfile={false}
                 menuItems={[{
                     label: "Empty Bin",
-                    icon: <Trash2 size={18} />,
+                    icon: <Trash2 className="h-4 w-4 stroke-[1.5]" />,
                     onClick: handleEmptyBin,
                     destructive: true
                 }]}
             />
             <TooltipProvider>
-                <div className="min-h-screen bg-background pb-32">
-                    <div className="mx-auto max-w-4xl px-6 pt-6 space-y-6">
+                <main className="min-h-screen bg-background pb-28">
+                    <div className="mx-auto max-w-4xl px-4 sm:px-6 pt-6 space-y-6">
                         {/* Search & Filter */}
-                        <div className="p-4 sm:p-5 rounded-[2rem] bg-card border shadow-xl shadow-primary/5 flex flex-col sm:flex-row gap-4">
-                            <div className="relative group flex-1">
-                                <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-primary/40 group-focus-within:text-primary transition-all" />
+                        <div className="p-4 rounded-2xl bg-card border border-border flex flex-col sm:flex-row gap-3">
+                            <div className="relative flex-1">
+                                <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground stroke-[1.5]" />
                                 <Input
-                                    placeholder="Search deleted items..."
+                                    placeholder="Search deleted items"
+                                    aria-label="Search deleted items"
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
-                                    className="pl-11 h-11 rounded-2xl border-none bg-muted/40 shadow-inner focus-visible:ring-primary/20 text-sm font-bold"
+                                    className="pl-10 h-10 rounded-xl border border-border/60 bg-muted/40 focus-visible:ring-1 focus-visible:ring-primary/40 focus:bg-background text-sm transition-colors"
                                 />
                             </div>
 
@@ -183,18 +188,18 @@ export default function RecycleBinPage() {
                                 <DropdownMenu>
                                     <DropdownMenuTrigger
                                         render={
-                                            <Button variant="outline" className="h-11 rounded-2xl gap-2 px-6 border-2 border-primary/5 bg-background hover:bg-primary/5 text-[10px] font-black uppercase tracking-widest">
-                                                <Filter className="h-3.5 w-3.5" />
-                                                {filterType === "all" ? "ALL ITEMS" : filterType}
+                                            <Button variant="outline" className="h-10 rounded-xl gap-2 px-4 border-border bg-background hover:bg-muted/50 text-xs font-medium">
+                                                <Filter className="h-3.5 w-3.5 stroke-[1.5]" />
+                                                {FILTER_LABELS[filterType] ?? filterType}
                                             </Button>
                                         }
                                     />
-                                    <DropdownMenuContent className="rounded-2xl w-48 p-2 border-2 border-primary/5 shadow-2xl">
-                                        <DropdownMenuItem onClick={() => setFilterType("all")} className="rounded-xl font-bold p-3">ALL ITEMS</DropdownMenuItem>
-                                        <DropdownMenuItem onClick={() => setFilterType("Business")} className="rounded-xl font-bold p-3 text-indigo-600">BUSINESS</DropdownMenuItem>
-                                        <DropdownMenuItem onClick={() => setFilterType("FinancialAccount")} className="rounded-xl font-bold p-3 text-emerald-600">ACCOUNTS</DropdownMenuItem>
-                                        <DropdownMenuItem onClick={() => setFilterType("Party")} className="rounded-xl font-bold p-3 text-amber-600">PARTIES</DropdownMenuItem>
-                                        <DropdownMenuItem onClick={() => setFilterType("Transaction")} className="rounded-xl font-bold p-3 text-rose-600">TRANSACTIONS</DropdownMenuItem>
+                                    <DropdownMenuContent align="end" className="rounded-xl w-44 p-1.5 border-border shadow-md">
+                                        <DropdownMenuItem onClick={() => setFilterType("all")} className="rounded-lg text-xs font-medium py-2 px-3 cursor-pointer">All items</DropdownMenuItem>
+                                        <DropdownMenuItem onClick={() => setFilterType("Business")} className="rounded-lg text-xs font-medium py-2 px-3 cursor-pointer">Business</DropdownMenuItem>
+                                        <DropdownMenuItem onClick={() => setFilterType("FinancialAccount")} className="rounded-lg text-xs font-medium py-2 px-3 cursor-pointer">Accounts</DropdownMenuItem>
+                                        <DropdownMenuItem onClick={() => setFilterType("Party")} className="rounded-lg text-xs font-medium py-2 px-3 cursor-pointer">Parties</DropdownMenuItem>
+                                        <DropdownMenuItem onClick={() => setFilterType("Transaction")} className="rounded-lg text-xs font-medium py-2 px-3 cursor-pointer">Transactions</DropdownMenuItem>
                                     </DropdownMenuContent>
                                 </DropdownMenu>
                                 <Tooltip>
@@ -203,144 +208,138 @@ export default function RecycleBinPage() {
                                             <Button
                                                 variant="outline"
                                                 size="icon"
-                                                className="h-11 w-11 rounded-2xl border-2 border-primary/5 shadow-sm active:scale-95 transition-all"
+                                                aria-label="Refresh deleted items"
+                                                className="h-10 w-10 rounded-xl border-border transition-colors"
                                                 onClick={loadItems}
                                                 disabled={loading}
                                             >
-                                                <RefreshCcw size={16} className={cn(loading && "animate-spin text-primary")} />
+                                                <RefreshCcw className={cn("h-4 w-4 stroke-[1.5]", loading && "animate-spin text-primary")} />
                                             </Button>
                                         }
                                     />
-                                    <TooltipContent className="rounded-xl font-bold text-[10px] uppercase tracking-widest">
-                                        Refresh List
+                                    <TooltipContent className="rounded-lg text-xs">
+                                        Refresh list
                                     </TooltipContent>
                                 </Tooltip>
                             </div>
                         </div>
 
                         {loading && items.length === 0 ? (
-                            <div className="space-y-4">
+                            <div className="space-y-3">
                                 {[1, 2, 3, 4].map(i => (
-                                    <div key={i} className="h-28 rounded-[2rem] bg-muted/20 animate-pulse" />
+                                    <div key={i} className="h-20 rounded-2xl bg-muted/40 animate-pulse border border-border" />
                                 ))}
                             </div>
                         ) : filteredItems.length === 0 ? (
-                            <div className="text-center py-24 bg-card/40 rounded-[3rem] border-2 border-dashed border-border/40">
-                                <div className="mx-auto h-20 w-20 rounded-full bg-muted/10 flex items-center justify-center mb-6">
-                                    <History className="h-10 w-10 text-muted-foreground/20" />
+                            <div className="text-center py-20 px-6 bg-card rounded-2xl border border-border space-y-3">
+                                <div className="mx-auto h-12 w-12 rounded-xl bg-muted/40 border border-border flex items-center justify-center text-muted-foreground">
+                                    <History className="h-5 w-5 stroke-[1.5]" />
                                 </div>
-                                <p className="text-muted-foreground/60 text-sm font-black uppercase tracking-[0.3em]">
-                                    {items.length === 0 ? "RECYCLE BIN IS EMPTY" : "NO MATCHES FOUND"}
+                                <p className="text-sm font-medium text-muted-foreground">
+                                    {items.length === 0 ? "Recycle bin is empty" : "No matches found"}
                                 </p>
                             </div>
                         ) : (
-                            <div className="space-y-10 pb-10">
+                            <div className="space-y-8 pb-8">
                                 {Object.entries(groupedItems).map(([type, typeItems]) => {
                                     const config = getTypeConfig(type);
                                     const Icon = config.icon;
                                     return (
-                                        <div key={type} className="space-y-4">
-                                            <div className="flex items-center gap-4 px-2">
-                                                <div className={cn("p-2 rounded-xl", config.bg, config.text)}>
-                                                    <Icon size={14} />
-                                                </div>
-                                                <h2 className={cn("text-[10px] font-black uppercase tracking-[0.3em]", config.text)}>
-                                                    {type === "FinancialAccount" ? "Accounts" : type} ({typeItems.length})
+                                        <section key={type} className="space-y-3">
+                                            <div className="flex items-center gap-3 px-1">
+                                                <h2 className="text-xs font-medium text-muted-foreground shrink-0 tabular-nums">
+                                                    {FILTER_LABELS[type] ?? type} ({typeItems.length})
                                                 </h2>
-                                                <div className="h-px flex-1 bg-gradient-to-r from-border/80 to-transparent" />
+                                                <div className="h-px flex-1 bg-linear-to-r from-border to-transparent" />
                                             </div>
 
-                                            <div className="grid gap-3">
-                                                <AnimatePresence mode="popLayout">
-                                                    {typeItems.map((item) => (
-                                                        <motion.div
-                                                            key={item.id}
-                                                            layout
-                                                            initial={{ opacity: 0, y: 10 }}
-                                                            animate={{ opacity: 1, y: 0 }}
-                                                            exit={{ opacity: 0, scale: 0.95 }}
-                                                            className="group relative flex items-center justify-between p-5 sm:p-6 rounded-[2.2rem] border-2 border-border/40 bg-card hover:bg-card hover:border-primary/20 hover:shadow-2xl hover:shadow-primary/5 transition-all duration-300"
-                                                        >
-                                                            <div className="flex items-center gap-5 min-w-0">
-                                                                <div className={cn("h-14 w-14 rounded-2xl shrink-0 flex items-center justify-center transition-transform group-hover:scale-110 duration-500 shadow-sm border", config.bg, config.text, config.border)}>
-                                                                    <Icon size={24} strokeWidth={2.5} />
+                                            <div className="grid gap-2.5">
+                                                {typeItems.map((item) => (
+                                                    <div
+                                                        key={item.id}
+                                                        className="group flex items-center justify-between gap-4 p-4 rounded-2xl border border-border bg-card hover:bg-muted/30 transition-colors"
+                                                    >
+                                                        <div className="flex items-center gap-3.5 min-w-0">
+                                                            <div className={cn("h-10 w-10 rounded-xl shrink-0 flex items-center justify-center border", config.bg, config.text, config.border)}>
+                                                                <Icon className="h-4 w-4 stroke-[1.5]" />
+                                                            </div>
+                                                            <div className="flex flex-col gap-1 min-w-0">
+                                                                <div className="flex items-center gap-2 min-w-0">
+                                                                    <span className="font-medium text-sm sm:text-base tracking-tight text-foreground truncate">
+                                                                        {item.name}
+                                                                    </span>
+                                                                    {item.category && (
+                                                                        <Badge variant="outline" className={cn("text-xs font-medium shrink-0", config.bg, config.text, config.border)}>
+                                                                            {item.category}
+                                                                        </Badge>
+                                                                    )}
                                                                 </div>
-                                                                <div className="flex flex-col gap-1.5 min-w-0">
-                                                                    <div className="flex items-center gap-2">
-                                                                        <span className="font-black text-[17px] tracking-tight truncate">
-                                                                            {item.name}
+                                                                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted-foreground">
+                                                                    <span className="flex items-center gap-1.5 tabular-nums">
+                                                                        <Calendar className="h-3.5 w-3.5 stroke-[1.5]" />
+                                                                        Deleted {format(item.deletedAt, "dd MMM, h:mm a")}
+                                                                    </span>
+                                                                    {item.details && (
+                                                                        <span className="flex items-center gap-1.5">
+                                                                            <span className="h-1 w-1 rounded-full bg-muted-foreground/40" />
+                                                                            <span className="truncate max-w-xs">{item.details}</span>
                                                                         </span>
-                                                                        {item.category && (
-                                                                            <Badge variant="outline" className={cn("text-[9px] font-black uppercase tracking-widest border-2", config.bg, config.text, config.border)}>
-                                                                                {item.category}
-                                                                            </Badge>
-                                                                        )}
-                                                                    </div>
-                                                                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-                                                                        <div className="flex items-center gap-1.5 text-muted-foreground/50">
-                                                                            <Calendar size={12} />
-                                                                            <span className="text-[11px] font-bold">Deleted {format(item.deletedAt, "dd MMM, h:mm a")}</span>
-                                                                        </div>
-                                                                        {item.details && (
-                                                                            <div className="flex items-center gap-1.5 text-muted-foreground/40 italic">
-                                                                                <div className="h-1 w-1 rounded-full bg-muted-foreground/20" />
-                                                                                <span className="text-[11px] font-medium truncate max-w-[200px]">{item.details}</span>
-                                                                            </div>
-                                                                        )}
-                                                                    </div>
+                                                                    )}
                                                                 </div>
                                                             </div>
+                                                        </div>
 
-                                                            <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                                                                <Tooltip>
-                                                                    <TooltipTrigger
-                                                                        render={
-                                                                            <Button
-                                                                                variant="ghost"
-                                                                                size="icon"
-                                                                                className="h-10 w-10 rounded-full text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700 active:scale-95 transition-all"
-                                                                                onClick={() => handleRestore(item)}
-                                                                                disabled={actionLoading === item.id}
-                                                                            >
-                                                                                <RefreshCcw size={18} strokeWidth={2.5} />
-                                                                            </Button>
-                                                                        }
-                                                                    />
-                                                                    <TooltipContent className="rounded-xl font-bold text-[10px] uppercase tracking-widest bg-emerald-600 border-none text-white shadow-xl">
-                                                                        Restore Item
-                                                                    </TooltipContent>
-                                                                </Tooltip>
+                                                        <div className="flex items-center gap-1 shrink-0">
+                                                            <Tooltip>
+                                                                <TooltipTrigger
+                                                                    render={
+                                                                        <Button
+                                                                            variant="ghost"
+                                                                            size="icon"
+                                                                            aria-label={`Restore ${item.name}`}
+                                                                            className="h-10 w-10 rounded-xl text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 hover:text-emerald-700 transition-colors"
+                                                                            onClick={() => handleRestore(item)}
+                                                                            disabled={actionLoading === item.id}
+                                                                        >
+                                                                            <RefreshCcw className="h-4 w-4 stroke-[1.5]" />
+                                                                        </Button>
+                                                                    }
+                                                                />
+                                                                <TooltipContent className="rounded-lg text-xs">
+                                                                    Restore item
+                                                                </TooltipContent>
+                                                            </Tooltip>
 
-                                                                <Tooltip>
-                                                                    <TooltipTrigger
-                                                                        render={
-                                                                            <Button
-                                                                                variant="ghost"
-                                                                                size="icon"
-                                                                                className="h-10 w-10 rounded-full text-rose-600 hover:bg-rose-50 hover:text-rose-700 active:scale-95 transition-all"
-                                                                                onClick={() => handlePermanentDelete(item)}
-                                                                                disabled={actionLoading === item.id}
-                                                                            >
-                                                                                <Trash2 size={18} strokeWidth={2.5} />
-                                                                            </Button>
-                                                                        }
-                                                                    />
-                                                                    <TooltipContent className="rounded-xl font-bold text-[10px] uppercase tracking-widest bg-rose-600 border-none text-white shadow-xl">
-                                                                        Delete Forever
-                                                                    </TooltipContent>
-                                                                </Tooltip>
-                                                            </div>
-                                                        </motion.div>
-                                                    ))}
-                                                </AnimatePresence>
+                                                            <Tooltip>
+                                                                <TooltipTrigger
+                                                                    render={
+                                                                        <Button
+                                                                            variant="ghost"
+                                                                            size="icon"
+                                                                            aria-label={`Permanently delete ${item.name}`}
+                                                                            className="h-10 w-10 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 hover:text-rose-700 transition-colors"
+                                                                            onClick={() => handlePermanentDelete(item)}
+                                                                            disabled={actionLoading === item.id}
+                                                                        >
+                                                                            <Trash2 className="h-4 w-4 stroke-[1.5]" />
+                                                                        </Button>
+                                                                    }
+                                                                />
+                                                                <TooltipContent className="rounded-lg text-xs">
+                                                                    Delete forever
+                                                                </TooltipContent>
+                                                            </Tooltip>
+                                                        </div>
+                                                    </div>
+                                                ))}
                                             </div>
-                                        </div>
+                                        </section>
                                     );
                                 })}
                             </div>
                         )}
                     </div>
-                </div>
+                </main>
             </TooltipProvider>
         </>
     );

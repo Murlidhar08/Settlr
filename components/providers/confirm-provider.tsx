@@ -1,4 +1,4 @@
-"use client"
+"use client";
 
 import {
   AlertDialog,
@@ -9,29 +9,23 @@ import {
   AlertDialogFooter,
   AlertDialogHeader,
   AlertDialogTitle,
-} from "@/components/ui/alert-dialog"
-import { cn } from "@/lib/utils"
-import { createContext, ReactNode, useContext, useState } from "react"
-
-/* ========================================================= */
-/* TYPES */
-/* ========================================================= */
+} from "@/components/ui/alert-dialog";
+import { cn } from "@/lib/utils";
+import { AlertTriangle, HelpCircle } from "lucide-react";
+import { createContext, ReactNode, useContext, useState } from "react";
 
 type ConfirmOptions = {
-  title?: string
-  description?: ReactNode
-  confirmText?: string
-  cancelText?: string
-  destructive?: boolean
-}
+  title?: string;
+  description?: ReactNode;
+  confirmText?: string;
+  cancelText?: string;
+  destructive?: boolean;
+};
 
 type ConfirmContextType = {
-  confirm: (options?: ConfirmOptions) => Promise<boolean>
-}
+  confirm: (options?: ConfirmOptions) => Promise<boolean>;
+};
 
-/**
- * Safely parses basic inline formatting tags (strong, b, em, i) into React elements
- */
 function parseFormattedText(text: string): ReactNode {
   const tokens = text.split(/(<\/?(?:strong|b|i|em)(?:\s[^>]*)?>)/gi);
   if (tokens.length === 1) {
@@ -63,14 +57,14 @@ function parseFormattedText(text: string): ReactNode {
 
     if (isBold && isItalic) {
       return (
-        <strong key={index} className="font-bold text-foreground italic">
+        <strong key={index} className="font-medium text-foreground italic">
           {token}
         </strong>
       );
     }
     if (isBold) {
       return (
-        <strong key={index} className="font-bold text-foreground">
+        <strong key={index} className="font-medium text-foreground">
           {token}
         </strong>
       );
@@ -86,62 +80,70 @@ function parseFormattedText(text: string): ReactNode {
   });
 }
 
-/* ========================================================= */
-/* CONTEXT */
-/* ========================================================= */
-
-const ConfirmContext = createContext<ConfirmContextType | null>(null)
-
-/* ========================================================= */
-/* PROVIDER */
-/* ========================================================= */
+const ConfirmContext = createContext<ConfirmContextType | null>(null);
 
 export function ConfirmProvider({ children }: { children: ReactNode }) {
-  const [open, setOpen] = useState(false)
-  const [options, setOptions] = useState<ConfirmOptions>({})
-  const [resolver, setResolver] =
-    useState<((value: boolean) => void) | null>(null)
+  const [open, setOpen] = useState(false);
+  const [options, setOptions] = useState<ConfirmOptions>({});
+  const [resolver, setResolver] = useState<((value: boolean) => void) | null>(
+    null
+  );
 
   const confirm = (opts: ConfirmOptions = {}) => {
-    setOptions(opts)
-    setOpen(true)
+    setOptions(opts);
+    setOpen(true);
 
     return new Promise<boolean>((resolve) => {
-      setResolver(() => resolve)
-    })
-  }
+      setResolver(() => resolve);
+    });
+  };
 
   const handleCancel = () => {
-    setOpen(false)
-    resolver?.(false)
-  }
+    setOpen(false);
+    resolver?.(false);
+  };
 
   const handleConfirm = () => {
-    setOpen(false)
-    resolver?.(true)
-  }
+    setOpen(false);
+    resolver?.(true);
+  };
+
+  const isDestructive = Boolean(options.destructive);
 
   return (
     <ConfirmContext.Provider value={{ confirm }}>
       {children}
 
-      <AlertDialog open={open} onOpenChange={setOpen}>
-        <AlertDialogContent className="w-[calc(100vw-2rem)] max-w-100 max-h-[90vh] overflow-y-auto border-none bg-background/80 backdrop-blur-2xl rounded-3xl sm:rounded-[3rem] p-0 shadow-2xl overflow-hidden">
-          <div className="relative p-6 sm:p-8 pt-8 sm:pt-10 space-y-6 flex flex-col justify-between min-h-0">
-            {/* Decorative background element */}
-            <div className={cn(
-              "absolute top-0 right-0 w-32 h-32 rounded-full blur-3xl opacity-20 -translate-y-1/2 translate-x-1/2 pointer-events-none",
-              options.destructive ? "bg-rose-500" : "bg-primary"
-            )} />
+      <AlertDialog
+        open={open}
+        onOpenChange={(nextOpen) => {
+          if (!nextOpen) handleCancel();
+        }}
+      >
+        <AlertDialogContent className="w-[calc(100vw-2rem)] max-w-md max-h-[calc(100dvh-2rem)] p-0 flex flex-col overflow-hidden rounded-xl border border-border/80 bg-card shadow-lg gap-0">
+          <div className="p-6 overflow-y-auto flex-1 min-h-0">
+            <div className="flex items-start gap-4">
+              <div
+                className={cn(
+                  "flex size-10 shrink-0 items-center justify-center rounded-lg border",
+                  isDestructive
+                    ? "bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400"
+                    : "bg-primary/10 border-primary/20 text-primary"
+                )}
+              >
+                {isDestructive ? (
+                  <AlertTriangle className="size-5" strokeWidth={1.5} aria-hidden="true" />
+                ) : (
+                  <HelpCircle className="size-5" strokeWidth={1.5} aria-hidden="true" />
+                )}
+              </div>
 
-            <div className="space-y-4 text-center relative z-10">
-              <AlertDialogHeader className="space-y-3">
-                <AlertDialogTitle className="text-2xl font-black tracking-tight text-foreground">
-                  {options.title ?? "Are you sure?"}
+              <AlertDialogHeader className="flex-1 min-w-0 gap-1.5 text-left place-items-start sm:text-left">
+                <AlertDialogTitle className="text-base font-medium text-foreground">
+                  {options.title ?? "Confirm action"}
                 </AlertDialogTitle>
-
                 {options.description && (
-                  <AlertDialogDescription className="text-sm font-medium text-muted-foreground leading-relaxed px-2">
+                  <AlertDialogDescription className="text-sm text-muted-foreground leading-relaxed text-left">
                     {typeof options.description === "string"
                       ? parseFormattedText(options.description)
                       : options.description}
@@ -149,48 +151,44 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
                 )}
               </AlertDialogHeader>
             </div>
-
-            <AlertDialogFooter className="flex flex-col-reverse sm:flex-row gap-3 relative z-10 pt-2 shrink-0">
-              <AlertDialogCancel
-                onClick={handleCancel}
-                className="w-full sm:flex-1 shrink-0 h-12 min-h-12 rounded-2xl border-none bg-muted/50 hover:bg-muted text-foreground font-bold transition-all active:scale-95"
-              >
-                {options.cancelText ?? "Cancel"}
-              </AlertDialogCancel>
-
-              <AlertDialogAction
-                onClick={handleConfirm}
-                className={cn(
-                  "w-full sm:flex-1 shrink-0 h-12 min-h-12 rounded-2xl font-black uppercase tracking-widest transition-all active:scale-95 shadow-lg",
-                  options.destructive
-                    ? "bg-rose-500 text-white hover:bg-rose-600 shadow-rose-500/20"
-                    : "bg-primary text-primary-foreground hover:bg-primary/90 shadow-primary/20"
-                )}
-              >
-                {options.confirmText
-                  ? options.confirmText
-                  : options.destructive
-                    ? "Delete"
-                    : "Confirm"}
-              </AlertDialogAction>
-            </AlertDialogFooter>
           </div>
+
+          <AlertDialogFooter className="sticky bottom-0 flex flex-col-reverse sm:flex-row sm:justify-end gap-2 border-t border-border/70 bg-muted/30 px-6 py-4 shrink-0">
+            <AlertDialogCancel
+              onClick={handleCancel}
+              className="h-9 w-full sm:w-auto rounded-lg px-4 text-sm font-medium transition-colors duration-150 cursor-pointer"
+            >
+              {options.cancelText ?? "Cancel"}
+            </AlertDialogCancel>
+
+            <AlertDialogAction
+              onClick={handleConfirm}
+              className={cn(
+                "h-9 w-full sm:w-auto rounded-lg px-4 text-sm font-medium transition-colors duration-150 cursor-pointer",
+                isDestructive
+                  ? "bg-rose-600 text-white hover:bg-rose-700"
+                  : "bg-primary text-primary-foreground hover:bg-primary/90"
+              )}
+            >
+              {options.confirmText
+                ? options.confirmText
+                : isDestructive
+                  ? "Delete"
+                  : "Confirm"}
+            </AlertDialogAction>
+          </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
-    </ConfirmContext.Provider >
-  )
+    </ConfirmContext.Provider>
+  );
 }
 
-/* ========================================================= */
-/* HOOK */
-/* ========================================================= */
-
 export function useConfirm() {
-  const ctx = useContext(ConfirmContext)
+  const ctx = useContext(ConfirmContext);
 
   if (!ctx) {
-    throw new Error("useConfirm must be used inside ConfirmProvider")
+    throw new Error("useConfirm must be used inside ConfirmProvider");
   }
 
-  return ctx.confirm
+  return ctx.confirm;
 }

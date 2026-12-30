@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect } from "react";
-import { Database, RefreshCw } from "lucide-react";
-import { toast } from "@/lib/utils/toast";
+import { AlertTriangle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useStorageItems } from "@/hooks/queries/storage";
+import { toast } from "@/lib/utils/toast";
 import { StorageTreeView } from "./storage-tree-view";
 
 export function StorageView() {
@@ -21,31 +21,27 @@ export function StorageView() {
   }, [error]);
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-border/50">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center shrink-0">
-            <Database className="text-primary" size={24} />
-          </div>
-          <div>
-            <h2 className="text-xl font-black uppercase tracking-tight text-foreground">System Storage</h2>
-            <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground">
-              Manage files and folders in upload root
-            </p>
-          </div>
+    <div className="w-full max-w-5xl mx-auto space-y-6 pb-8">
+      <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 border-b border-border/70">
+        <div className="space-y-1">
+          <h1 className="text-2xl sm:text-[1.75rem] leading-[1.15] tracking-[-0.02em] font-semibold text-foreground">
+            Storage
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Browse and manage uploaded files
+          </p>
         </div>
         <Button
-          variant="ghost"
-          size="icon"
-          className="rounded-full shadow-xs self-start sm:self-auto cursor-pointer"
+          variant="outline"
+          size="sm"
+          className="h-9 px-3 rounded-lg text-sm font-medium gap-2 self-start sm:self-auto cursor-pointer transition-colors duration-150"
           onClick={() => refetch()}
         >
-          <RefreshCw size={18} />
+          <RefreshCw className="size-4" strokeWidth={1.5} />
+          Refresh
         </Button>
-      </div>
+      </header>
 
-      {/* Directory Explorer */}
       <StorageTreeView
         items={items}
         isLoading={isLoading}
@@ -53,15 +49,16 @@ export function StorageView() {
         onRefresh={() => refetch()}
       />
 
-      {/* Warning Notice */}
-      <div className="p-5 sm:p-6 bg-primary/5 rounded-[2rem] border border-primary/10 flex items-center gap-4 text-primary text-xs font-bold leading-relaxed">
-        <Database size={24} className="shrink-0 opacity-40" />
-        <p>
-          Warning: Deleting or renaming files here will break existing database references. Use this tool with extreme
-          caution for maintenance purposes only.
+      <div className="flex items-start gap-2.5 rounded-lg border border-amber-500/25 bg-amber-500/10 px-4 py-3 text-xs text-amber-800 dark:text-amber-300">
+        <AlertTriangle
+          className="size-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-400"
+          strokeWidth={1.5}
+          aria-hidden="true"
+        />
+        <p className="leading-relaxed">
+          Renaming or deleting files here may break existing database references.
         </p>
       </div>
     </div>
   );
 }
-

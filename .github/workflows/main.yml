@@ -13,6 +13,11 @@ on:
         required: false
         type: boolean
         default: true
+      bump_patch_version:
+        description: "Increase patch version and commit to main"
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -33,22 +38,52 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Read version from package.json
+      - name: Read and optionally bump version
         id: version
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          BUMP_PATCH: ${{ inputs.bump_patch_version }}
         run: |
-          INPUT_VERSION="${{ inputs.version }}"
+          CURRENT_VERSION=$(node -p "require('./package.json').version")
+
           if [ -n "$INPUT_VERSION" ]; then
-            VERSION="$INPUT_VERSION"
+            BASE_VERSION="$INPUT_VERSION"
           else
-            VERSION=$(node -p "require('./package.json').version")
+            BASE_VERSION="$CURRENT_VERSION"
           fi
 
-          if [ -z "$VERSION" ]; then
+          if [ -z "$BASE_VERSION" ]; then
             echo "Version not found in package.json or inputs"
             exit 1
           fi
 
+          CLEAN_BASE="${BASE_VERSION#v}"
+          BUMPED="false"
+
+          if [ "$BUMP_PATCH" = "true" ]; then
+            VERSION=$(node -e '
+              const raw = process.argv[1].trim();
+              const match = raw.match(/^(\d+(?:\.\d+)*)\.(\d+)$/);
+              if (!match) {
+                console.error(`Cannot increment patch version from "${raw}". Expected numeric dot-separated version like 0.0.2.`);
+                process.exit(1);
+              }
+              const prefix = match[1];
+              const last = Number.parseInt(match[2], 10);
+              console.log(`${prefix}.${last + 1}`);
+            ' "$CLEAN_BASE")
+
+            npm version "$VERSION" --no-git-tag-version --allow-same-version > /dev/null
+            BUMPED="true"
+            echo "Bumped version: $CLEAN_BASE -> $VERSION"
+          else
+            VERSION="$BASE_VERSION"
+            echo "Using version without bumping: $VERSION"
+          fi
+
+          echo "previous_version=$CLEAN_BASE" >> "$GITHUB_OUTPUT"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "bumped=$BUMPED" >> "$GITHUB_OUTPUT"
           echo "Building version: $VERSION"
 
       - name: Set up Docker Buildx
@@ -69,6 +104,27 @@ jobs:
           tags: |
             ${{ env.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:${{ steps.version.outputs.version }}
             ${{ env.DOCKERHUB_USERNAME }}/${{ env.IMAGE_NAME }}:latest
+
+      - name: Commit and Push Version Bump
+        if: ${{ steps.version.outputs.bumped == 'true' }}
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          git add package.json
+          if [ -f package-lock.json ]; then
+            git add package-lock.json
+          fi
+
+          if git diff --cached --quiet; then
+            echo "No version file changes to commit."
+          else
+            git commit -m "chore(release): bump version to v${VERSION#v}"
+            git push origin HEAD:main
+            echo "Committed and pushed v${VERSION#v} to main"
+          fi
 
       - name: Create Version Branch
         if: ${{ inputs.create_branch }}
@@ -97,6 +153,11 @@ jobs:
           echo "## Docker Image Published (v${VERSION#v}) 🚀" >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
           echo "- Version: \`$VERSION\`" >> $GITHUB_STEP_SUMMARY
+          if [ "${{ steps.version.outputs.bumped }}" = "true" ]; then
+            echo "- Patch bump committed to \`main\`: \`${{ steps.version.outputs.previous_version }}\` → \`$VERSION\`" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "- Patch bump: Skipped" >> $GITHUB_STEP_SUMMARY
+          fi
           if [ "${{ inputs.create_branch }}" = "true" ]; then
             echo "- Branch created: \`$BRANCH_NAME\`" >> $GITHUB_STEP_SUMMARY
           else

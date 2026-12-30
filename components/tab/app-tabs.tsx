@@ -1,244 +1,251 @@
 "use client";
 
 import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { cn } from "@/lib/utils";
 import { motion } from "framer-motion";
 import { Check, ChevronDown } from "lucide-react";
 import {
-    Suspense,
-    useCallback,
-    useEffect,
-    useLayoutEffect,
-    useMemo,
-    useRef,
-    useState,
+  Suspense,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
 } from "react";
 import { LoadingScreen } from "../loading-screen";
 import { TabItem } from "../navbar/tab-item";
 
 interface AppTabsProps {
-    tabs: TabItem[];
-    defaultTab?: string;
-    className?: string;
-    onTabChange?: (tabId: string) => void;
+  tabs: TabItem[];
+  defaultTab?: string;
+  className?: string;
+  onTabChange?: (tabId: string) => void;
 }
 
-const SPRING_TRANSITION = {
-    type: "spring",
-    stiffness: 400,
-    damping: 30,
-} as const;
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
 export default function AppTabs({
-    tabs,
-    defaultTab,
-    className = "w-full",
-    onTabChange,
+  tabs,
+  defaultTab,
+  className = "w-full",
+  onTabChange,
 }: AppTabsProps) {
-    const [activeTab, setActiveTab] = useState<string>(
-        defaultTab || (tabs && tabs.length > 0 ? tabs[0].id : "")
-    );
+  const [activeTab, setActiveTab] = useState<string>(
+    defaultTab || (tabs && tabs.length > 0 ? tabs[0].id : "")
+  );
 
-    const useIsomorphicLayoutEffect =
-        typeof window !== "undefined" ? useLayoutEffect : useEffect;
+  const useIsomorphicLayoutEffect =
+    typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
-    useIsomorphicLayoutEffect(() => {
-        const handleHashChange = () => {
-            if (typeof window !== "undefined") {
-                const rawHash = window.location.hash.replace("#", "");
-                const tabId = rawHash.split("?")[0];
-                if (tabId && tabs.some((tab) => tab.id === tabId)) {
-                    setActiveTab(tabId);
-                    onTabChange?.(tabId);
-                }
+  useIsomorphicLayoutEffect(() => {
+    const handleHashChange = () => {
+      if (typeof window !== "undefined") {
+        const rawHash = window.location.hash.replace("#", "");
+        const tabId = rawHash.split("?")[0];
+        if (tabId && tabs.some((tab) => tab.id === tabId)) {
+          setActiveTab(tabId);
+          onTabChange?.(tabId);
+        }
+      }
+    };
+
+    handleHashChange();
+    window.addEventListener("hashchange", handleHashChange);
+    return () => window.removeEventListener("hashchange", handleHashChange);
+  }, [tabs, onTabChange]);
+
+  const handleTabChange = useCallback(
+    (value: string) => {
+      setActiveTab(value);
+      onTabChange?.(value);
+      window.history.replaceState(null, "", `#${value}`);
+    },
+    [onTabChange]
+  );
+
+  const activeTabItem = useMemo(
+    () => tabs.find((t) => t.id === activeTab) || tabs[0],
+    [tabs, activeTab]
+  );
+
+  const tabsListRef = useRef<HTMLDivElement>(null);
+  const [isDragging, setIsDragging] = useState(false);
+  const [startX, setStartX] = useState(0);
+  const [scrollLeft, setScrollLeft] = useState(0);
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    if (!tabsListRef.current) return;
+    setIsDragging(true);
+    setStartX(e.pageX - tabsListRef.current.offsetLeft);
+    setScrollLeft(tabsListRef.current.scrollLeft);
+  };
+
+  const handleMouseLeave = () => {
+    setIsDragging(false);
+  };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+  };
+
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (!isDragging || !tabsListRef.current) return;
+    e.preventDefault();
+    const x = e.pageX - tabsListRef.current.offsetLeft;
+    const walk = (x - startX) * 2;
+    tabsListRef.current.scrollLeft = scrollLeft - walk;
+  };
+
+  if (!tabs || tabs.length === 0) return null;
+
+  return (
+    <Tabs
+      value={activeTab}
+      onValueChange={handleTabChange}
+      className={cn("w-full", className)}
+    >
+      {/* Mobile dropdown selector */}
+      <div className="mb-6 block md:hidden">
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <button
+                type="button"
+                aria-label="Select tab"
+                className="w-full h-10 flex items-center justify-between gap-3 px-3 rounded-lg border border-border/70 bg-card hover:bg-muted/40 text-foreground text-sm font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <span className="flex items-center gap-2 min-w-0 truncate">
+                  {activeTabItem?.icon && (
+                    <span className="shrink-0 text-muted-foreground [&>svg]:size-4">
+                      {activeTabItem.icon}
+                    </span>
+                  )}
+                  <span className="truncate">{activeTabItem?.label}</span>
+                </span>
+                <ChevronDown
+                  className="size-4 text-muted-foreground shrink-0"
+                  strokeWidth={1.5}
+                />
+              </button>
             }
-        };
-
-        handleHashChange();
-        window.addEventListener("hashchange", handleHashChange);
-        return () => window.removeEventListener("hashchange", handleHashChange);
-    }, [tabs, onTabChange]);
-
-    const handleTabChange = useCallback((value: string) => {
-        setActiveTab(value);
-        onTabChange?.(value);
-        window.history.replaceState(null, "", `#${value}`);
-    }, [onTabChange]);
-
-    // Active tab item reference for mobile dropdown
-    const activeTabItem = useMemo(
-        () => tabs.find((t) => t.id === activeTab) || tabs[0],
-        [tabs, activeTab]
-    );
-
-    // Drag to scroll logic for desktop tabs
-    const tabsListRef = useRef<HTMLDivElement>(null);
-    const [isDragging, setIsDragging] = useState(false);
-    const [startX, setStartX] = useState(0);
-    const [scrollLeft, setScrollLeft] = useState(0);
-
-    const handleMouseDown = (e: React.MouseEvent) => {
-        if (!tabsListRef.current) return;
-        setIsDragging(true);
-        setStartX(e.pageX - tabsListRef.current.offsetLeft);
-        setScrollLeft(tabsListRef.current.scrollLeft);
-    };
-
-    const handleMouseLeave = () => {
-        setIsDragging(false);
-    };
-
-    const handleMouseUp = () => {
-        setIsDragging(false);
-    };
-
-    const handleMouseMove = (e: React.MouseEvent) => {
-        if (!isDragging || !tabsListRef.current) return;
-        e.preventDefault();
-        const x = e.pageX - tabsListRef.current.offsetLeft;
-        const walk = (x - startX) * 2;
-        tabsListRef.current.scrollLeft = scrollLeft - walk;
-    };
-
-    if (!tabs || tabs.length === 0) return null;
-
-    return (
-        <Tabs
-            value={activeTab}
-            onValueChange={handleTabChange}
-            className={cn("w-full", className)}
-        >
-            {/* 1. Small devices: Dropdown view (Image 2) */}
-            <div className="mb-6 block md:hidden">
-                <DropdownMenu>
-                    <DropdownMenuTrigger
-                        render={
-                            <button
-                                type="button"
-                                aria-label="Select tab"
-                                className="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border border-border/80 bg-card hover:bg-secondary/50 dark:hover:bg-zinc-800/50 text-foreground text-sm font-medium shadow-xs active:scale-[0.99] transition-all cursor-pointer"
-                            >
-                                <div className="flex items-center gap-2.5 min-w-0 truncate">
-                                    {activeTabItem?.icon && (
-                                        <span className="shrink-0 text-foreground [&>svg]:size-4">
-                                            {activeTabItem.icon}
-                                        </span>
-                                    )}
-                                    <span className="truncate font-semibold">{activeTabItem?.label}</span>
-                                </div>
-                                <ChevronDown className="h-4 w-4 text-muted-foreground shrink-0 transition-transform duration-200" />
-                            </button>
-                        }
-                    />
-                    <DropdownMenuContent
-                        align="start"
-                        className="w-(--anchor-width) min-w-55 p-1.5 rounded-xl border border-border/80 shadow-2xl bg-popover text-popover-foreground"
-                    >
-                        {tabs.map((tab) => {
-                            if (tab.hidden) return null;
-                            const isActive = activeTab === tab.id;
-                            return (
-                                <DropdownMenuItem
-                                    key={tab.id}
-                                    onClick={() => handleTabChange(tab.id)}
-                                    className={cn(
-                                        "flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-sm transition-colors cursor-pointer select-none",
-                                        isActive
-                                            ? "bg-secondary dark:bg-zinc-800 text-foreground font-semibold border border-border/50 dark:border-zinc-700/50"
-                                            : "text-muted-foreground hover:text-foreground hover:bg-secondary/60 dark:hover:bg-zinc-800/50 font-medium"
-                                    )}
-                                >
-                                    <div className="flex items-center gap-2.5 min-w-0 truncate">
-                                        {tab.icon && (
-                                            <span
-                                                className={cn(
-                                                    "shrink-0 [&>svg]:size-4 transition-colors",
-                                                    isActive ? "text-foreground" : "text-muted-foreground"
-                                                )}
-                                            >
-                                                {tab.icon}
-                                            </span>
-                                        )}
-                                        <span className="truncate">{tab.label}</span>
-                                    </div>
-
-                                    <div className="flex items-center gap-2 shrink-0 ml-auto">
-                                        {!!tab.badgeCount && (
-                                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">
-                                                {tab.badgeCount > 99 ? "99+" : tab.badgeCount}
-                                            </span>
-                                        )}
-                                        {isActive && (
-                                            <Check className="h-4 w-4 text-foreground shrink-0" />
-                                        )}
-                                    </div>
-                                </DropdownMenuItem>
-                            );
-                        })}
-                    </DropdownMenuContent>
-                </DropdownMenu>
-            </div>
-
-            {/* 2. Desktop devices: Horizontal tabs bar (Image 1) */}
-            <div className="mb-6 hidden md:block">
-                <TabsList
-                    ref={tabsListRef}
-                    onMouseDown={handleMouseDown}
-                    onMouseLeave={handleMouseLeave}
-                    onMouseUp={handleMouseUp}
-                    onMouseMove={handleMouseMove}
-                    className={cn(
-                        "relative w-full flex items-center justify-start h-auto p-1.5 bg-slate-100/30 dark:bg-slate-900/30 backdrop-blur-xl rounded-2xl border border-slate-200/50 dark:border-slate-800/50 overflow-x-auto scrollbar-hide no-scrollbar flex-nowrap shrink-0 transition-all select-none",
-                        isDragging ? "cursor-grabbing" : "cursor-grab"
-                    )}
+          />
+          <DropdownMenuContent
+            align="start"
+            className="w-(--anchor-width) min-w-56 p-1 rounded-xl border border-border/70 shadow-sm bg-popover text-popover-foreground"
+          >
+            {tabs.map((tab) => {
+              if (tab.hidden) return null;
+              const isActive = activeTab === tab.id;
+              return (
+                <DropdownMenuItem
+                  key={tab.id}
+                  onClick={() => handleTabChange(tab.id)}
+                  className={cn(
+                    "flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-sm transition-colors duration-150 cursor-pointer select-none",
+                    isActive
+                      ? "bg-muted text-foreground font-medium"
+                      : "text-muted-foreground hover:text-foreground hover:bg-muted/50 font-normal"
+                  )}
                 >
-                    {tabs.map((tab) => {
-                        if (tab.hidden) return null;
-                        const isActive = activeTab === tab.id;
-                        return (
-                            <TabsTrigger
-                                key={tab.id}
-                                value={tab.id}
-                                className="group relative flex items-center gap-2 px-5 py-2.5 rounded-xl text-muted-foreground data-[state=active]:text-primary font-black text-[10px] tracking-widest transition-all uppercase whitespace-nowrap bg-transparent z-10 border-none shadow-none ring-0 focus-visible:ring-0 shrink-0 flex-none"
-                            >
-                                <span className={cn("transition-all duration-300 [&>svg]:size-4", isActive && "scale-110 text-primary")}>
-                                    {tab.icon}
-                                </span>
+                  <span className="flex items-center gap-2 min-w-0 truncate">
+                    {tab.icon && (
+                      <span
+                        className={cn(
+                          "shrink-0 [&>svg]:size-4",
+                          isActive ? "text-foreground" : "text-muted-foreground"
+                        )}
+                      >
+                        {tab.icon}
+                      </span>
+                    )}
+                    <span className="truncate">{tab.label}</span>
+                  </span>
 
-                                <span className="relative">
-                                    {tab.label}
-                                    {!!tab.badgeCount && (
-                                        <div className="absolute -top-3 -right-5 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[8px] font-black text-white shadow-lg shadow-primary/20 ring-2 ring-white dark:ring-slate-900 animate-in zoom-in duration-300">
-                                            {tab.badgeCount > 99 ? '99+' : tab.badgeCount}
-                                        </div>
-                                    )}
-                                </span>
+                  <span className="flex items-center gap-2 shrink-0 ml-auto">
+                    {!!tab.badgeCount && (
+                      <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                        {tab.badgeCount > 99 ? "99+" : tab.badgeCount}
+                      </span>
+                    )}
+                    {isActive && (
+                      <Check
+                        className="size-4 text-foreground shrink-0"
+                        strokeWidth={1.5}
+                      />
+                    )}
+                  </span>
+                </DropdownMenuItem>
+              );
+            })}
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
 
-                                {isActive && (
-                                    <motion.div
-                                        layoutId="tabBackground"
-                                        className="absolute inset-0 bg-white dark:bg-slate-800 rounded-xl shadow-xs z-[-1]"
-                                        transition={SPRING_TRANSITION}
-                                    />
-                                )}
-                            </TabsTrigger>
-                        );
-                    })}
-                </TabsList>
-            </div>
+      {/* Desktop tab bar */}
+      <div className="mb-6 hidden md:block">
+        <TabsList
+          ref={tabsListRef}
+          onMouseDown={handleMouseDown}
+          onMouseLeave={handleMouseLeave}
+          onMouseUp={handleMouseUp}
+          onMouseMove={handleMouseMove}
+          className={cn(
+            "relative w-full flex items-center justify-start h-auto p-1 bg-muted/50 rounded-xl border border-border/70 overflow-x-auto no-scrollbar flex-nowrap shrink-0 select-none gap-1",
+            isDragging ? "cursor-grabbing" : "cursor-default"
+          )}
+        >
+          {tabs.map((tab) => {
+            if (tab.hidden) return null;
+            const isActive = activeTab === tab.id;
+            return (
+              <TabsTrigger
+                key={tab.id}
+                value={tab.id}
+                className="relative flex items-center gap-2 h-9 px-3 rounded-lg text-sm font-medium text-muted-foreground data-[state=active]:text-foreground hover:text-foreground transition-colors duration-150 whitespace-nowrap bg-transparent z-10 border-none shadow-none ring-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0 flex-none cursor-pointer"
+              >
+                <span
+                  className={cn(
+                    "flex size-4 items-center justify-center shrink-0 [&>svg]:size-4 transition-colors duration-150",
+                    isActive ? "text-primary" : "text-muted-foreground"
+                  )}
+                >
+                  {tab.icon}
+                </span>
 
-            {/* Tab content */}
-            {tabs.map((tab) => (
-                <TabsContent key={tab.id} value={tab.id} className="space-y-6 mt-0">
-                    <Suspense fallback={<LoadingScreen />}>{tab.content}</Suspense>
-                </TabsContent>
-            ))}
-        </Tabs>
-    );
+                <span>{tab.label}</span>
+
+                {!!tab.badgeCount && (
+                  <span className="font-mono text-xs tabular-nums text-muted-foreground">
+                    {tab.badgeCount > 99 ? "99+" : tab.badgeCount}
+                  </span>
+                )}
+
+                {isActive && (
+                  <motion.div
+                    layoutId="tabBackground"
+                    className="absolute inset-0 bg-card dark:bg-background border border-border/60 rounded-lg shadow-xs z-[-1]"
+                    transition={{ duration: 0.22, ease: EASE_OUT }}
+                  />
+                )}
+              </TabsTrigger>
+            );
+          })}
+        </TabsList>
+      </div>
+
+      {/* Tab content */}
+      {tabs.map((tab) => (
+        <TabsContent key={tab.id} value={tab.id} className="space-y-6 mt-0">
+          <Suspense fallback={<LoadingScreen />}>{tab.content}</Suspense>
+        </TabsContent>
+      ))}
+    </Tabs>
+  );
 }

@@ -9,7 +9,7 @@ import { authClient } from "@/lib/auth/auth-client";
 import { AUTH_PAGES_COPY } from "@/lib/config/auth-error-copy";
 import { DEFAULT_CONFIG } from "@/lib/config/repo";
 import { AnimatePresence, motion } from "framer-motion";
-import { Mail, ShieldAlert, ShieldCheck } from "lucide-react";
+import { Loader2, Mail, ShieldAlert, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -76,45 +76,49 @@ export default function ForgotPasswordPage() {
       footer={
         <p className="text-center text-muted-foreground text-sm">
           Need help?{" "}
-          <a href={`mailto:${DEFAULT_CONFIG.SUPPORT_EMAIL}`} className="font-bold text-primary hover:text-primary/80 transition-colors">
-            Contact Support
+          <a href={`mailto:${DEFAULT_CONFIG.SUPPORT_EMAIL}`} className="font-medium text-primary hover:underline">
+            Contact support
           </a>
         </p>
       }
     >
       {/* CENTER FORM AREA */}
-      <div className="flex flex-col justify-center max-w-sm mx-auto w-full py-8 lg:py-0">
+      <div className="flex flex-col justify-center max-w-sm mx-auto w-full py-6 lg:py-0">
         <AnimatePresence mode="wait">
           {!success ? (
             <motion.div
               key="form"
-              initial={{ opacity: 0, x: -20 }}
+              initial={{ opacity: 0, x: -12 }}
               animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: 20 }}
-              className="space-y-8"
+              exit={{ opacity: 0, x: 12 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="space-y-6"
             >
-              <motion.div variants={itemVariants}>
-                <h2 className="text-4xl font-bold tracking-tight mb-3">
-                  Forgot Password?
-                </h2>
-                <p className="text-muted-foreground text-lg font-medium leading-relaxed">
-                  Enter your email to receive a secure password recovery link.
+              <motion.div variants={itemVariants} className="space-y-1">
+                <h1 className="text-2xl leading-[1.15] tracking-[-0.02em] font-semibold text-foreground">
+                  Forgot password
+                </h1>
+                <p className="text-muted-foreground text-sm leading-relaxed">
+                  Enter your email to receive a password reset link.
                 </p>
               </motion.div>
 
-              <motion.form variants={itemVariants} onSubmit={handleSubmit} className="space-y-6">
-                <div className="space-y-2">
-                  <label className="text-sm font-semibold ml-1 text-foreground/70">Email Address</label>
+              <motion.form variants={itemVariants} onSubmit={handleSubmit} className="space-y-4">
+                <div className="space-y-1.5">
+                  <label htmlFor="forgot-email" className="text-xs font-medium text-foreground/80">
+                    Email
+                  </label>
                   <div className="relative group">
                     <Input
+                      id="forgot-email"
                       type="email"
                       placeholder="name@company.com"
-                      className="h-14 rounded-2xl pl-4 pr-12 transition-all duration-300 bg-muted/40 border-border/50 focus:bg-background focus:ring-4 focus:ring-primary/10 focus:border-primary shadow-sm"
+                      className="h-11 rounded-lg pl-3.5 pr-10 bg-background border-border/80 transition-colors duration-150 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
                     />
-                    <Mail className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors w-5 h-5" />
+                    <Mail className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors size-4 pointer-events-none" />
                   </div>
                   <TurnstileWidget
                     ref={turnstileRef}
@@ -128,36 +132,38 @@ export default function ForgotPasswordPage() {
                 <AnimatePresence mode="wait">
                   {error && (
                     <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: "auto" }}
-                      exit={{ opacity: 0, height: 0 }}
-                      className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive border border-destructive/20 flex items-center gap-3"
+                      role="alert"
+                      initial={{ opacity: 0, y: -6 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -6 }}
+                      transition={{ duration: 0.15 }}
+                      className="animate-mi-shake rounded-lg bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive border border-destructive/20 flex items-center gap-2.5"
                     >
-                      <ShieldAlert className="w-5 h-5 shrink-0" />
-                      <p className="font-medium">{error}</p>
+                      <ShieldAlert className="size-4 shrink-0" />
+                      <span>{error}</span>
                     </motion.div>
                   )}
                 </AnimatePresence>
 
                 <Button
                   type="submit"
-                  className="relative rounded-2xl h-14 w-full text-lg font-bold shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all duration-300 active:scale-[0.98]"
+                  className="rounded-lg h-11 w-full text-sm font-medium transition-colors duration-150 active:scale-[0.98] cursor-pointer"
                   disabled={loading}
                 >
                   {loading ? (
-                    <div className="flex items-center gap-2">
-                      <div className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
+                    <span className="flex items-center gap-2">
+                      <Loader2 className="size-4 animate-spin" />
                       Sending...
-                    </div>
-                  ) : "Send Reset Link"}
+                    </span>
+                  ) : "Send reset link"}
                 </Button>
 
                 <div className="text-center">
                   <Link
                     href="/login"
-                    className="text-primary font-bold hover:text-primary/80 transition-colors"
+                    className="text-sm text-primary font-medium hover:underline"
                   >
-                    Back to Sign In
+                    Back to sign in
                   </Link>
                 </div>
               </motion.form>
@@ -166,33 +172,29 @@ export default function ForgotPasswordPage() {
             /* SUCCESS STATE */
             <motion.div
               key="success"
-              initial={{ opacity: 0, scale: 0.95 }}
-              animate={{ opacity: 1, scale: 1 }}
-              className="space-y-8 text-center"
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="space-y-6 text-center lg:text-left"
             >
-              <div className="flex justify-center">
-                <motion.div
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  transition={{ type: "spring", stiffness: 200, damping: 12 }}
-                  className="w-24 h-24 rounded-[2.5rem] bg-emerald-500/10 flex items-center justify-center shadow-inner border border-emerald-500/20"
-                >
-                  <ShieldCheck className="w-12 h-12 text-emerald-600 dark:text-emerald-400" />
-                </motion.div>
+              <div className="size-14 rounded-xl bg-emerald-500/12 border border-emerald-500/20 flex items-center justify-center mx-auto lg:mx-0">
+                <ShieldCheck className="size-7 text-emerald-600 dark:text-emerald-400" />
               </div>
 
-              <div className="space-y-3">
-                <h2 className="text-3xl font-bold tracking-tight">Check your email</h2>
-                <p className="text-muted-foreground text-lg leading-relaxed max-w-sm mx-auto font-medium">
-                  {`If an account exists with ${email}, a reset link has been sent. Follow the instructions to set a new password.`}
+              <div className="space-y-1.5">
+                <h1 className="text-2xl leading-[1.15] tracking-[-0.02em] font-semibold text-foreground">
+                  Check your email
+                </h1>
+                <p className="text-muted-foreground text-sm leading-relaxed">
+                  {`If an account exists for ${email}, we sent a link to reset your password.`}
                 </p>
               </div>
 
               <Button
-                className="rounded-2xl h-14 w-full font-bold text-lg shadow-lg shadow-primary/20"
+                className="rounded-lg h-11 w-full font-medium text-sm cursor-pointer"
                 onClick={() => router.push("/login")}
               >
-                Return to Login
+                Back to sign in
               </Button>
             </motion.div>
           )}

@@ -1,21 +1,12 @@
 export function TransactionItemSkeleton() {
   return (
-    <div className="block">
-      <div className="flex items-center gap-4 p-4 rounded-[1.5rem] border bg-card/40 backdrop-blur-sm shadow-xs">
-        {/* Icon skeleton */}
-        <div className="h-12 w-12 shrink-0 animate-pulse rounded-2xl bg-muted/60" />
-
-        <div className="flex-1 space-y-2">
-          {/* Title */}
-          <div className="h-4 w-1/3 animate-pulse rounded-lg bg-muted" />
-
-          {/* Subtitle / Path */}
-          <div className="h-3 w-1/2 animate-pulse rounded-lg bg-muted/50" />
-        </div>
-
-        {/* Amount */}
-        <div className="h-5 w-20 animate-pulse rounded-lg bg-muted" />
+    <div className="flex items-center gap-4 p-4 rounded-2xl border border-border bg-card">
+      <div className="h-10 w-10 shrink-0 animate-pulse rounded-xl bg-muted" />
+      <div className="flex-1 space-y-2">
+        <div className="h-4 w-1/3 animate-pulse rounded bg-muted" />
+        <div className="h-3 w-1/2 animate-pulse rounded bg-muted/60" />
       </div>
+      <div className="h-5 w-20 animate-pulse rounded bg-muted" />
     </div>
   );
 }

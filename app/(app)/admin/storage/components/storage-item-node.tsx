@@ -1,5 +1,10 @@
 "use client";
 
+import { DocumentPreview } from "@/components/document-preview";
+import { Button } from "@/components/ui/button";
+import { useStorageItem } from "@/hooks/use-storage-item";
+import { cn, getFileUrl } from "@/lib/utils";
+import type { StorageItem } from "@/types/storage";
 import {
   ChevronDown,
   ChevronRight,
@@ -11,11 +16,6 @@ import {
   Pencil,
   Trash2,
 } from "lucide-react";
-import { DocumentPreview } from "@/components/document-preview";
-import { Button } from "@/components/ui/button";
-import { cn, getFileUrl } from "@/lib/utils";
-import { useStorageItem } from "@/hooks/use-storage-item";
-import type { StorageItem } from "@/types/storage";
 import { StorageRenameDialog } from "./storage-rename-dialog";
 
 interface StorageItemNodeProps {
@@ -24,7 +24,11 @@ interface StorageItemNodeProps {
   onRefresh: () => void;
 }
 
-export function StorageItemNode({ item, depth, onRefresh }: StorageItemNodeProps) {
+export function StorageItemNode({
+  item,
+  depth,
+  onRefresh,
+}: StorageItemNodeProps) {
   const {
     isExpanded,
     setIsExpanded,
@@ -49,74 +53,94 @@ export function StorageItemNode({ item, depth, onRefresh }: StorageItemNodeProps
     <div className="flex flex-col w-full">
       <div
         className={cn(
-          "flex items-center justify-between py-2 px-3 rounded-xl hover:bg-muted/50 transition-all cursor-pointer group",
-          depth === 0 ? "font-black" : "font-medium"
+          "flex items-center justify-between py-2 px-3 rounded-lg hover:bg-muted/50 transition-colors duration-150 cursor-pointer group",
+          depth === 0 ? "font-medium" : "font-normal"
         )}
         style={{ paddingLeft: `${depth * 20 + 12}px` }}
         onClick={() => item.isDir && setIsExpanded(!isExpanded)}
       >
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-2.5 min-w-0">
           {item.isDir ? (
             <>
               {isExpanded ? (
-                <ChevronDown size={14} className="text-muted-foreground shrink-0" />
+                <ChevronDown
+                  className="size-4 text-muted-foreground shrink-0"
+                  strokeWidth={1.5}
+                />
               ) : (
-                <ChevronRight size={14} className="text-muted-foreground shrink-0" />
+                <ChevronRight
+                  className="size-4 text-muted-foreground shrink-0"
+                  strokeWidth={1.5}
+                />
               )}
-              <Folder size={18} className="text-primary/70 shrink-0 fill-primary/10" />
+              <Folder
+                className="size-4 text-primary shrink-0"
+                strokeWidth={1.5}
+              />
             </>
           ) : (
             <>
-              <div className="w-3.5" />
+              <span className="size-4 shrink-0" aria-hidden="true" />
               {isImage ? (
-                <ImageIcon size={18} className="text-blue-500/70 shrink-0" />
+                <ImageIcon
+                  className="size-4 text-sky-600 dark:text-sky-400 shrink-0"
+                  strokeWidth={1.5}
+                />
               ) : isPDF ? (
-                <FileText size={18} className="text-red-500/70 shrink-0" />
+                <FileText
+                  className="size-4 text-rose-600 dark:text-rose-400 shrink-0"
+                  strokeWidth={1.5}
+                />
               ) : (
-                <File size={18} className="text-muted-foreground/70 shrink-0" />
+                <File
+                  className="size-4 text-muted-foreground shrink-0"
+                  strokeWidth={1.5}
+                />
               )}
             </>
           )}
-          <span className="text-sm truncate">{item.name}</span>
+          <span className="text-sm text-foreground truncate">{item.name}</span>
         </div>
 
-        <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity pr-2">
+        <div className="flex items-center gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity duration-150 shrink-0">
           {!item.isDir && (
             <Button
               variant="ghost"
               size="icon"
-              className="h-8 w-8 rounded-lg hover:bg-background hover:text-primary transition-all shadow-xs"
+              aria-label="Preview"
+              className="size-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
               onClick={(e) => {
                 e.stopPropagation();
                 setIsPreviewOpen(true);
               }}
             >
-              <Eye size={14} />
+              <Eye className="size-4" strokeWidth={1.5} />
             </Button>
           )}
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8 rounded-lg hover:bg-background hover:text-primary transition-all shadow-xs"
+            aria-label="Rename"
+            className="size-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted cursor-pointer"
             onClick={(e) => {
               e.stopPropagation();
               setIsRenameOpen(true);
             }}
           >
-            <Pencil size={14} />
+            <Pencil className="size-4" strokeWidth={1.5} />
           </Button>
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8 rounded-lg hover:bg-destructive/10 hover:text-destructive transition-all"
+            aria-label="Delete"
+            className="size-8 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 cursor-pointer"
             onClick={handleDelete}
           >
-            <Trash2 size={14} />
+            <Trash2 className="size-4" strokeWidth={1.5} />
           </Button>
         </div>
       </div>
 
-      {/* Rename Dialog */}
       <StorageRenameDialog
         isOpen={isRenameOpen}
         onOpenChange={setIsRenameOpen}
@@ -126,7 +150,6 @@ export function StorageItemNode({ item, depth, onRefresh }: StorageItemNodeProps
         isPending={renameMutation.isPending}
       />
 
-      {/* Preview Component */}
       {!item.isDir && (
         <DocumentPreview
           isOpen={isPreviewOpen}
@@ -137,15 +160,14 @@ export function StorageItemNode({ item, depth, onRefresh }: StorageItemNodeProps
         />
       )}
 
-      {/* Recursive Children */}
       {item.isDir && isExpanded && (
-        <div className="flex flex-col border-l border-border/30 ml-5.75">
+        <div className="flex flex-col border-l border-border/60 ml-5">
           {isLoading ? (
-            <div className="py-2 px-6 text-[10px] font-black uppercase tracking-widest text-muted-foreground animate-pulse">
-              Loading contents...
+            <div className="py-2 px-6 text-xs text-muted-foreground">
+              Loading...
             </div>
           ) : children?.length === 0 ? (
-            <div className="py-2 px-6 text-[10px] font-bold text-muted-foreground/30 italic">
+            <div className="py-2 px-6 text-xs text-muted-foreground">
               Empty folder
             </div>
           ) : (
@@ -163,4 +185,3 @@ export function StorageItemNode({ item, depth, onRefresh }: StorageItemNodeProps
     </div>
   );
 }
-

@@ -20,66 +20,71 @@ export default function SummaryCard() {
 
   return (
     <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-      {/* Total Liquid Cash - Premium Card */}
-      <div onClick={() => { router.push("/accounts") }} className="cursor-pointer relative overflow-hidden rounded-3xl sm:rounded-[2.5rem] bg-indigo-600 dark:bg-indigo-500/90 group p-5 sm:p-8 text-white shadow-2xl shadow-indigo-500/20 transition-all hover:-translate-y-1 hover:shadow-indigo-500/30 border border-white/10 backdrop-blur-md animate-in fade-in slide-in-from-bottom-4 duration-700">
-        <div className="absolute -top-24 -right-24 h-56 w-56 rounded-full bg-white/20 blur-3xl group-hover:bg-white/30 transition-all duration-700" />
-        <div className="absolute -bottom-24 -left-24 h-56 w-56 rounded-full bg-indigo-400/20 blur-3xl transition-all duration-700" />
-
-        <div className="relative z-10 flex justify-between items-start">
-          <div className="space-y-1">
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/70">{tran("dashboard.total_balance")}</p>
-            <p className="text-2xl font-black tracking-tighter sm:text-4xl leading-none">
+      {/* Total Liquid Cash */}
+      <div
+        onClick={() => router.push("/accounts")}
+        className="cursor-pointer rounded-2xl border border-primary/20 bg-linear-to-br from-primary/[0.07] via-card to-card p-5 sm:p-6 transition-colors hover:border-primary/35"
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div className="space-y-1.5 min-w-0">
+            <p className="text-xs font-medium text-muted-foreground">
+              {tran("dashboard.total_balance")}
+            </p>
+            <p className="text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums text-foreground leading-none">
               <CountUp value={liquidCash} isLoading={isPending} />
             </p>
           </div>
-          <div className="h-10 w-10 sm:h-14 sm:w-14 rounded-2xl bg-white/10 flex items-center justify-center backdrop-blur-xl border border-white/20 shadow-inner group-hover:scale-110 group-hover:rotate-6 transition-all duration-500">
-            <PiggyBank className="h-5 w-5 sm:h-7 sm:w-7 text-white" />
+          <div className="h-9 w-9 shrink-0 rounded-lg border border-primary/20 bg-linear-to-b from-primary/15 to-primary/5 flex items-center justify-center text-primary">
+            <PiggyBank className="h-4 w-4 stroke-[1.5]" />
           </div>
         </div>
 
-        <div className="relative z-10 mt-6 flex items-center gap-3">
-          <div className="px-3 py-1 rounded-full bg-white/10 border border-white/10 backdrop-blur-md">
-            <span className="text-[10px] font-bold text-white/60 uppercase tracking-widest mr-2">{tran("dashboard.net_worth")}</span>
-            <span className="text-xs font-black text-white leading-none">
-              <CountUp value={netWorth} isLoading={isPending} />
-            </span>
-          </div>
+        <div className="mt-5 pt-3 border-t border-border/50 flex items-center justify-between text-xs">
+          <span className="text-muted-foreground">{tran("dashboard.net_worth")}</span>
+          <span className="font-medium tabular-nums text-foreground">
+            <CountUp value={netWorth} isLoading={isPending} />
+          </span>
         </div>
       </div>
 
       {/* Today's Cash Flow */}
-      <div onClick={() => { router.push("/cashbook") }} className="cursor-pointer relative overflow-hidden rounded-3xl sm:rounded-[2.5rem] bg-slate-900 group dark:bg-slate-950 p-5 sm:p-8 text-white shadow-2xl shadow-indigo-500/10 transition-all hover:-translate-y-1 hover:shadow-indigo-500/20 border border-white/5 animate-in fade-in slide-in-from-bottom-4 duration-700 delay-100">
-        <div className="absolute -top-24 -right-24 h-56 w-56 rounded-full bg-indigo-500/30 blur-3xl group-hover:bg-indigo-500/20 transition-all duration-700" />
-        <div className="relative z-10 flex justify-between items-start">
-          <div className="space-y-1">
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-white/50">{tran("dashboard.cash_flow")}</p>
-            <p className="text-2xl font-black tracking-tighter sm:text-4xl text-white leading-none">
+      <div
+        onClick={() => router.push("/cashbook")}
+        className="cursor-pointer rounded-2xl border border-border bg-card p-5 sm:p-6 transition-colors hover:bg-muted/30"
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div className="space-y-1.5 min-w-0">
+            <p className="text-xs font-medium text-muted-foreground">
+              {tran("dashboard.cash_flow")}
+            </p>
+            <p className="text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums text-foreground leading-none">
               <CountUp value={todayNetCash} isLoading={isPending} />
             </p>
           </div>
-          <div className="h-10 w-10 sm:h-14 sm:w-14 rounded-2xl bg-white/5 flex items-center justify-center backdrop-blur-md border border-white/10 shadow-inner group-hover:scale-110 transition-all duration-500">
-            <div className={cn(
-              "h-2 w-2 sm:h-2.5 sm:w-2.5 rounded-full shadow-[0_0_10px_rgba(0,0,0,0.5)]",
-              todayNetCash >= 0
-                ? "bg-emerald-400 shadow-emerald-400/50 animate-pulse"
-                : "bg-rose-400 shadow-rose-400/50 animate-pulse"
-            )} />
+          <div className="h-9 w-9 shrink-0 rounded-lg border border-border/60 bg-muted/40 flex items-center justify-center">
+            <span
+              className={cn(
+                "h-2 w-2 rounded-full",
+                todayNetCash >= 0 ? "bg-emerald-600 dark:bg-emerald-400" : "bg-rose-600 dark:bg-rose-400"
+              )}
+            />
           </div>
         </div>
 
-        <div className={cn(
-          "relative z-10 mt-6 inline-flex items-center gap-2 rounded-xl px-4 py-2 text-[10px] font-black uppercase tracking-wider backdrop-blur-md border transition-all",
-          todayNetCash >= 0
-            ? "bg-emerald-400/10 text-emerald-400 border-emerald-400/20 group-hover:bg-emerald-400/20"
-            : "bg-rose-400/10 text-rose-400 border-rose-400/20 group-hover:bg-rose-400/20"
-        )}
-        >
+        <div className="mt-5 pt-3 border-t border-border/50 flex items-center gap-1.5 text-xs">
           {todayNetCash >= 0 ? (
-            <MoveUpRight className="h-3 w-3" />
+            <MoveUpRight className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 stroke-[1.5]" />
           ) : (
-            <MoveDownLeft className="h-3 w-3" />
+            <MoveDownLeft className="h-3.5 w-3.5 text-rose-600 dark:text-rose-400 stroke-[1.5]" />
           )}
-          {todayNetCash >= 0 ? tran("dashboard.surplus") : tran("dashboard.deficit")}
+          <span
+            className={cn(
+              "font-medium",
+              todayNetCash >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
+            )}
+          >
+            {todayNetCash >= 0 ? tran("dashboard.surplus") : tran("dashboard.deficit")}
+          </span>
         </div>
       </div>
 
@@ -88,9 +93,8 @@ export default function SummaryCard() {
         title={tran("dashboard.receivables")}
         amount={<CountUp value={Math.abs(receivable)} isLoading={isPending} />}
         subtitle={tran("dashboard.you_get")}
-        icon={<MoveDownLeft />}
+        icon={<MoveDownLeft className="h-4 w-4 stroke-[1.5]" />}
         positive
-        delayClass="delay-200"
         redirectUrl="/parties?tab=customers"
       />
 
@@ -99,9 +103,8 @@ export default function SummaryCard() {
         title={tran("dashboard.payables")}
         amount={<CountUp value={Math.abs(payable)} isLoading={isPending} />}
         subtitle={tran("dashboard.you_give")}
-        icon={<MoveUpRight />}
+        icon={<MoveUpRight className="h-4 w-4 stroke-[1.5]" />}
         positive={false}
-        delayClass="delay-300"
         redirectUrl="/parties?tab=suppliers"
       />
     </section>
@@ -112,15 +115,19 @@ export function SummaryCardSkeleton() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
       {[...Array(4)].map((_, i) => (
-        <div key={i} className="flex items-center justify-between rounded-3xl sm:rounded-[2.5rem] border p-8 shadow-sm bg-muted/40 border-border animate-pulse">
-          <div className="space-y-6 flex-1">
-            <div className="h-3 w-24 rounded bg-muted" />
-            <div className="h-8 w-40 rounded bg-muted" />
-            <div className="h-3 w-28 rounded bg-muted" />
+        <div key={i} className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+          <div className="flex items-start justify-between">
+            <div className="space-y-2 flex-1">
+              <div className="h-3.5 w-24 rounded bg-muted animate-pulse" />
+              <div className="h-8 w-36 rounded bg-muted animate-pulse" />
+            </div>
+            <div className="h-9 w-9 rounded-lg bg-muted animate-pulse" />
           </div>
-          <div className="h-14 w-14 rounded-2xl bg-muted border-2 border-muted-foreground/10" />
+          <div className="mt-5 pt-3 border-t border-border/50">
+            <div className="h-3.5 w-28 rounded bg-muted animate-pulse" />
+          </div>
         </div>
       ))}
     </div>
-  )
+  );
 }

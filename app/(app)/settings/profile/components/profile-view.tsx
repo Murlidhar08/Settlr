@@ -1,11 +1,8 @@
 "use client";
 
-import { FooterButtons } from "@/components/footer-buttons";
 import { Button } from "@/components/ui/button";
-import { containerVariants, itemVariants } from "@/lib/animations";
 import { tran } from "@/lib/languages/i18n";
 import { useCurrentUser } from "@/tanstacks/user";
-import { motion } from "framer-motion";
 import { Edit3, LogOut } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { ProfileCard } from "./profile-card";
@@ -16,53 +13,44 @@ export function ProfileView() {
   const router = useRouter();
   const { data: user, isLoading } = useCurrentUser();
 
-  const handleSignOut = () => {
-    router.push("/signout");
-  };
-
   if (isLoading) return <ProfileSkeleton />;
 
   return (
-    <div className="w-full bg-background pb-32">
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="mx-auto max-w-3xl space-y-8"
-      >
-        {/* Profile Card */}
-        <motion.div variants={itemVariants}>
-          <ProfileCard user={user} />
-        </motion.div>
+    <div className="w-full max-w-3xl mx-auto space-y-6 pb-8">
+      <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b border-border/70 pb-5">
+        <div className="space-y-1">
+          <h1 className="text-2xl sm:text-[1.75rem] leading-[1.15] tracking-[-0.02em] font-semibold text-foreground">
+            Profile
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            View your personal information and contact details
+          </p>
+        </div>
 
-        {/* Details Section */}
-        <motion.div variants={itemVariants}>
-          <ProfileDetailsList user={user} />
-        </motion.div>
-
-        {/* Actions Section */}
-        <FooterButtons>
-          {/* Edit Profile */}
+        <div className="flex items-center gap-2 shrink-0">
           <Button
-            onClick={() => router.push("/settings/profile/edit")}
-            className="h-14 w-14 md:w-auto md:px-12 rounded-full md:gap-3 font-semibold uppercase bg-primary text-white shadow-lg shadow-primary/30 transition-all hover:bg-primary/90 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 p-0 md:py-2"
-          >
-            <Edit3 size={18} />
-            <span className="hidden md:block">{tran("profile.edit.title")}</span>
-          </Button>
-
-          {/* Sign out */}
-          <Button
-            onClick={handleSignOut}
+            type="button"
             variant="outline"
-            className="h-14 w-14 md:w-auto md:px-12 rounded-full md:gap-3 font-semibold uppercase text-rose-600 shadow-lg shadow-rose-600/30 hover:text-white hover:bg-rose-900 hover:shadow-xl p-0 md:py-2"
+            onClick={() => router.push("/signout")}
+            className="h-9 rounded-lg px-3 text-sm font-medium border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive transition-colors duration-150 gap-2 cursor-pointer"
           >
-            <LogOut size={18} />
-            <span className="hidden md:block">{tran("profile.signout")}</span>
+            <LogOut className="size-4" strokeWidth={1.5} />
+            <span>{tran("profile.signout")}</span>
           </Button>
-        </FooterButtons>
-      </motion.div>
+          <Button
+            type="button"
+            onClick={() => router.push("/settings/profile/edit")}
+            className="h-9 rounded-lg px-4 text-sm font-medium gap-2 transition-colors duration-150 cursor-pointer"
+          >
+            <Edit3 className="size-4" strokeWidth={1.5} />
+            <span>{tran("profile.edit.title")}</span>
+          </Button>
+        </div>
+      </header>
+
+      <ProfileCard user={user} />
+
+      <ProfileDetailsList user={user} />
     </div>
   );
 }
-

@@ -66,15 +66,6 @@ export function TransactionDetailView({ transaction, isIn }: TransactionDetailVi
 
     return (
         <div className="min-h-full bg-background relative selection:bg-primary/10">
-            {/* Optimized Background Components (Reduced complexity) */}
-            <div className="absolute inset-0 pointer-events-none overflow-hidden isolate">
-                <div className={cn(
-                    "absolute -top-1/4 -right-1/4 w-[80%] h-[80%] rounded-full opacity-10 blur-[100px] transition-colors duration-1000",
-                    isIn ? "bg-emerald-500" : "bg-rose-500"
-                )} />
-                <div className="absolute -bottom-1/4 -left-1/4 w-[80%] h-[80%] rounded-full opacity-5 blur-[100px] bg-indigo-500" />
-            </div>
-
             <AppHeader
                 title={tran("transactions.details")}
                 showProfile={false}
@@ -100,101 +91,76 @@ export function TransactionDetailView({ transaction, isIn }: TransactionDetailVi
                     {/* LEFT COLUMN: BADGE & AMOUNT (Sticky) */}
                     <div className="lg:col-span-5 space-y-8 lg:sticky lg:top-28 h-fit">
                         {/* STATUS HERO */}
-                        <motion.section
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ duration: 0.3 }}
-                            className="flex flex-col items-center lg:items-start text-center lg:text-left gap-4"
-                        >
-                            <motion.div
-                                initial={{ scale: 0.8, opacity: 0 }}
-                                animate={{ scale: 1, opacity: 1 }}
-                                transition={{ type: "spring", stiffness: 300, damping: 25 }}
+                        <section className="flex flex-col items-center lg:items-start text-center lg:text-left gap-3.5">
+                            <div
                                 className={cn(
-                                    "flex h-20 w-20 items-center justify-center rounded-3xl shadow-xl relative group",
-                                    isIn ? "bg-emerald-500 text-white shadow-emerald-500/30" : "bg-rose-500 text-white shadow-rose-500/30"
+                                    "flex h-12 w-12 items-center justify-center rounded-xl",
+                                    isIn ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400" : "bg-rose-500/15 text-rose-600 dark:text-rose-400"
                                 )}
                             >
-                                <Check className="h-8 w-8 relative z-10 stroke-3" />
-                            </motion.div>
+                                <Check className="h-5 w-5 stroke-2" />
+                            </div>
 
-                            <div className="space-y-1">
-                                <h1 className="text-2xl sm:text-3xl font-black tracking-tighter leading-tight text-foreground">
+                            <div className="space-y-1.5">
+                                <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-foreground">
                                     {tran("transactions.audit")}
                                 </h1>
                                 <div className="flex flex-wrap items-center justify-center lg:justify-start gap-2">
-                                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted/40 border border-border/10">
-                                        <CalendarDays className="h-3 w-3 text-primary/60" />
-                                        <span className="text-[10px] font-black uppercase tracking-widest text-foreground/60" suppressHydrationWarning>
+                                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-muted/50 border border-border/60">
+                                        <CalendarDays className="h-3.5 w-3.5 text-muted-foreground stroke-[1.5]" />
+                                        <span className="text-xs font-medium text-muted-foreground" suppressHydrationWarning>
                                             <FormattedDate date={transaction.date} />
                                         </span>
                                     </div>
-                                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-muted/40 border border-border/10">
-                                        <Clock className="h-3 w-3 text-primary/60" />
-                                        <span className="text-[10px] font-black uppercase tracking-widest text-foreground/60" suppressHydrationWarning>
+                                    <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-muted/50 border border-border/60">
+                                        <Clock className="h-3.5 w-3.5 text-muted-foreground stroke-[1.5]" />
+                                        <span className="text-xs font-medium text-muted-foreground" suppressHydrationWarning>
                                             <FormattedTime date={transaction.date} />
                                         </span>
                                     </div>
                                 </div>
                             </div>
-                        </motion.section>
+                        </section>
 
                         {/* AMOUNT CARD */}
-                        <motion.section
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.05, duration: 0.3 }}
-                            className="relative group overflow-hidden rounded-[2.5rem] border border-border/40 bg-card p-6 lg:p-8 text-center lg:text-left shadow-lg transition-all active:scale-[0.99]"
-                        >
-                            <div className={cn("absolute top-0 left-0 w-1.5 h-full", isIn ? "bg-emerald-500" : "bg-rose-500")} />
+                        <section className="relative overflow-hidden rounded-2xl border border-border bg-card p-6 text-center lg:text-left">
+                            <div className={cn("absolute top-0 left-0 w-1 h-full", isIn ? "bg-emerald-600 dark:bg-emerald-400" : "bg-rose-600 dark:bg-rose-400")} />
 
-                            <div className="absolute top-0 right-0 p-4 opacity-[0.03] transition-transform duration-700">
-                                {isIn ? <ArrowDownLeft size={120} /> : <ArrowUpRight size={120} />}
-                            </div>
-
-                            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-muted-foreground/40 mb-4">
+                            <p className="text-xs font-medium text-muted-foreground mb-3">
                                 {tran("transactions.net_impact")}
                             </p>
 
-                            <div className="space-y-4 relative z-10">
+                            <div className="space-y-4">
                                 <p className={cn(
-                                    "text-4xl sm:text-5xl font-black tracking-tighter tabular-nums",
-                                    isIn ? "text-emerald-600" : "text-rose-600"
+                                    "text-3xl sm:text-4xl font-semibold tracking-tight tabular-nums",
+                                    isIn ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
                                 )}>
                                     {formatAmount(transaction.amount, true, isIn ? 'IN' : 'OUT')}
                                 </p>
 
-                                <div className="pt-2 flex justify-center lg:justify-start">
+                                <div className="flex justify-center lg:justify-start">
                                     <div className={cn(
-                                        "inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-[10px] font-black uppercase tracking-[0.15em] shadow-md",
+                                        "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium",
                                         isIn
-                                            ? "bg-emerald-500 text-white shadow-emerald-500/20"
-                                            : "bg-rose-500 text-white shadow-rose-500/20"
+                                            ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+                                            : "bg-rose-500/10 text-rose-600 dark:text-rose-400"
                                     )}>
-                                        {isIn ? <ArrowDownLeft className="h-4 w-4 stroke-3" /> : <ArrowUpRight className="h-4 w-4 stroke-3" />}
+                                        {isIn ? <ArrowDownLeft className="h-3.5 w-3.5 stroke-[1.5]" /> : <ArrowUpRight className="h-3.5 w-3.5 stroke-[1.5]" />}
                                         {isIn ? tran("transactions.inward") : tran("transactions.outward")}
                                     </div>
                                 </div>
                             </div>
-                        </motion.section>
+                        </section>
                     </div>
 
                     {/* RIGHT COLUMN: DATA GRID */}
                     <div className="lg:col-span-7 space-y-8">
                         {/* Transaction Flow */}
-                        <motion.section
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.1, duration: 0.3 }}
-                            className="rounded-[2.5rem] border border-border/40 bg-card/40 backdrop-blur-md p-5 sm:p-6 shadow-md"
-                        >
-                            <div className="mb-4 flex items-center gap-2 px-1">
-                                <div className="h-1.5 w-1.5 rounded-full bg-primary" />
-                                <p className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground/70">{tran("transactions.flow_pathway")}</p>
-                            </div>
+                        <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+                            <p className="mb-4 text-xs font-medium text-muted-foreground">{tran("transactions.flow_pathway")}</p>
 
-                            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-muted/10 p-4 sm:p-5 rounded-3xl border border-border/10 relative">
-                                {/* From Account*/}
+                            <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-muted/20 p-4 rounded-xl border border-border/60">
+                                {/* From Account */}
                                 <AccountNode
                                     account={transaction.fromAccount}
                                     label={tran("transactions.origin")}
@@ -203,10 +169,8 @@ export function TransactionDetailView({ transaction, isIn }: TransactionDetailVi
                                 />
 
                                 {/* Arrow */}
-                                <div className="relative shrink-0">
-                                    <div className="h-10 w-10 rounded-xl bg-background border-2 border-border/60 flex items-center justify-center shadow-lg relative z-10 rotate-45">
-                                        <ArrowRight className="h-5 w-5 text-primary -rotate-45" />
-                                    </div>
+                                <div className="shrink-0 h-8 w-8 rounded-lg bg-background border border-border flex items-center justify-center text-muted-foreground">
+                                    <ArrowRight className="h-4 w-4 stroke-[1.5]" />
                                 </div>
 
                                 {/* To Account */}
@@ -217,19 +181,11 @@ export function TransactionDetailView({ transaction, isIn }: TransactionDetailVi
                                     side={isIn ? "right" : "left"}
                                 />
                             </div>
-                        </motion.section>
+                        </section>
 
                         {/* Audit Details */}
-                        <motion.section
-                            initial={{ opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            transition={{ delay: 0.15, duration: 0.3 }}
-                            className="rounded-[2.5rem] border border-border/40 bg-card/40 backdrop-blur-md p-5 sm:p-6 shadow-md"
-                        >
-                            <div className="mb-6 flex items-center gap-2 px-1">
-                                <div className="h-1.5 w-1.5 rounded-full bg-primary" />
-                                <p className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground/70">{tran("transactions.audit_trail")}</p>
-                            </div>
+                        <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+                            <p className="mb-4 text-xs font-medium text-muted-foreground">{tran("transactions.audit_trail")}</p>
 
                             <div className="grid grid-cols-1 gap-1">
                                 <DetailRow icon={<Hash className="h-5 w-5 text-indigo-500" />} label={tran("transactions.ref_number")}>
@@ -277,12 +233,12 @@ export function TransactionDetailView({ transaction, isIn }: TransactionDetailVi
                                 {transaction.updatedAt > transaction.createdAt && (
                                     <>
                                         <Divider />
-                                        <DetailRow icon={<History className="h-5 w-5 text-rose-500" />} label={tran("transactions.modified_history")}>
-                                            <div className="text-start md:text-right flex flex-col items-start md:items-end opacity-60">
-                                                <span className="font-black text-[14px]">
+                                        <DetailRow icon={<History className="h-4 w-4 text-rose-500 stroke-[1.5]" />} label={tran("transactions.modified_history")}>
+                                            <div className="text-start md:text-right flex flex-col items-start md:items-end text-muted-foreground">
+                                                <span className="font-medium text-sm tabular-nums">
                                                     {formatDate(transaction.updatedAt, dateFormat)}
                                                 </span>
-                                                <span className="text-[11px] font-bold uppercase tracking-widest">
+                                                <span className="text-xs tabular-nums">
                                                     {formatTime(transaction.updatedAt, timeFormat)}
                                                 </span>
                                             </div>
@@ -290,101 +246,77 @@ export function TransactionDetailView({ transaction, isIn }: TransactionDetailVi
                                     </>
                                 )}
                             </div>
-                        </motion.section>
+                        </section>
 
                         {/* Description Box */}
                         {transaction.description && (
-                            <motion.section
-                                initial={{ opacity: 0, scale: 0.99 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                transition={{ delay: 0.2, duration: 0.3 }}
-                                className="group relative"
-                            >
-                                <div className="relative rounded-[2.5rem] border border-border/40 bg-card/60 backdrop-blur-md p-6 sm:p-8 shadow-md">
-                                    <div className="mb-4 flex items-center gap-2">
-                                        <div className="h-1.5 w-1.5 rounded-full bg-primary" />
-                                        <p className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground/70">{tran("transactions.narrative")}</p>
-                                    </div>
-                                    <div className="relative">
-                                        <div className="absolute -top-4 -left-2 text-[80px] font-black italic text-primary/5 pointer-events-none select-none leading-none">“</div>
-                                        <p className="text-lg sm:text-xl font-semibold italic text-foreground/80 leading-relaxed relative z-10 pl-3 border-l-2 border-primary/20">
-                                            {transaction.description}
-                                        </p>
-                                    </div>
-                                </div>
-                            </motion.section>
+                            <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+                                <p className="mb-2 text-xs font-medium text-muted-foreground">{tran("transactions.narrative")}</p>
+                                <p className="text-sm sm:text-base text-foreground leading-relaxed">
+                                    {transaction.description}
+                                </p>
+                            </section>
                         )}
 
                         {/* Attached Documents & Invoices */}
                         {transaction.documents && transaction.documents.length > 0 && (
-                            <motion.section
-                                initial={{ opacity: 0, scale: 0.99 }}
-                                animate={{ opacity: 1, scale: 1 }}
-                                transition={{ delay: 0.25, duration: 0.3 }}
-                                className="group relative"
-                            >
-                                <div className="relative rounded-[2.5rem] border border-border/40 bg-card/60 backdrop-blur-md p-6 sm:p-8 shadow-md">
-                                    <div className="mb-4 flex items-center justify-between">
-                                        <div className="flex items-center gap-2">
-                                            <Receipt className="h-4 w-4 text-primary" />
-                                            <p className="text-[10px] font-black uppercase tracking-[0.4em] text-foreground/70">Invoices & Documents</p>
-                                        </div>
-                                        <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground/60 bg-muted px-2.5 py-1 rounded-full">
-                                            {transaction.documents.length} {transaction.documents.length === 1 ? "File" : "Files"}
-                                        </span>
+                            <section className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+                                <div className="mb-4 flex items-center justify-between">
+                                    <div className="flex items-center gap-2">
+                                        <Receipt className="h-4 w-4 text-muted-foreground stroke-[1.5]" />
+                                        <p className="text-xs font-medium text-muted-foreground">Invoices & documents</p>
                                     </div>
-
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                        {transaction.documents.map((doc: any) => {
-                                            const isPdf = doc.fileName?.toLowerCase().endsWith(".pdf") || doc.fileType === "application/pdf";
-                                            return (
-                                                <div
-                                                    key={doc.id}
-                                                    onClick={() => {
-                                                        setPreviewDoc({
-                                                            url: getFileUrl(doc.documentRelativePath),
-                                                            fileName: doc.fileName,
-                                                        });
-                                                        setPreviewOpen(true);
-                                                    }}
-                                                    className="flex items-center gap-3 p-3.5 rounded-2xl border border-border/50 bg-background/50 hover:bg-background/80 hover:border-primary/40 cursor-pointer transition-all group/item shadow-xs"
-                                                >
-                                                    <div className={cn(
-                                                        "h-10 w-10 shrink-0 rounded-xl flex items-center justify-center font-bold text-[10px] uppercase shadow-xs transition-transform group-hover/item:scale-105",
-                                                        isPdf ? "bg-rose-500/10 text-rose-600 border border-rose-500/20" : "bg-primary/10 text-primary border border-primary/20"
-                                                    )}>
-                                                        {isPdf ? (
-                                                            <span className="font-black">PDF</span>
-                                                        ) : (
-                                                            <FileImage size={18} />
-                                                        )}
-                                                    </div>
-                                                    <div className="flex-1 min-w-0">
-                                                        <p className="text-sm font-bold text-foreground truncate group-hover/item:text-primary transition-colors">
-                                                            {doc.fileName}
-                                                        </p>
-                                                        <p className="text-[10px] font-semibold text-muted-foreground/60">
-                                                            {doc.fileSize ? formatFileSize(doc.fileSize) : isPdf ? "PDF Document" : "Image File"}
-                                                        </p>
-                                                    </div>
-                                                    <div className="p-2 rounded-xl text-muted-foreground/50 group-hover/item:text-primary group-hover/item:bg-primary/10 transition-colors">
-                                                        <Eye size={16} />
-                                                    </div>
-                                                </div>
-                                            );
-                                        })}
-                                    </div>
+                                    <span className="text-xs font-mono tabular-nums text-muted-foreground">
+                                        {transaction.documents.length} {transaction.documents.length === 1 ? "file" : "files"}
+                                    </span>
                                 </div>
-                            </motion.section>
+
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    {transaction.documents.map((doc: any) => {
+                                        const isPdf = doc.fileName?.toLowerCase().endsWith(".pdf") || doc.fileType === "application/pdf";
+                                        return (
+                                            <div
+                                                key={doc.id}
+                                                onClick={() => {
+                                                    setPreviewDoc({
+                                                        url: getFileUrl(doc.documentRelativePath),
+                                                        fileName: doc.fileName,
+                                                    });
+                                                    setPreviewOpen(true);
+                                                }}
+                                                className="flex items-center gap-3 p-3 rounded-xl border border-border bg-muted/20 hover:bg-muted/40 cursor-pointer transition-colors group/item"
+                                            >
+                                                <div className={cn(
+                                                    "h-9 w-9 shrink-0 rounded-lg flex items-center justify-center font-medium text-xs",
+                                                    isPdf ? "bg-rose-500/10 text-rose-600 dark:text-rose-400" : "bg-primary/10 text-primary"
+                                                )}>
+                                                    {isPdf ? "PDF" : <FileImage className="h-4 w-4 stroke-[1.5]" />}
+                                                </div>
+                                                <div className="flex-1 min-w-0">
+                                                    <p className="text-sm font-medium text-foreground truncate group-hover/item:text-primary transition-colors">
+                                                        {doc.fileName}
+                                                    </p>
+                                                    <p className="text-xs text-muted-foreground">
+                                                        {doc.fileSize ? formatFileSize(doc.fileSize) : isPdf ? "PDF document" : "Image file"}
+                                                    </p>
+                                                </div>
+                                                <div className="p-1.5 rounded-lg text-muted-foreground group-hover/item:text-foreground transition-colors">
+                                                    <Eye className="h-4 w-4 stroke-[1.5]" />
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            </section>
                         )}
                     </div>
                 </div>
             </main>
 
             <FooterButtons>
-                <Button onClick={() => setIsEditOpen(true)} className="h-14 w-14 md:w-auto md:px-12 rounded-full md:gap-3 font-semibold uppercase bg-primary text-white shadow-lg shadow-primary/30 transition-all hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 p-0 md:py-2">
-                    <Pencil className="size-6 sm:size-5" />
-                    <span className="hidden md:block text-center font-black tracking-[0.2em] text-sm">
+                <Button onClick={() => setIsEditOpen(true)} className="h-11 w-11 md:w-auto md:px-5 rounded-xl md:gap-2 font-medium bg-primary text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 p-0 md:py-2">
+                    <Pencil className="h-4 w-4 stroke-[1.5]" />
+                    <span className="hidden md:inline text-sm">
                         {tran("transactions.edit_entry")}
                     </span>
                 </Button>
@@ -438,32 +370,25 @@ function AccountNode({ account, label, isSource, side }: { account: any, label: 
 
     const nodeContent = (
         <div className={cn(
-            "relative p-3 rounded-2xl w-full flex items-center justify-center shadow-md border-2 transition-all group hover:scale-[1.02] hover:shadow-lg",
+            "relative p-3 rounded-xl w-full flex items-center justify-center border transition-colors group",
             isSource
-                ? "bg-background border-border/60 hover:border-primary/40"
-                : "bg-primary/5 border-primary/20 hover:border-primary/50"
+                ? "bg-background border-border hover:bg-muted/40"
+                : "bg-primary/5 border-primary/20 hover:bg-primary/10"
         )}>
             <div className="flex flex-col items-center gap-1 overflow-hidden">
-                <span className="font-black text-[13px] tracking-tighter text-foreground group-hover:text-primary transition-colors truncate w-full px-1">
+                <span className="font-medium text-sm text-foreground group-hover:text-primary transition-colors truncate w-full px-1">
                     {account?.party?.name || account?.name}
                 </span>
-                <div className="px-1.5 py-0.5 rounded-full bg-muted/40 border border-border/10">
-                    <span className="text-[7.5px] font-black uppercase tracking-widest text-muted-foreground/60 block truncate max-w-20">
-                        {account.categoryType || account.moneyType || account.type}
-                    </span>
-                </div>
+                <span className="text-xs text-muted-foreground capitalize truncate max-w-28">
+                    {(account.categoryType || account.moneyType || account.type).toLowerCase()}
+                </span>
             </div>
-
-            <div className={cn(
-                "absolute top-1/2 -translate-y-1/2 h-6 w-0.5 rounded-full",
-                side === 'left' ? "-left-px bg-primary/20" : "-right-px bg-primary/20"
-            )} />
         </div>
     )
 
     return (
-        <div className="flex flex-col items-center text-center space-y-2 flex-1 px-2 max-w-45">
-            <span className="text-[9px] font-black uppercase tracking-[0.3em] text-muted-foreground/30 leading-none">{label}</span>
+        <div className="flex flex-col items-center text-center space-y-1.5 flex-1 px-1 max-w-48">
+            <span className="text-xs font-medium text-muted-foreground">{label}</span>
             {targetHref ? (
                 <Link href={targetHref as any} className="w-full">
                     {nodeContent}

@@ -14,9 +14,9 @@ import StatementSkeleton from "./components/statement-skeleton";
 import { getPartyStatement } from "@/actions/transaction.actions";
 import { FooterButtons } from "@/components/footer-buttons";
 import { FormattedDate, FormattedTime } from "@/components/ui/date-time";
+import { WinkfoldAvatar } from "@/components/user/winkfold-avatar";
 import { getUserConfig } from "@/lib/user-config";
 import { cn } from "@/lib/utils";
-import { getInitials } from "@/utility/common-function";
 import { formatAmount } from "@/utility/transaction";
 import * as motion from "framer-motion/client";
 
@@ -96,14 +96,11 @@ async function StatementContent({ partyId, filters }: { partyId: string, filters
             >
               <Avatar className="h-28 w-28 shadow-xl ring-4 ring-background">
                 <AvatarImage src={party.profileUrl ?? undefined} alt={party.name} />
-                <AvatarFallback className="bg-linear-to-br from-primary/20 to-primary text-4xl font-black uppercase text-primary-foreground">
-                  {getInitials(party.name)}
+                <AvatarFallback className="overflow-hidden p-0">
+                  <WinkfoldAvatar name={party.name || party.id} />
                 </AvatarFallback>
               </Avatar>
             </motion.div>
-            <div className="absolute bottom-1 right-1 rounded-full border-4 border-background bg-primary p-2 text-primary-foreground shadow-lg">
-              <BadgeCheck size={18} />
-            </div>
           </div>
 
           <h2 className="text-3xl font-black tracking-tight">{party.name}</h2>

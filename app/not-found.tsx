@@ -15,33 +15,31 @@ export default function NotFoundPage() {
         <AuthCenterLayout
             labelsList={copy}
             colorTheme="primary"
-            icon={<Compass size={64} className="text-white relative z-10 group-hover:scale-110 transition-transform duration-500 stroke-[1.5]" />}
+            icon={<Compass size={56} className="text-white relative z-10 stroke-[1.5]" />}
             footer="404 Error - Resource Finder"
         >
             {/* CENTER AREA */}
             <div className="flex flex-col justify-center max-w-md mx-auto w-full py-8 lg:py-0">
-                <motion.div variants={itemVariants} className="mb-8 text-center lg:text-left">
-                    <div className="w-16 h-16 bg-primary/10 rounded-2xl flex items-center justify-center mb-6 mx-auto lg:mx-0 shadow-inner">
-                        <Compass className="w-8 h-8 text-primary animate-pulse" />
+                <motion.div variants={itemVariants} className="mb-6 text-center lg:text-left">
+                    <div className="size-14 bg-primary/12 border border-primary/20 rounded-xl flex items-center justify-center mb-5 mx-auto lg:mx-0">
+                        <Compass className="size-7 text-primary" />
                     </div>
-                    <h2 className="text-3xl font-black tracking-tight mb-3">
-                        Page Not Found
-                    </h2>
-                    <p className="text-muted-foreground text-sm leading-relaxed font-medium">
-                        Oops! The page you are looking for does not exist, has been removed, or has had its name changed. Let&apos;s get you back on track.
+                    <h1 className="text-2xl leading-[1.15] tracking-[-0.02em] font-semibold mb-1.5">
+                        Page not found
+                    </h1>
+                    <p className="text-muted-foreground text-sm leading-relaxed">
+                        The page you requested doesn&apos;t exist or may have moved.
                     </p>
                 </motion.div>
 
-                <motion.div variants={itemVariants} className="space-y-6">
-                    <div className="space-y-4">
-                        <Link
-                            href="/"
-                            className="w-full h-13 flex items-center justify-center gap-3 rounded-2xl font-black uppercase tracking-widest text-xs bg-foreground text-background hover:opacity-90 transition-all duration-300 active:scale-98 shadow-lg shadow-black/5"
-                        >
-                            <ArrowLeft size={16} />
-                            Go Back
-                        </Link>
-                    </div>
+                <motion.div variants={itemVariants}>
+                    <Link
+                        href="/"
+                        className="w-full h-11 flex items-center justify-center gap-2 rounded-lg font-medium text-sm bg-foreground text-background hover:opacity-90 transition-opacity duration-150"
+                    >
+                        <ArrowLeft className="size-4" />
+                        Go back
+                    </Link>
                 </motion.div>
             </div>
         </AuthCenterLayout>

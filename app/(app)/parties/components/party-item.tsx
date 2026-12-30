@@ -38,66 +38,76 @@ const PartyItem = ({
       : tran("parties.to_pay");
 
   return (
-    <>
-      <div
-        onClick={() => !isTemp && router.push(`/parties/${id}`)}
-        className={cn(
-          "group relative flex items-center gap-4 rounded-[2rem] border-2 border-primary/10 bg-background p-4 shadow-[0_2px_10px_-3px_rgba(0,0,0,0.07)] dark:shadow-none dark:bg-muted/10 transition-all hover:border-primary/30 hover:bg-muted/5 hover:-translate-y-1 active:scale-[0.98] cursor-pointer",
-          !isActive && "grayscale-100",
-          isTemp && "grayscale-100 cursor-default"
-        )}
-      >
-        <div className="relative">
-          <Avatar className="h-14 w-14 ring-2 ring-background shadow-sm transition-transform duration-500 group-hover:scale-105">
-            <AvatarImage src={avatarUrl || ""} alt={name} className="object-cover" />
-            <AvatarFallback className="p-0 overflow-hidden bg-transparent">
-              <WinkfoldAvatar name={name} />
+    <div
+      onClick={() => !isTemp && router.push(`/parties/${id}`)}
+      className={cn(
+        "group relative flex items-center gap-4 rounded-2xl border border-border bg-card p-4 transition-colors hover:bg-muted/30 cursor-pointer",
+        !isActive && "grayscale-100 opacity-70",
+        isTemp && "grayscale-100 cursor-default"
+      )}
+    >
+      <div className="relative shrink-0">
+        <Avatar className="h-11 w-11 ring-1 ring-border/50">
+          {avatarUrl ? (
+            <AvatarImage src={avatarUrl} alt={name} className="object-cover" />
+          ) : (
+            <AvatarFallback className="overflow-hidden p-0">
+              <WinkfoldAvatar name={name || id} />
             </AvatarFallback>
-          </Avatar>
-        </div>
-
-        <div className="min-w-0 flex-1 space-y-0.5">
-          <p
-            className="truncate font-black text-lg tracking-tight group-hover:text-primary transition-colors"
-          >
-            {name}
-          </p>
-          {subtitle && (
-            <div className="flex items-center gap-2">
-              <span className="truncate text-[10px] font-black text-muted-foreground/50 uppercase tracking-[0.15em]">
-                {subtitle}
-              </span>
-            </div>
           )}
-        </div>
+        </Avatar>
+      </div>
 
-        <div className="text-right flex flex-col items-end gap-1.5">
-          <p
-            className={`font-black text-xl tracking-tighter tabular-nums ${isSettled
-              ? "text-muted-foreground/40"
+      <div className="min-w-0 flex-1 space-y-0.5">
+        <p className="truncate font-medium text-base tracking-tight group-hover:text-primary transition-colors">
+          {name}
+        </p>
+        {subtitle && (
+          <p className="truncate text-xs text-muted-foreground">
+            {subtitle}
+          </p>
+        )}
+      </div>
+
+      <div className="text-right flex flex-col items-end gap-1">
+        <p
+          className={cn(
+            "font-semibold text-base tracking-tight tabular-nums",
+            isSettled
+              ? "text-muted-foreground"
               : isToReceive
                 ? "text-emerald-600 dark:text-emerald-400"
                 : "text-rose-600 dark:text-rose-400"
-              }`}
-          >
-            {formatAmount(Math.abs(amount))}
-          </p>
+          )}
+        >
+          {formatAmount(Math.abs(amount))}
+        </p>
 
-          <span
-            className={`inline-flex items-center rounded-xl px-3 py-1 text-[9px] font-black uppercase tracking-[0.2em] transition-colors ${isSettled
-              ? "bg-muted text-muted-foreground/60"
+        <span
+          className={cn(
+            "inline-flex items-center gap-1.5 text-xs font-medium",
+            isSettled
+              ? "text-muted-foreground"
               : isToReceive
-                ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                : "bg-rose-500/10 text-rose-600 dark:text-rose-400"
-              }`}
-          >
-            {status}
-          </span>
-        </div>
+                ? "text-emerald-600 dark:text-emerald-400"
+                : "text-rose-600 dark:text-rose-400"
+          )}
+        >
+          <span
+            className={cn(
+              "h-1.5 w-1.5 rounded-full",
+              isSettled
+                ? "bg-muted-foreground/40"
+                : isToReceive
+                  ? "bg-emerald-600 dark:bg-emerald-400"
+                  : "bg-rose-600 dark:bg-rose-400"
+            )}
+          />
+          {status}
+        </span>
       </div>
-    </>
+    </div>
   )
 }
-
 
 export { PartyItem };

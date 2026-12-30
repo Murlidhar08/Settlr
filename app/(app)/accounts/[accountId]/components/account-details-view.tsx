@@ -224,11 +224,13 @@ export function AccountDetailsView({ accountId, currency }: AccountDetailsViewPr
                 <main className="relative z-10 mx-auto max-w-4xl space-y-12">
                     {/* Hero Stats Card */}
                     <motion.div
-                        initial={{ opacity: 0, y: 20 }}
+                        initial={{ opacity: 0, y: 8 }}
                         animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.25 }}
                         className={cn(
-                            "relative overflow-hidden rounded-[2.5rem] sm:rounded-[3rem] p-6 sm:p-8 shadow-2xl border-2 border-white/10 bg-linear-to-br transition-all duration-500",
-                            getThemeColors(),
+                            "relative overflow-hidden rounded-2xl p-6 sm:p-8 border border-border bg-card shadow-sm transition-colors",
+                            isDarkCard && "bg-linear-to-br text-white border-white/10",
+                            isDarkCard ? getThemeColors() : "",
                             !account.isActive && "grayscale opacity-60 contrast-75"
                         )}
                     >
@@ -286,22 +288,22 @@ export function AccountDetailsView({ accountId, currency }: AccountDetailsViewPr
                                                 </button>
                                             )}
                                         </div>
-                                        <h1 className="text-xl sm:text-2xl font-black tracking-tight">{account.name}</h1>
-                                        <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.2em] opacity-60">
-                                            {account.moneyType || account.partyType || account.categoryType || account.type}
+                                        <h1 className="text-xl sm:text-2xl font-semibold tracking-tight">{account.name}</h1>
+                                        <p className="text-xs font-medium opacity-70 capitalize">
+                                            {(account.moneyType || account.partyType || account.categoryType || account.type).toLowerCase()}
                                         </p>
                                     </div>
                                 </div>
 
                                 <div className="space-y-1">
-                                    <p className="text-[9px] sm:text-[10px] font-black uppercase tracking-[0.3em] opacity-50">{tran("accounts.current_standing")}</p>
+                                    <p className="text-xs font-medium opacity-60">{tran("accounts.current_standing")}</p>
                                     <div className="flex items-baseline gap-2">
-                                        <span className="text-3xl sm:text-5xl font-black tracking-tighter tabular-nums">
+                                        <span className="text-3xl sm:text-4xl font-semibold tracking-tight tabular-nums">
                                             {symbol}{formatAmount(stats.balance)}
                                         </span>
                                         <span className={cn(
-                                            "px-2 py-0.5 rounded-md text-[9px] sm:text-[10px] font-black tracking-widest",
-                                            stats.balance >= 0 ? "bg-emerald-400/20 text-emerald-300" : "bg-rose-400/20 text-rose-300"
+                                            "px-2 py-0.5 rounded-md text-xs font-medium",
+                                            stats.balance >= 0 ? "bg-emerald-500/15 text-emerald-500" : "bg-rose-500/15 text-rose-500"
                                         )}>
                                             {stats.balance >= 0 ? "CR" : "DR"}
                                         </span>
@@ -310,19 +312,19 @@ export function AccountDetailsView({ accountId, currency }: AccountDetailsViewPr
                             </div>
 
                             <div className="grid grid-cols-2 gap-3 sm:gap-4 md:w-1/3">
-                                <div className="space-y-1.5 sm:space-y-2 rounded-2xl bg-white/5 border border-white/5 p-3 sm:p-4 backdrop-blur-sm">
-                                    <div className="flex items-center gap-2 text-emerald-400">
-                                        <ArrowDownLeft size={14} className="sm:size-4" />
-                                        <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-widest">{tran("accounts.total_in")}</span>
+                                <div className="space-y-1.5 rounded-xl bg-white/5 border border-white/10 p-3.5">
+                                    <div className="flex items-center gap-1.5 text-emerald-400">
+                                        <ArrowDownLeft size={14} />
+                                        <span className="text-xs font-medium">{tran("accounts.total_in")}</span>
                                     </div>
-                                    <p className="text-lg sm:text-xl font-black tabular-nums">{symbol}{formatAmount(stats.totalIn)}</p>
+                                    <p className="text-lg font-semibold tabular-nums">{symbol}{formatAmount(stats.totalIn)}</p>
                                 </div>
-                                <div className="space-y-1.5 sm:space-y-2 rounded-2xl bg-white/5 border border-white/5 p-3 sm:p-4 backdrop-blur-sm">
-                                    <div className="flex items-center gap-2 text-rose-400">
-                                        <ArrowUpRight size={14} className="sm:size-4" />
-                                        <span className="text-[8px] sm:text-[9px] font-black uppercase tracking-widest">{tran("accounts.total_out")}</span>
+                                <div className="space-y-1.5 rounded-xl bg-white/5 border border-white/10 p-3.5">
+                                    <div className="flex items-center gap-1.5 text-rose-400">
+                                        <ArrowUpRight size={14} />
+                                        <span className="text-xs font-medium">{tran("accounts.total_out")}</span>
                                     </div>
-                                    <p className="text-lg sm:text-xl font-black tabular-nums">{symbol}{formatAmount(stats.totalOut)}</p>
+                                    <p className="text-lg font-semibold tabular-nums">{symbol}{formatAmount(stats.totalOut)}</p>
                                 </div>
                             </div>
                         </div>
@@ -409,29 +411,28 @@ export function AccountDetailsView({ accountId, currency }: AccountDetailsViewPr
                                     variant="ghost"
                                     size="icon"
                                     onClick={handleSortOrderToggle}
-                                    className="h-9 w-9 rounded-xl bg-muted/40 hover:bg-muted/60 text-foreground transition-all shrink-0"
+                                    className="h-9 w-9 rounded-xl bg-muted/40 hover:bg-muted/60 text-foreground transition-colors shrink-0"
                                     title={sortOrder === "asc" ? "Sort Ascending" : "Sort Descending"}
                                 >
                                     {sortOrder === "asc" ? (
-                                        <ArrowUp className="size-3.5 text-purple-600 dark:text-purple-400 stroke-[2.5]" />
+                                        <ArrowUp className="h-4 w-4 text-primary stroke-[1.5]" />
                                     ) : (
-                                        <ArrowDown className="size-3.5 text-purple-600 dark:text-purple-400 stroke-[2.5]" />
+                                        <ArrowDown className="h-4 w-4 text-primary stroke-[1.5]" />
                                     )}
                                 </Button>
                             </div>
                         </div>
 
                         {/* Statement Subtitle / Records Count Bar */}
-                        <div className={cn("flex items-center justify-between px-2 pt-1 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/60", !account.isActive && "grayscale-50")}>
+                        <div className={cn("flex items-center justify-between px-1 pt-1 text-xs font-medium text-muted-foreground", !account.isActive && "grayscale-50")}>
                             <div className="flex items-center gap-2">
-                                <div className="h-1 w-6 bg-primary rounded-full shadow-[0_0_8px_rgba(var(--primary),0.4)]" />
                                 <span>Statements</span>
                                 {searchQuery && (
-                                    <span className="text-[9px] lowercase font-normal opacity-70">matching &ldquo;{searchQuery}&rdquo;</span>
+                                    <span className="text-xs font-normal opacity-75">matching &ldquo;{searchQuery}&rdquo;</span>
                                 )}
                             </div>
-                            <div>
-                                <span className="text-primary font-black">{totalTransactions}</span> {totalTransactions === 1 ? 'Record' : 'Records'}
+                            <div className="tabular-nums">
+                                <span className="text-foreground font-semibold">{totalTransactions}</span> {totalTransactions === 1 ? 'record' : 'records'}
                             </div>
                         </div>
 
@@ -477,9 +478,9 @@ export function AccountDetailsView({ accountId, currency }: AccountDetailsViewPr
                             direction={TransactionDirection.OUT}
                             path={`/accounts/${account.id}`}
                         >
-                            <Button className="h-14 w-14 md:w-auto md:px-12 rounded-full md:gap-3 font-semibold uppercase bg-primary text-white shadow-lg shadow-primary/30 transition-all hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 p-0 md:py-2">
-                                <Plus className="size-6 sm:size-5" />
-                                <span className="hidden md:block text-center font-black tracking-[0.2em] text-sm">
+                            <Button className="h-11 w-11 md:w-auto md:px-5 rounded-xl md:gap-2 font-medium bg-primary text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 p-0 md:py-2">
+                                <Plus className="h-4 w-4 stroke-[1.5]" />
+                                <span className="hidden md:inline text-sm">
                                     {tran("accounts.add_entry")}
                                 </span>
                             </Button>

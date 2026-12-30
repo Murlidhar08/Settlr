@@ -18,14 +18,14 @@ const QuickActions = ({ partyId, contact }: QuickActionProp) => {
   }
 
   return (
-    <section className="lg:px-0 lg:py-4">
-      <div className="grid grid-cols-2 gap-2 lg:flex lg:gap-6">
+    <section className="lg:px-0 lg:py-2">
+      <div className="grid grid-cols-2 gap-2.5 sm:flex sm:gap-3">
         <Button
           onClick={handlerStatement}
           variant="outline"
-          className="h-12 px-12 mx-1 rounded-full gap-2 lg:h-14 hover:scale-[1.02] transition cursor-pointer"
+          className="h-10 px-4 rounded-xl gap-2 font-medium cursor-pointer"
         >
-          <Share2 className="h-4 w-4" />
+          <Share2 className="h-4 w-4 stroke-[1.5]" />
           Statement
         </Button>
 
@@ -34,9 +34,9 @@ const QuickActions = ({ partyId, contact }: QuickActionProp) => {
             variant="outline"
             nativeButton={false}
             render={<a href={`tel:${sanitizedContact}`} />}
-            className="h-12 px-12 mx-1 rounded-full gap-2 lg:h-14 hover:scale-[1.02] transition cursor-pointer"
+            className="h-10 px-4 rounded-xl gap-2 font-medium cursor-pointer"
           >
-            <Phone className="h-4 w-4" />
+            <Phone className="h-4 w-4 stroke-[1.5]" />
             Call Party
           </Button>
         )}

@@ -27,49 +27,45 @@ export function StatusCard({
   onClick,
 }: StatusCardProps) {
   const cardClassName = cn(
-    "group relative block overflow-hidden rounded-3xl sm:rounded-[2.5rem] border p-6 sm:p-8 shadow-xs transition-all hover:shadow-2xl hover:-translate-y-1 hover:scale-[1.01] animate-in fade-in slide-in-from-bottom-4 duration-700",
+    "block rounded-2xl border border-border bg-card p-5 sm:p-6 transition-colors hover:bg-muted/30",
     redirectUrl || onClick ? "cursor-pointer" : "cursor-default",
-    positive
-      ? "bg-emerald-50/30 border-emerald-100/50 dark:bg-emerald-500/5 dark:border-emerald-500/10 hover:shadow-emerald-500/10"
-      : "bg-rose-50/30 border-rose-100/50 dark:bg-rose-500/5 dark:border-rose-500/10 hover:shadow-rose-500/10",
     delayClass
   );
 
   const cardContent = (
     <>
-      <div className="flex items-center justify-between relative z-10">
-        <div className="space-y-2">
-          <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">{title}</p>
+      <div className="flex items-start justify-between gap-4">
+        <div className="space-y-1.5 min-w-0">
+          <p className="text-xs font-medium text-muted-foreground">{title}</p>
           <div
             className={cn(
-              "text-2xl sm:text-3xl font-black tracking-tighter tabular-nums leading-none",
+              "text-2xl sm:text-3xl font-semibold tracking-tight tabular-nums leading-none",
               positive ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
             )}
           >
             {amount}
           </div>
-          <p className="text-[11px] font-bold text-muted-foreground/40 italic">{subtitle}</p>
         </div>
 
         <div
           className={cn(
-            "h-10 w-10 sm:h-14 sm:w-14 flex items-center justify-center rounded-2xl shadow-inner border transition-all duration-700 group-hover:rotate-12 group-hover:scale-110",
-            positive
-              ? "bg-white dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-100 dark:border-emerald-500/20"
-              : "bg-white dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-100 dark:border-rose-500/20"
+            "h-9 w-9 shrink-0 flex items-center justify-center rounded-lg border border-border/60 bg-muted/40",
+            positive ? "text-emerald-600 dark:text-emerald-400" : "text-rose-600 dark:text-rose-400"
           )}
         >
           {icon}
         </div>
       </div>
 
-      {/* Background Decor */}
-      <div
-        className={cn(
-          "absolute -bottom-10 -left-10 h-32 w-32 rounded-full blur-3xl opacity-20 transition-opacity group-hover:opacity-40",
-          positive ? "bg-emerald-400" : "bg-rose-400"
-        )}
-      />
+      <div className="mt-5 pt-3 border-t border-border/50 flex items-center gap-2 text-xs text-muted-foreground">
+        <span
+          className={cn(
+            "h-1.5 w-1.5 rounded-full shrink-0",
+            positive ? "bg-emerald-600 dark:bg-emerald-400" : "bg-rose-600 dark:text-rose-400"
+          )}
+        />
+        <span>{subtitle}</span>
+      </div>
     </>
   );
 
@@ -87,4 +83,3 @@ export function StatusCard({
     </div>
   );
 }
-

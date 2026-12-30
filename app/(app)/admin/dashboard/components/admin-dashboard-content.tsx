@@ -42,54 +42,74 @@ export function AdminDashboardContent() {
 
   if (isError || !data) {
     return (
-      <div className="flex-1 flex flex-col items-center justify-center text-center space-y-6 max-w-md mx-auto my-16">
-        <div className="p-4 rounded-2xl bg-rose-500/10 border border-rose-500/20 text-rose-500">
-          <AlertCircle className="h-10 w-10" />
+      <div className="flex-1 flex flex-col items-center justify-center text-center space-y-4 max-w-md mx-auto py-16">
+        <div className="flex size-11 items-center justify-center rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400">
+          <AlertCircle className="size-5" strokeWidth={1.5} aria-hidden="true" />
         </div>
-        <div className="space-y-2">
-          <h3 className="text-xl font-bold text-foreground">Failed to Load Dashboard</h3>
-          <p className="text-xs text-muted-foreground leading-relaxed">
-            {error instanceof Error ? error.message : "An unexpected error occurred while fetching admin metrics."}
+        <div className="space-y-1">
+          <h2 className="text-lg font-medium text-foreground">
+            Failed to load dashboard
+          </h2>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            {error instanceof Error
+              ? error.message
+              : "Unexpected error while fetching admin metrics"}
           </p>
         </div>
         <Button
           onClick={handleRefresh}
-          className="rounded-xl px-6 py-2.5 bg-primary text-primary-foreground font-semibold text-xs cursor-pointer"
+          className="h-9 rounded-lg px-4 text-sm font-medium gap-2 cursor-pointer"
         >
-          <RefreshCw className="h-3.5 w-3.5 mr-2" />
-          Retry Connection
+          <RefreshCw className="size-4" strokeWidth={1.5} />
+          Retry
         </Button>
       </div>
     );
   }
 
   return (
-    <div className="flex-1 space-y-8 max-w-7xl mx-auto w-full animate-in fade-in duration-500">
-      {/* Pending Approvals Warning Banner */}
-      <PendingApprovalsAlert
-        pendingCount={data.userMetrics.pendingApproval}
-      />
+    <div className="w-full max-w-6xl mx-auto space-y-8 pb-8 animate-in fade-in duration-300">
+      <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 border-b border-border/70 pb-5">
+        <div className="space-y-1">
+          <h1 className="text-2xl sm:text-[1.75rem] leading-[1.15] tracking-[-0.02em] font-semibold text-foreground">
+            Admin overview
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Users, sessions, system health, and updates
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          onClick={handleRefresh}
+          disabled={isFetching}
+          className="h-9 rounded-lg px-3 text-sm font-medium gap-2 self-start sm:self-auto cursor-pointer transition-colors duration-150"
+        >
+          <RefreshCw
+            className={isFetching ? "size-4 animate-spin text-primary" : "size-4"}
+            strokeWidth={1.5}
+          />
+          Refresh
+        </Button>
+      </header>
 
-      {/* Primary KPI Metrics */}
+      <PendingApprovalsAlert pendingCount={data.userMetrics.pendingApproval} />
+
       <KpiCards
         userMetrics={data.userMetrics}
         securityMetrics={data.securityMetrics}
         storageMetrics={data.storageMetrics}
       />
 
-      {/* Visual Analytics */}
-      <div>
-        <GrowthChart
-          data={activeGrowthTrend}
-          timeframe={timeframe}
-          onTimeframeChange={setTimeframe}
-        />
-      </div>
+      <GrowthChart
+        data={activeGrowthTrend}
+        timeframe={timeframe}
+        onTimeframeChange={setTimeframe}
+      />
 
-      {/* Quick Navigation Shortcuts */}
       <QuickNavigationGrid />
 
-      {/* Recent Users & Active Sessions Grid */}
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-6">
         <RecentSignupsCard
           users={filteredUsers}
@@ -107,11 +127,8 @@ export function AdminDashboardContent() {
         />
       </div>
 
-      {/* Infrastructure Diagnostics */}
       <SystemHealthCard health={data.systemHealth} />
 
-
-      {/* Application Version & Update Center */}
       <SystemUpdateCard />
     </div>
   );

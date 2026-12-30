@@ -1,20 +1,18 @@
 "use client";
 
-import { FooterButtons } from "@/components/footer-buttons";
 import { useUserConfig } from "@/components/providers/user-config-provider";
 import { Button } from "@/components/ui/button";
-import { containerVariants, itemVariants } from "@/lib/animations";
 import { useSession } from "@/lib/auth/auth-client";
 import { APP } from "@/lib/config/repo";
 import { tran } from "@/lib/languages/i18n";
 import { useAppVersion, useUpsertUserSettings } from "@/tanstacks/settings";
-import { motion } from "framer-motion";
 import { LogOut, Trash } from "lucide-react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { SettingsAppearanceSection } from "./settings-appearance-section";
 import { SettingsGeneralSection } from "./settings-general-section";
 import { SettingsSecuritySection } from "./settings-security-section";
+import { SettingsShareSection } from "./settings-share-section";
 import { SettingsSkeleton } from "./settings-skeleton";
 import { SettingsUserCard } from "./settings-user-card";
 import { SettingsRow, SettingsSection } from "./settings-section-row";
@@ -34,8 +32,9 @@ export function SettingsView() {
   const upsertSettingsMutation = useUpsertUserSettings();
 
   const searchParams = useSearchParams();
-  const isDebug = searchParams.get("debug") === "true" || userConfig.debug || isDevMode;
-  const version = versionData || "Pending ...";
+  const isDebug =
+    searchParams.get("debug") === "true" || userConfig.debug || isDevMode;
+  const version = versionData ? `v${versionData}` : "Pending";
 
   if (isPending) return <SettingsSkeleton />;
 
@@ -44,89 +43,84 @@ export function SettingsView() {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="mx-auto max-w-3xl space-y-8"
-      >
-        {/* USER PROFILE CARD */}
-        <motion.div variants={itemVariants}>
-          <SettingsUserCard sessionUser={session?.user} />
-        </motion.div>
+    <div className="w-full max-w-3xl mx-auto space-y-8 pb-8">
+      <header className="space-y-1 border-b border-border/70 pb-5">
+        <h1 className="text-2xl sm:text-[1.75rem] leading-[1.15] tracking-[-0.02em] font-semibold text-foreground">
+          Settings
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Manage your account preferences, appearance, and security
+        </p>
+      </header>
 
-        {/* GENERAL SETTINGS */}
-        <motion.div variants={itemVariants}>
-          <SettingsGeneralSection
-            language={language}
-            setLanguage={setLanguage}
-            currency={currency}
-            setCurrency={setCurrency}
-            dateFormat={dateFormat}
-            setDateFormat={setDateFormat}
-            timeFormat={timeFormat}
-            setTimeFormat={setTimeFormat}
-            locale={locale}
-            setLocale={setLocale}
-            isDebug={Boolean(isDebug)}
-            isDevMode={isDevMode}
-            setIsDevMode={setIsDevMode}
-            updateConfig={updateConfig}
-            upsertSettingsMutation={upsertSettingsMutation}
-          />
-        </motion.div>
+      <SettingsUserCard sessionUser={session?.user} />
 
-        {/* APPEARANCE SETTINGS */}
-        <motion.div variants={itemVariants}>
-          <SettingsAppearanceSection
-            theme={theme}
-            setTheme={setTheme}
-            updateConfig={updateConfig}
-            upsertSettingsMutation={upsertSettingsMutation}
-          />
-        </motion.div>
+      <SettingsGeneralSection
+        language={language}
+        setLanguage={setLanguage}
+        currency={currency}
+        setCurrency={setCurrency}
+        dateFormat={dateFormat}
+        setDateFormat={setDateFormat}
+        timeFormat={timeFormat}
+        setTimeFormat={setTimeFormat}
+        locale={locale}
+        setLocale={setLocale}
+        isDebug={Boolean(isDebug)}
+        isDevMode={isDevMode}
+        setIsDevMode={setIsDevMode}
+        updateConfig={updateConfig}
+        upsertSettingsMutation={upsertSettingsMutation}
+      />
 
-        {/* Data Management */}
-        <SettingsSection title={tran("settings.data_management")}>
-          <SettingsRow
-            icon={Trash}
-            label={tran("settings.recycle_bin")}
-            href="/settings/recycle-bin"
-          />
-        </SettingsSection>
+      <SettingsAppearanceSection
+        theme={theme}
+        setTheme={setTheme}
+        updateConfig={updateConfig}
+        upsertSettingsMutation={upsertSettingsMutation}
+      />
 
-        {/* SECURITY & PRIVACY */}
-        <motion.div variants={itemVariants}>
-          <SettingsSecuritySection />
-        </motion.div>
+      {/* Data Management */}
+      <SettingsSection title={tran("settings.data_management")}>
+        <SettingsRow
+          icon={Trash}
+          label={tran("settings.recycle_bin")}
+          href="/settings/recycle-bin"
+        />
+      </SettingsSection>
 
-        {/* App Version */}
-        <motion.div
-          variants={itemVariants}
-          className="text-center space-y-2 opacity-50 pt-4 pb-24"
-        >
-          <p className="text-[10px] font-black uppercase tracking-[0.3em]">Build Version {version}</p>
-          <p className="text-[9px] font-medium italic">
-            © {new Date().getFullYear()} {APP.NAME}. All rights reserved.
-          </p>
-        </motion.div>
-      </motion.div>
+      <SettingsSecuritySection />
 
-      {/* SIGNOUT BUTTON */}
-      <FooterButtons>
-        <Button
-          onClick={handleSignOut}
-          variant="destructive"
-          className="h-14 w-14 md:w-auto md:px-12 rounded-full md:gap-3 font-semibold uppercase bg-rose-500 hover:bg-rose-500/70 text-white shadow-lg shadow-rose-500/50 transition-all hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 p-0 md:py-2"
-        >
-          <LogOut className="size-5 md:size-6" />
-          <span className="hidden md:block text-center font-black tracking-[0.2em] text-sm">
+      <SettingsShareSection />
+
+      {/* Account sign-out action row */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-xl border border-border/70 bg-card shadow-xs p-5">
+        <div className="space-y-1">
+          <p className="text-sm font-medium text-foreground">
             {tran("settings.signout")}
-          </span>
+          </p>
+          <p className="text-xs text-muted-foreground">
+            View signed-in accounts and sign out from this device
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          onClick={handleSignOut}
+          className="h-9 rounded-lg px-4 text-sm font-medium border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive transition-colors duration-150 gap-2 shrink-0 cursor-pointer"
+        >
+          <LogOut className="size-4" strokeWidth={1.5} />
+          <span>{tran("settings.signout")}</span>
         </Button>
-      </FooterButtons>
+      </div>
+
+      {/* Build version footer */}
+      <footer className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-2 text-xs text-muted-foreground border-t border-border/70">
+        <span className="font-mono tabular-nums">Build {version}</span>
+        <span>
+          © {new Date().getFullYear()} {APP.NAME}
+        </span>
+      </footer>
     </div>
   );
 }
-
