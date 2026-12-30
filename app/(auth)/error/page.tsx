@@ -38,9 +38,9 @@ function ErrorContent() {
             <AlertCircle className="size-7 text-rose-600 dark:text-rose-400" />
           </div>
           <div className="space-y-1.5">
-            <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+            <h1 className="text-2xl leading-[1.15] tracking-[-0.02em] font-semibold text-foreground">
               {title}
-            </h2>
+            </h1>
             <p className="text-muted-foreground text-sm leading-relaxed">
               An unexpected error occurred.
             </p>

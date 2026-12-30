@@ -115,7 +115,7 @@ const THEME_STYLES: Record<
     leftBg: PRIMARY_TOP_GRADIENT,
     logoBg: "bg-primary/10 border-primary/20",
     logoBorderHover: "group-hover:border-primary/40",
-    rightBg: "bg-primary",
+    rightBg: "bg-[oklch(0.505_0.205_293)] dark:bg-[oklch(0.49_0.26_293)]",
   },
   destructive: {
     leftBg: PRIMARY_TOP_GRADIENT,
@@ -347,9 +347,9 @@ export function AuthCenterLayout({
                 className="hidden dark:block object-contain aspect-square"
               />
             </div>
-            <h1 className="text-lg font-semibold tracking-tight text-foreground leading-none">
+            <span className="text-lg font-semibold tracking-tight text-foreground leading-none">
               {APP.NAME}
-            </h1>
+            </span>
           </motion.div>
 
           {/* PAGE CONTROLS / FORM CONTENT */}

@@ -83,7 +83,7 @@ export function SettingsAppearanceSection({
                   <motion.span
                     layoutId="settings-theme-active-pill"
                     transition={{ duration: 0.22, ease: EASE_OUT }}
-                    className="absolute inset-0 rounded-md bg-background border border-border/60 shadow-xs"
+                    className="absolute inset-0 rounded-md bg-card dark:bg-background border border-border/60 shadow-xs"
                   />
                 )}
                 <Icon

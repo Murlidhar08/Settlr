@@ -95,9 +95,9 @@ export default function ForgotPasswordPage() {
               className="space-y-6"
             >
               <motion.div variants={itemVariants} className="space-y-1">
-                <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+                <h1 className="text-2xl leading-[1.15] tracking-[-0.02em] font-semibold text-foreground">
                   Forgot password
-                </h2>
+                </h1>
                 <p className="text-muted-foreground text-sm leading-relaxed">
                   Enter your email to receive a password reset link.
                 </p>
@@ -132,11 +132,12 @@ export default function ForgotPasswordPage() {
                 <AnimatePresence mode="wait">
                   {error && (
                     <motion.div
+                      role="alert"
                       initial={{ opacity: 0, y: -6 }}
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -6 }}
                       transition={{ duration: 0.15 }}
-                      className="rounded-lg bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive border border-destructive/20 flex items-center gap-2.5"
+                      className="animate-mi-shake rounded-lg bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive border border-destructive/20 flex items-center gap-2.5"
                     >
                       <ShieldAlert className="size-4 shrink-0" />
                       <span>{error}</span>
@@ -181,9 +182,9 @@ export default function ForgotPasswordPage() {
               </div>
 
               <div className="space-y-1.5">
-                <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+                <h1 className="text-2xl leading-[1.15] tracking-[-0.02em] font-semibold text-foreground">
                   Check your email
-                </h2>
+                </h1>
                 <p className="text-muted-foreground text-sm leading-relaxed">
                   {`If an account exists for ${email}, we sent a link to reset your password.`}
                 </p>

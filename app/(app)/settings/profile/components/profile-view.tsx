@@ -19,7 +19,7 @@ export function ProfileView() {
     <div className="w-full max-w-3xl mx-auto space-y-6 pb-8">
       <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 border-b border-border/70 pb-5">
         <div className="space-y-1">
-          <h1 className="text-3xl leading-[1.15] font-medium text-foreground">
+          <h1 className="text-2xl sm:text-[1.75rem] leading-[1.15] tracking-[-0.02em] font-semibold text-foreground">
             Profile
           </h1>
           <p className="text-sm text-muted-foreground">

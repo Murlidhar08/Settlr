@@ -128,9 +128,9 @@ export default function LoginForm({
       {/* CENTER FORM AREA */}
       <div className="flex flex-col justify-center max-w-sm mx-auto w-full py-6 lg:py-0">
         <motion.div variants={itemVariants} className="mb-6 space-y-1">
-          <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+          <h1 className="text-2xl leading-[1.15] tracking-[-0.02em] font-semibold text-foreground">
             Sign in
-          </h2>
+          </h1>
           <p className="text-sm text-muted-foreground">
             Enter your account credentials to continue.
           </p>
@@ -140,11 +140,12 @@ export default function LoginForm({
           <AnimatePresence mode="wait">
             {error && (
               <motion.div
+                role="alert"
                 initial={{ opacity: 0, y: -6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 transition={{ duration: 0.15 }}
-                className="rounded-lg bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive border border-destructive/20 flex items-center gap-2.5"
+                className="animate-mi-shake rounded-lg bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive border border-destructive/20 flex items-center gap-2.5"
               >
                 <span className="size-1.5 rounded-full bg-destructive shrink-0" />
                 <span>{error}</span>
@@ -286,7 +287,6 @@ export default function LoginForm({
             <p className="text-center text-sm text-muted-foreground">
               {"Don't have an account?"}{" "}
               <Link
-                tabIndex={8}
                 href={(callbackUrl ? `/signup?callbackUrl=${encodeURIComponent(callbackUrl)}` : "/signup") as any}
                 className="font-medium text-primary hover:underline"
               >

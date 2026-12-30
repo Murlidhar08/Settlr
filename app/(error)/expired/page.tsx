@@ -24,9 +24,9 @@ export default function ExpiredTokenPage() {
                     <div className="size-14 bg-primary/12 border border-primary/20 rounded-xl flex items-center justify-center mb-5 mx-auto lg:mx-0">
                         <Link2Off className="size-7 text-primary" />
                     </div>
-                    <h2 className="text-2xl font-semibold tracking-tight mb-1.5">
+                    <h1 className="text-2xl leading-[1.15] tracking-[-0.02em] font-semibold mb-1.5">
                         Link expired
-                    </h2>
+                    </h1>
                     <p className="text-muted-foreground text-sm leading-relaxed">
                         This link is no longer valid because it expired or was already used.
                     </p>

@@ -35,7 +35,6 @@ export default function DiscordAuth({
         <Button
             onClick={handleDiscordLogin}
             variant="outline"
-            tabIndex={6}
             disabled={loading}
             className="relative rounded-lg h-11 px-4 flex items-center justify-center gap-2 border-border/80 transition-colors duration-150 active:scale-[0.98] cursor-pointer"
         >

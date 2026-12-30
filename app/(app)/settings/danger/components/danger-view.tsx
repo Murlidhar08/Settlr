@@ -63,7 +63,7 @@ export function DangerView() {
             aria-hidden="true"
             className="size-1.5 rounded-full bg-rose-600 dark:bg-rose-400"
           />
-          <h1 className="text-3xl leading-[1.15] font-medium text-foreground">
+          <h1 className="text-2xl sm:text-[1.75rem] leading-[1.15] tracking-[-0.02em] font-semibold text-foreground">
             {tran("danger.title")}
           </h1>
         </div>

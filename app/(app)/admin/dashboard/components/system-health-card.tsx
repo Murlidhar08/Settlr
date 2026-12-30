@@ -93,7 +93,7 @@ export function SystemHealthCard({ health }: SystemHealthCardProps) {
   return (
     <section
       aria-labelledby="system-health-heading"
-      className="rounded-xl border border-border/70 bg-card overflow-hidden"
+      className="rounded-xl border border-border/70 bg-card shadow-xs overflow-hidden"
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/70 px-5 py-4">
         <h2

@@ -56,9 +56,9 @@ export default function PendingApprovalPage() {
                     <div className="size-14 bg-amber-500/12 border border-amber-500/20 rounded-xl flex items-center justify-center mb-5 mx-auto lg:mx-0">
                         <Clock className="size-7 text-amber-600 dark:text-amber-400" />
                     </div>
-                    <h2 className="text-2xl font-semibold tracking-tight mb-1.5">
+                    <h1 className="text-2xl leading-[1.15] tracking-[-0.02em] font-semibold mb-1.5">
                         Awaiting approval
-                    </h2>
+                    </h1>
                     <p className="text-muted-foreground text-sm leading-relaxed">
                         Your account is waiting for administrator review. Access will open once approved.
                     </p>

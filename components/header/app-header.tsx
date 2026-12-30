@@ -62,7 +62,7 @@ function AppHeaderContent({ standaloneProps }: { standaloneProps?: AppHeaderProp
   return (
     <header
       className={cn(
-        "sticky top-0 z-30 h-16 flex items-center justify-between bg-background text-foreground px-4 sm:px-6 border-b border-border/70 gap-4 shrink-0",
+        "sticky top-0 z-30 h-16 flex items-center justify-between bg-card dark:bg-background text-foreground px-4 sm:px-6 border-b border-border/70 gap-4 shrink-0",
         config.className
       )}
     >

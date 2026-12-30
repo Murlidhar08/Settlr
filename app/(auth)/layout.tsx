@@ -26,13 +26,19 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
   return (
     <TurnstileProvider siteKey={envServer.TURNSTILE_SITE_KEY}>
       <div className="min-h-dvh bg-background text-foreground">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-100 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground focus:shadow-md focus:outline-none"
+        >
+          Skip to main content
+        </a>
         {/* Global Theme Switcher */}
         <div className="absolute top-4 right-4 z-50 rounded-full bg-background/95 border border-border/70 shadow-xs">
           <ThemeToggle />
         </div>
 
         {/* Route Content */}
-        <main className="w-full h-dvh overflow-hidden">
+        <main id="main-content" tabIndex={-1} className="w-full h-dvh overflow-hidden outline-none">
           {children}
         </main>
 
