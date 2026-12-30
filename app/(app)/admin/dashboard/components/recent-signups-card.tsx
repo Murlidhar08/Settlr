@@ -1,14 +1,16 @@
 "use client";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { WinkfoldAvatar } from "@/components/user/winkfold-avatar";
 import { ROLES } from "@/lib/utils";
-import { formatCompactTimeAgo, formatDateDifferenceToNow } from "@/lib/utils/formatters";
+import {
+  formatCompactTimeAgo,
+  formatDateDifferenceToNow,
+} from "@/lib/utils/formatters";
 import type { RecentUser } from "@/types/admin-dashboard";
-import { CheckCircle2, KeyRound, Search, UserCheck, Users } from "lucide-react";
+import { KeyRound, Search, UserCheck } from "lucide-react";
 import { useRouter } from "next/navigation";
 
 interface RecentSignupsCardProps {
@@ -29,41 +31,69 @@ export function RecentSignupsCard({
   const router = useRouter();
 
   return (
-    <div className="rounded-2xl border border-border/60 bg-card p-5 sm:p-6 shadow-xs space-y-4">
-      {/* Header & Search */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="space-y-0.5">
-          <h3 className="text-base font-bold text-foreground flex items-center gap-2">
-            <Users className="h-4 w-4 text-primary" />
-            Recent Registrations
-          </h3>
+    <section
+      aria-labelledby="recent-users-heading"
+      className="rounded-xl border border-border/70 bg-card shadow-xs overflow-hidden flex flex-col"
+    >
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border/70 px-5 py-4">
+        <div className="flex items-center gap-2">
+          <h2
+            id="recent-users-heading"
+            className="text-base font-medium text-foreground"
+          >
+            Recent users
+          </h2>
+          <span className="font-mono text-xs tabular-nums text-muted-foreground">
+            {users.length}
+          </span>
         </div>
 
-        <div className="flex items-center gap-2">
-          <div className="relative w-full sm:w-56">
-            <Search className="absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
-            <Input
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              placeholder="Search recent users..."
-              className="h-8 pl-8 text-xs rounded-xl bg-muted/40 border-border/50"
-            />
-          </div>
+        <div className="relative w-full sm:w-52">
+          <Search
+            className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground"
+            strokeWidth={1.5}
+          />
+          <Input
+            value={searchQuery}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="Search"
+            className="h-9 pl-9 text-sm rounded-lg border-border/70 bg-background"
+          />
         </div>
       </div>
 
-      {/* Users Table / List */}
-      <div className="space-y-2">
-        {users.length === 0 ? (
-          <div className="p-8 text-center text-xs text-muted-foreground bg-muted/10 rounded-xl border border-border/40">
-            No users match the search criteria.
-          </div>
-        ) : (
-          users.map((user) => {
+      {users.length === 0 ? (
+        <div className="p-8 text-center text-sm text-muted-foreground">
+          No matching users
+        </div>
+      ) : (
+        <div className="divide-y divide-border/70">
+          {users.map((user) => {
             const isPending = user.status === "pendingapproval";
-            const isApproved = user.status === "approved";
             const isSuspended = user.status === "suspended";
             const isBanned = user.banned;
+
+            const statusDot = isBanned
+              ? "bg-rose-600 dark:bg-rose-400"
+              : isPending
+                ? "bg-amber-600 dark:bg-amber-400"
+                : isSuspended
+                  ? "bg-rose-600 dark:bg-rose-400"
+                  : "bg-emerald-600 dark:bg-emerald-400";
+            const statusText = isBanned
+              ? "text-rose-700 dark:text-rose-400"
+              : isPending
+                ? "text-amber-700 dark:text-amber-400"
+                : isSuspended
+                  ? "text-rose-700 dark:text-rose-400"
+                  : "text-emerald-700 dark:text-emerald-400";
+            const statusLabel = isBanned
+              ? "Banned"
+              : isPending
+                ? "Pending"
+                : isSuspended
+                  ? "Suspended"
+                  : "Active";
 
             return (
               <div
@@ -77,86 +107,64 @@ export function RecentSignupsCard({
                     router.push(`/admin/user/${user.id}`);
                   }
                 }}
-                className="group relative flex flex-col sm:flex-row sm:items-center justify-between p-3.5 rounded-2xl border border-border/40 bg-card/60 hover:bg-muted/30 hover:border-border/70 transition-all duration-200 gap-3 cursor-pointer select-none active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 shadow-xs"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3.5 hover:bg-muted/30 transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
               >
-                {/* User avatar & identity */}
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="relative shrink-0">
-                    <Avatar className="h-10 w-10 rounded-xl border border-border/50">
-                      {user.image && <AvatarImage src={user.image} alt={user.name} />}
-                      <AvatarFallback className="rounded-xl p-0 overflow-hidden bg-transparent">
-                        <WinkfoldAvatar name={user.name || user.email || user.id} />
-                      </AvatarFallback>
-                    </Avatar>
-
-                    {/* Verified badge on avatar top right */}
-                    {user.emailVerified && (
-                      <span
-                        title="Verified Email"
-                        className="absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-background ring-2 ring-background shadow-xs text-emerald-500"
-                      >
-                        <CheckCircle2 className="h-3.5 w-3.5 fill-emerald-500 text-background" />
-                      </span>
+                  <Avatar className="size-9 rounded-full border border-border/70 shrink-0">
+                    {user.image && (
+                      <AvatarImage
+                        src={user.image}
+                        alt={user.name}
+                        className="object-cover aspect-square rounded-full"
+                      />
                     )}
-                  </div>
+                    <AvatarFallback className="p-0 overflow-hidden bg-transparent rounded-full">
+                      <WinkfoldAvatar name={user.name || user.email || user.id} />
+                    </AvatarFallback>
+                  </Avatar>
 
                   <div className="min-w-0 space-y-0.5">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <span className="text-xs sm:text-sm font-bold text-foreground group-hover:text-primary transition-colors truncate">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium text-foreground truncate">
                         {user.name}
                       </span>
                       {user.twoFactorEnabled && (
-                        <span title="2FA Protected" className="inline-flex items-center">
-                          <KeyRound className="h-3 w-3 text-indigo-500 shrink-0" />
+                        <KeyRound
+                          className="size-3.5 text-primary shrink-0"
+                          strokeWidth={1.5}
+                          aria-label="2FA enabled"
+                        />
+                      )}
+                      {user.role !== ROLES.USER && (
+                        <span className="font-mono text-xs text-primary shrink-0">
+                          {user.role}
                         </span>
                       )}
                     </div>
-                    <div className="text-[11px] text-muted-foreground truncate font-medium">
+                    <p className="text-xs text-muted-foreground truncate">
                       {user.email}
-                    </div>
+                    </p>
                   </div>
                 </div>
 
-                {/* Badges & Actions */}
-                <div className="flex items-center justify-between sm:justify-end gap-2.5 sm:gap-3 shrink-0">
-                  {/* Role pill */}
-                  {user.role !== ROLES.USER && (
-                    <Badge
-                      variant="outline"
-                      className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 border-border/60 bg-muted/20"
-                    >
-                      {user.role}
-                    </Badge>
-                  )}
+                <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                  <span
+                    className={`inline-flex items-center gap-1.5 text-xs font-medium ${statusText}`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={`size-1.5 rounded-full ${statusDot}`}
+                    />
+                    {statusLabel}
+                  </span>
 
-                  {/* Status badge */}
-                  {isBanned ? (
-                    <Badge variant="destructive" className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5">
-                      Banned
-                    </Badge>
-                  ) : isPending ? (
-                    <Badge className="bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5">
-                      Pending
-                    </Badge>
-                  ) : isSuspended ? (
-                    <Badge className="bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5">
-                      Suspended
-                    </Badge>
-                  ) : isApproved ? (
-                    <Badge className="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-[10px] font-bold uppercase tracking-wider px-2 py-0.5">
-                      Active
-                    </Badge>
-                  ) : null}
-
-                  {/* Compact registration time */}
                   <span
                     title={`Registered ${formatDateDifferenceToNow(user.createdAt)}`}
-                    className="text-[11px] font-mono font-medium text-muted-foreground bg-muted/40 px-2 py-0.5 rounded-lg border border-border/30 whitespace-nowrap"
+                    className="font-mono text-xs tabular-nums text-muted-foreground"
                   >
                     {formatCompactTimeAgo(user.createdAt)}
                   </span>
 
-                  {/* Inline quick approve action */}
                   {isPending && (
                     <Button
                       size="sm"
@@ -166,18 +174,18 @@ export function RecentSignupsCard({
                         onApproveUser(user.id, user.name);
                       }}
                       disabled={isUpdatingStatus}
-                      className="h-7 px-2.5 text-[11px] font-semibold text-emerald-600 hover:text-emerald-700 hover:bg-emerald-500/10 border-emerald-500/30 cursor-pointer rounded-lg transition-all"
+                      className="h-8 px-2.5 text-xs font-medium border-emerald-600/30 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/10 rounded-lg gap-1.5 cursor-pointer"
                     >
-                      <UserCheck className="h-3 w-3 mr-1" />
+                      <UserCheck className="size-3.5" strokeWidth={1.5} />
                       Approve
                     </Button>
                   )}
                 </div>
               </div>
             );
-          })
-        )}
-      </div>
-    </div>
+          })}
+        </div>
+      )}
+    </section>
   );
 }

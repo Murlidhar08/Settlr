@@ -42,7 +42,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <UserConfigProvider config={userConfig}>
       <HeaderProvider>
         <SidebarProvider>
-          <div className="h-dvh bg-background text-foreground transition-colors duration-300 overflow-hidden">
+          <div className="h-dvh dark:bg-background text-foreground overflow-hidden">
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-100 focus:rounded-lg focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-primary-foreground focus:shadow-md focus:outline-none"
+            >
+              Skip to main content
+            </a>
             <div className="flex h-full">
               {/* Desktop Navigation Sidebar */}
               <NavBar />

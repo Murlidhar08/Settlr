@@ -180,7 +180,7 @@ export function SignupForm({ callbackUrl }: SignupFormProps) {
         setError(result.error.message || "Signup failed");
       } else {
         toast.success(
-          formatCopy("Registration successful! Please check your email for a link to confirm your account.")
+          formatCopy("Account created. Check your email to verify your address.")
         );
         router.push(loginHref as any);
       }
@@ -202,24 +202,24 @@ export function SignupForm({ callbackUrl }: SignupFormProps) {
           <div className="space-y-2 text-center text-sm">
             <p className="text-muted-foreground">
               {"Already have an account?"}{" "}
-              <Link href={loginHref as any} className="font-bold text-primary hover:text-primary/80 transition-colors">
-                Sign In
+              <Link href={loginHref as any} className="font-medium text-primary hover:underline">
+                Sign in
               </Link>
             </p>
-            <p className="text-xs text-muted-foreground/75">
+            <p className="text-xs text-muted-foreground">
               By creating an account, you agree to our{" "}
               <Link
                 href={"/terms-and-services" as any}
-                className="underline hover:text-primary transition-colors font-medium"
+                className="underline hover:text-primary transition-colors"
               >
-                Terms &amp; Services
+                Terms of service
               </Link>{" "}
               and{" "}
               <Link
                 href={"/privacy-policy" as any}
-                className="underline hover:text-primary transition-colors font-medium"
+                className="underline hover:text-primary transition-colors"
               >
-                Privacy Policy
+                Privacy policy
               </Link>
               .
             </p>
@@ -230,30 +230,31 @@ export function SignupForm({ callbackUrl }: SignupFormProps) {
       {/* CENTER FORM AREA */}
       <div
         className={cn(
-          "flex flex-col justify-center mx-auto w-full transition-all duration-300",
-          step === "details" ? "max-w-sm py-8 lg:py-0" : "max-w-lg py-8"
+          "flex flex-col justify-center mx-auto w-full transition-opacity duration-200",
+          step === "details" ? "max-w-sm py-6 lg:py-0" : "max-w-lg py-6"
         )}
       >
-        <motion.div variants={itemVariants} className="mb-6 flex justify-between items-end-safe">
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight mb-2">
-            {step === "details" ? "Create account" : "Accept Privacy Policy"}
-          </h2>
-          <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-primary mb-2 break">
-            <span>Step {step === "details" ? "1" : "2"} of 2</span>
-          </div>
+        <motion.div variants={itemVariants} className="mb-6 flex justify-between items-baseline gap-4">
+          <h1 className="text-2xl leading-[1.15] tracking-[-0.02em] font-semibold text-foreground">
+            {step === "details" ? "Create account" : "Privacy policy"}
+          </h1>
+          <span className="text-xs font-mono tabular-nums text-muted-foreground shrink-0">
+            Step {step === "details" ? "1" : "2"} of 2
+          </span>
         </motion.div>
 
         <motion.div variants={itemVariants} className="space-y-4">
           <AnimatePresence mode="wait">
             {error && (
               <motion.div
-                initial={{ opacity: 0, height: 0, y: -10 }}
-                animate={{ opacity: 1, height: "auto", y: 0 }}
-                exit={{ opacity: 0, height: 0, y: -10 }}
-                className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive border border-destructive/20 flex items-center gap-3"
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.15 }}
+                className="rounded-lg bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive border border-destructive/20 flex items-center gap-2.5"
               >
-                <div className="w-1.5 h-1.5 rounded-full bg-destructive animate-pulse shrink-0" />
-                {error}
+                <span className="size-1.5 rounded-full bg-destructive shrink-0" />
+                <span>{error}</span>
               </motion.div>
             )}
           </AnimatePresence>

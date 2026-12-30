@@ -126,24 +126,28 @@ export default function LoginForm({
   return (
     <AuthCenterLayout labelsList={copy}>
       {/* CENTER FORM AREA */}
-      <div className="flex flex-col justify-center max-w-sm mx-auto w-full py-8 lg:py-0">
-        <motion.div variants={itemVariants} className="mb-6">
-          <h2 className="text-3xl font-bold tracking-tight mb-3">
-            Welcome back
-          </h2>
+      <div className="flex flex-col justify-center max-w-sm mx-auto w-full py-6 lg:py-0">
+        <motion.div variants={itemVariants} className="mb-6 space-y-1">
+          <h1 className="text-2xl leading-[1.15] tracking-[-0.02em] font-semibold text-foreground">
+            Sign in
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Enter your account credentials to continue.
+          </p>
         </motion.div>
 
-        <motion.form variants={itemVariants} onSubmit={handleEmailLogin} className="space-y-5">
+        <motion.form variants={itemVariants} onSubmit={handleEmailLogin} className="space-y-4">
           <AnimatePresence mode="wait">
             {error && (
               <motion.div
-                initial={{ opacity: 0, height: 0, y: -10 }}
-                animate={{ opacity: 1, height: "auto", y: 0 }}
-                exit={{ opacity: 0, height: 0, y: -10 }}
-                className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive border border-destructive/20 flex items-center gap-3"
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.15 }}
+                className="rounded-lg bg-destructive/10 px-3.5 py-2.5 text-sm text-destructive border border-destructive/20 flex items-center gap-2.5"
               >
-                <div className="w-1.5 h-1.5 rounded-full bg-destructive animate-pulse" />
-                {error}
+                <span className="size-1.5 rounded-full bg-destructive shrink-0" />
+                <span>{error}</span>
               </motion.div>
             )}
           </AnimatePresence>
@@ -151,44 +155,48 @@ export default function LoginForm({
           <div className="space-y-4">
             {/* Email or Username */}
             <div className="space-y-1.5">
-              <label className="text-sm font-semibold ml-1 text-foreground/70">
-                Email or Username
+              <label htmlFor="login-identifier" className="text-xs font-medium text-foreground/80">
+                Email or username
               </label>
               <div className="relative group">
                 <Input
+                  id="login-identifier"
                   type="text"
                   tabIndex={1}
-                  placeholder="name@company.com or username"
-                  className="h-13 rounded-2xl pl-4 pr-12 transition-all duration-300 bg-muted/40 border-border/50 focus:bg-background focus:ring-4 focus:ring-primary/10 focus:border-primary shadow-sm"
+                  placeholder="name@company.com"
+                  className="h-11 rounded-lg pl-3.5 pr-10 bg-background border-border/80 transition-colors duration-150 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
                   value={emailOrUsername}
                   onChange={(e) => setEmailOrUsername(e.target.value)}
                   required
                   autoFocus={true}
                 />
                 {emailOrUsername.includes("@") ? (
-                  <Mail className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors w-5 h-5" />
+                  <Mail className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors size-4 pointer-events-none" />
                 ) : (
-                  <User className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors w-5 h-5" />
+                  <User className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors size-4 pointer-events-none" />
                 )}
               </div>
             </div>
 
             {/* Password */}
             <div className="space-y-1.5">
-              <div className="flex justify-between items-center ml-1">
-                <label className="text-sm font-semibold text-foreground/70">Password</label>
+              <div className="flex justify-between items-center">
+                <label htmlFor="login-password" className="text-xs font-medium text-foreground/80">
+                  Password
+                </label>
                 <Link
                   href="/forgot-password"
-                  className="text-xs font-bold text-primary hover:text-primary/80 transition-colors"
+                  className="text-xs font-medium text-primary hover:underline"
                 >
-                  Forgot Password?
+                  Forgot password?
                 </Link>
               </div>
               <div className="relative group">
                 <Input
+                  id="login-password"
                   type={showPassword ? "text" : "password"}
-                  placeholder="••••••••"
-                  className="h-13 rounded-2xl pl-4 pr-12 transition-all duration-300 bg-muted/40 border-border/50 focus:bg-background focus:ring-4 focus:ring-primary/10 focus:border-primary shadow-sm"
+                  placeholder="Enter password"
+                  className="h-11 rounded-lg pl-3.5 pr-10 bg-background border-border/80 transition-colors duration-150 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   tabIndex={2}
@@ -197,9 +205,10 @@ export default function LoginForm({
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors group-focus-within:text-primary"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                 >
-                  {showPassword ? <Eye className="w-5 h-5" /> : <EyeOff className="w-5 h-5" />}
+                  {showPassword ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
                 </button>
               </div>
 
@@ -213,33 +222,35 @@ export default function LoginForm({
             </div>
           </div>
 
-          <EmailAuth
-            lastLogin={lastLogin}
-            loading={loading}
-          />
+          <div className="space-y-2.5 pt-1">
+            <EmailAuth
+              lastLogin={lastLogin}
+              loading={loading}
+            />
 
-          <PasskeyAuth
-            lastLogin={lastLogin}
-            loading={loading}
-            setLoading={setLoading}
-            callbackUrl={destinationUrl}
-          />
+            <PasskeyAuth
+              lastLogin={lastLogin}
+              loading={loading}
+              setLoading={setLoading}
+              callbackUrl={destinationUrl}
+            />
+          </div>
         </motion.form>
 
         {hasSocialLogin && (
           <>
-            <motion.div variants={itemVariants} className="relative my-10">
+            <motion.div variants={itemVariants} className="relative my-6">
               <div className="absolute inset-0 flex items-center">
-                <div className="w-full border-t border-border/50"></div>
+                <div className="w-full border-t border-border/70"></div>
               </div>
-              <div className="relative flex justify-center text-xs uppercase">
-                <span className="bg-background/50 backdrop-blur-sm px-4 text-muted-foreground font-bold tracking-widest">
+              <div className="relative flex justify-center text-xs">
+                <span className="bg-background px-3 text-muted-foreground font-medium">
                   Or continue with
                 </span>
               </div>
             </motion.div>
 
-            <motion.div variants={itemVariants} className={`grid ${enabledSocialCount >= 2 ? 'grid-cols-2' : 'grid-cols-1'} gap-4`}>
+            <motion.div variants={itemVariants} className={`grid ${enabledSocialCount >= 2 ? 'grid-cols-2' : 'grid-cols-1'} gap-2.5`}>
               {providers.google && (
                 <GoogleAuth
                   lastLogin={lastLogin}
@@ -271,15 +282,14 @@ export default function LoginForm({
       {/* SIGN UP */}
       <div>
         {!isAddAccount && (
-          <motion.div variants={itemVariants} className="mt-8 pt-8 border-t border-border/50">
-            <p className="text-center text-muted-foreground">
+          <motion.div variants={itemVariants} className="mt-8 pt-6 border-t border-border/70">
+            <p className="text-center text-sm text-muted-foreground">
               {"Don't have an account?"}{" "}
               <Link
-                tabIndex={8}
                 href={(callbackUrl ? `/signup?callbackUrl=${encodeURIComponent(callbackUrl)}` : "/signup") as any}
-                className="font-bold text-primary hover:text-primary/80 transition-colors"
+                className="font-medium text-primary hover:underline"
               >
-                Get Started
+                Create account
               </Link>
             </p>
           </motion.div>

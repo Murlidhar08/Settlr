@@ -1,77 +1,75 @@
 "use client";
 
-import { cn } from "@/lib/utils";
-import { ArrowUpRight, Database, Settings, ShieldCheck, UserPlus, Users } from "lucide-react";
+import { ArrowUpRight, HardDrive, Settings, UserPlus, Users } from "lucide-react";
 import type { Route } from "next";
 import Link from "next/link";
 
 interface QuickLink {
   title: string;
-  description?: string;
   href: Route;
-  icon: React.ReactNode;
-  gradient: string;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  iconClass: string;
 }
 
 export function QuickNavigationGrid() {
   const links: QuickLink[] = [
     {
-      title: "User Management",
+      title: "Users",
       href: "/admin/user" as Route,
-      icon: <Users className="h-5 w-5 text-indigo-500" />,
-      gradient: "bg-indigo-500/10 hover:border-indigo-500/40 hover:bg-indigo-500/5",
+      icon: Users,
+      iconClass: "text-primary",
     },
     {
-      title: "Add New User",
+      title: "Add user",
       href: "/admin/user/add" as Route,
-      icon: <UserPlus className="h-5 w-5 text-emerald-500" />,
-      gradient: "bg-emerald-500/10 hover:border-emerald-500/40 hover:bg-emerald-500/5",
+      icon: UserPlus,
+      iconClass: "text-emerald-600 dark:text-emerald-400",
     },
     {
-      title: "Application & Mail Config",
+      title: "App settings",
       href: "/admin/settings" as Route,
-      icon: <Settings className="h-5 w-5 text-amber-500" />,
-      gradient: "bg-amber-500/10 hover:border-amber-500/40 hover:bg-amber-500/5",
+      icon: Settings,
+      iconClass: "text-amber-600 dark:text-amber-400",
     },
     {
-      title: "Storage & File Assets",
+      title: "Storage",
       href: "/admin/storage" as Route,
-      icon: <Database className="h-5 w-5 text-sky-500" />,
-      gradient: "bg-sky-500/8 hover:border-sky-500/40 hover:bg-sky-500/5",
+      icon: HardDrive,
+      iconClass: "text-sky-600 dark:text-sky-400",
     },
   ];
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-      {links.map((link, idx) => (
-        <Link
-          key={idx}
-          href={link.href}
-          className={cn(
-            "group relative flex flex-col justify-between p-4 rounded-2xl border border-border/60 bg-card/60 transition-all duration-300 shadow-xs hover:shadow-md",
-            link.gradient
-          )}
-        >
-          <div className="flex items-start justify-between gap-2">
-            <div className="p-2.5 rounded-xl bg-muted/60 border border-gray-300 group-hover:scale-105 transition-transform duration-300">
-              {link.icon}
-            </div>
-            <ArrowUpRight className="h-4 w-4 text-muted-foreground group-hover:text-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
-          </div>
-
-          <div className="mt-4 space-y-1">
-            <h4 className="text-xs sm:text-sm font-bold text-foreground group-hover:text-primary transition-colors">
-              {link.title}
-            </h4>
-
-            {link.description && (
-              <p className="text-[11px] text-muted-foreground line-clamp-2">
-                {link.description}
-              </p>
-            )}
-          </div>
-        </Link>
-      ))}
-    </div>
+    <section aria-label="Shortcuts" className="space-y-2">
+      <h2 className="text-xs font-medium text-muted-foreground px-1">
+        Shortcuts
+      </h2>
+      <div className="grid grid-cols-2 lg:grid-cols-4 border-y border-border/70 divide-y sm:divide-y-0 lg:divide-x divide-border/70">
+        {links.map((link) => {
+          const Icon = link.icon;
+          return (
+            <Link
+              key={link.href}
+              href={link.href}
+              className="group flex items-center justify-between gap-3 px-4 py-3.5 hover:bg-muted/40 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+            >
+              <span className="flex items-center gap-2.5 min-w-0">
+                <Icon
+                  className={`size-4 shrink-0 ${link.iconClass}`}
+                  strokeWidth={1.5}
+                />
+                <span className="text-sm font-medium text-foreground truncate">
+                  {link.title}
+                </span>
+              </span>
+              <ArrowUpRight
+                className="size-4 text-muted-foreground shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-foreground"
+                strokeWidth={1.5}
+              />
+            </Link>
+          );
+        })}
+      </div>
+    </section>
   );
 }

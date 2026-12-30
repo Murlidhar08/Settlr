@@ -15,9 +15,9 @@ export default function PrivacyPolicyPage() {
   return (
     <LegalPageLayout
       type="privacy"
-      title="Privacy Policy"
-      subtitle={`Our comprehensive commitment to your privacy, cryptographic security, and the transparent handling of your personal data across ${appName}.`}
-      badge="Data Protection & Privacy"
+      title="Privacy policy"
+      subtitle={`How ${appName} collects, protects, and handles your account data.`}
+      badge="Privacy"
       lastUpdated="October 26, 2026"
       effectiveDate="October 26, 2026"
       sections={sections}

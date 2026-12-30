@@ -6,6 +6,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
     Download,
     FileText,
+    Loader2,
     Printer,
     X
 } from "lucide-react";
@@ -133,64 +134,68 @@ export function DocumentPreview({
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
                 exit={{ opacity: 0 }}
-                className="fixed inset-0 z-100 bg-black/95 backdrop-blur-xl flex flex-col items-center justify-center p-4 md:p-8"
+                transition={{ duration: 0.15 }}
+                className="fixed inset-0 z-100 bg-black/95 flex flex-col items-center justify-center p-4 md:p-6"
             >
                 {/* Backdrop Click to Close (only on the edges) */}
                 <div className="absolute inset-0 -z-10" onClick={onClose} />
-                <div className="absolute top-6 right-6 z-10 flex items-center gap-3">
+                <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
                     {!isPDF && (
                         <>
                             <Button
                                 variant="secondary"
                                 size="icon"
-                                className="rounded-full bg-white/10 hover:bg-white/20 text-white border-white/10"
+                                className="rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/10"
                                 onClick={handlePrint}
+                                aria-label="Print document"
                             >
-                                <Printer size={20} />
+                                <Printer className="size-4" />
                             </Button>
                             <Button
                                 variant="secondary"
                                 size="icon"
-                                className="rounded-full bg-white/10 hover:bg-white/20 text-white border-white/10"
+                                className="rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/10"
                                 onClick={handleDownload}
+                                aria-label="Download document"
                             >
-                                <Download size={20} />
+                                <Download className="size-4" />
                             </Button>
                         </>
                     )}
                     <Button
                         variant="secondary"
                         size="icon"
-                        className="rounded-full bg-white/10 hover:bg-white/20 text-white border-white/10"
+                        className="rounded-lg bg-white/10 hover:bg-white/20 text-white border border-white/10"
                         onClick={onClose}
+                        aria-label="Close preview"
                     >
-                        <X size={24} />
+                        <X className="size-4" />
                     </Button>
                 </div>
 
 
                 {/* Main Preview Container */}
                 <motion.div
-                    initial={{ scale: 0.95, opacity: 0, y: 20 }}
-                    animate={{ scale: 1, opacity: 1, y: 0 }}
-                    exit={{ scale: 0.95, opacity: 0, y: 20 }}
-                    transition={{ type: "spring", damping: 25, stiffness: 200 }}
-                    className="w-full h-full max-w-7xl bg-[#1a1a1a] rounded-[2rem] overflow-hidden shadow-[0_0_100px_rgba(0,0,0,0.5)] border border-white/5 flex flex-col relative"
+                    initial={{ scale: 0.97, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    exit={{ scale: 0.97, opacity: 0 }}
+                    transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+                    className="w-full h-full max-w-6xl bg-zinc-900 rounded-xl overflow-hidden shadow-2xl border border-white/10 flex flex-col relative"
                     onClick={(e) => e.stopPropagation()}
                 >
                     {/* Content Area */}
-                    <div className="flex-1 bg-[#121212] overflow-hidden flex items-center justify-center relative">
+                    <div className="flex-1 bg-zinc-950 overflow-hidden flex items-center justify-center relative">
                         {isLoading && (
-                            <div className="absolute inset-0 flex items-center justify-center z-10 bg-[#121212]">
-                                <div className="flex flex-col items-center gap-4">
-                                    <div className="w-12 h-12 border-4 border-primary border-t-transparent rounded-full animate-spin" />
-                                    <p className="text-[10px] font-black uppercase tracking-[0.3em] text-white/20">Loading Media</p>
+                            <div className="absolute inset-0 flex items-center justify-center z-10 bg-zinc-950">
+                                <div className="flex flex-col items-center gap-3">
+                                    <Loader2 className="size-6 animate-spin text-primary" />
+                                    <p className="text-xs font-medium text-white/60">Loading preview...</p>
                                 </div>
                             </div>
                         )}
 
                         {isPDF ? (
-                            <div className="w-full h-full rounded-xl overflow-hidden shadow-2xl bg-white relative">
+                            <div className="w-full h-full bg-white relative">
                                 <iframe
                                     src={`${fileUrl}#view=FitH`}
                                     className="w-full h-full border-none"
@@ -201,42 +206,43 @@ export function DocumentPreview({
                         ) : isImage ? (
                             <div className="relative w-full h-full flex items-center justify-center">
                                 <MotionImage
-                                    initial={{ scale: 0.9, opacity: 0 }}
-                                    animate={{ scale: 1, opacity: 1 }}
+                                    initial={{ opacity: 0 }}
+                                    animate={{ opacity: 1 }}
+                                    transition={{ duration: 0.2 }}
                                     src={fileUrl}
                                     alt={fileName}
                                     fill
                                     unoptimized
-                                    className="object-contain rounded-xl shadow-2xl"
+                                    className="object-contain"
                                     onLoad={() => setIsLoading(false)}
                                 />
                             </div>
                         ) : (
-                            <div className="flex flex-col items-center justify-center text-center p-12 max-w-md">
-                                <div className="w-24 h-24 rounded-[2.5rem] bg-white/5 border border-white/10 flex items-center justify-center mb-8 shadow-2xl">
-                                    <FileText size={48} className="text-white/20" />
+                            <div className="flex flex-col items-center justify-center text-center p-8 max-w-sm">
+                                <div className="size-16 rounded-xl bg-white/5 border border-white/10 flex items-center justify-center mb-5">
+                                    <FileText className="size-8 text-white/40" />
                                 </div>
-                                <h4 className="text-xl font-black text-white uppercase tracking-tight mb-2">
-                                    No Visual Preview
+                                <h4 className="text-lg font-semibold text-white mb-1.5">
+                                    No preview available
                                 </h4>
-                                <p className="text-white/40 text-sm font-medium mb-8">
-                                    The document format <strong className="text-primary">{extension}</strong> is not supported for direct preview. Please download to view.
+                                <p className="text-white/60 text-sm mb-6">
+                                    Format <strong className="text-white">{extension}</strong> can&apos;t be previewed inline.
                                 </p>
                                 <Button
                                     onClick={handleDownload}
-                                    className="rounded-full h-14 px-10 font-black uppercase tracking-widest shadow-2xl shadow-primary/20"
+                                    size="lg"
+                                    className="rounded-lg h-10 px-6 font-medium gap-2"
                                 >
-                                    <Download className="mr-3" size={20} /> Download Now
+                                    <Download className="size-4" /> Download
                                 </Button>
                             </div>
                         )}
                     </div>
 
                     {/* Footer Hint */}
-                    <div className="h-10 bg-[#252525]/50 flex items-center justify-center px-6 shrink-0">
-                        <p className="text-[10px] font-black text-white/20 uppercase tracking-[0.4em]">
-                            Secure Property Document Vault
-                        </p>
+                    <div className="h-9 bg-zinc-900 border-t border-white/10 flex items-center justify-between px-4 shrink-0">
+                        <p className="text-xs text-white/70 truncate">{fileName}</p>
+                        <p className="text-xs text-white/40 shrink-0 ml-4">Press Esc to close</p>
                     </div>
                 </motion.div>
             </motion.div>

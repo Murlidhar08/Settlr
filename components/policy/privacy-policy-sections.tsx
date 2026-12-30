@@ -30,7 +30,7 @@ export function getPrivacyPolicySections(appName: string): LegalSection[] {
               <strong>Profile &amp; Identity Information:</strong> When creating an account, we collect your full name, email address, username, and encrypted password credentials.
             </li>
             <li>
-              <strong>Passkey &amp; WebAuthn Credentials:</strong> If you enable Passkey authentication, we store your public key identifier and credential ID. <em>Your biometric data (Face ID, Touch ID, Windows Hello) never leaves your physical device and is never transmitted or accessible to {appName}.</em>
+              <strong>Passkey &amp; WebAuthn Credentials:</strong> If you enable Passkey authentication, we store your public key identifier and credential ID. Biometric data (Face ID, Touch ID, Windows Hello) stays on your device and is never transmitted to {appName}.
             </li>
             <li>
               <strong>Multi-Factor Authentication (MFA/2FA):</strong> Encrypted TOTP secret seeds or hashed single-use backup recovery codes generated to secure your login sessions.
@@ -50,27 +50,27 @@ export function getPrivacyPolicySections(appName: string): LegalSection[] {
           <p>
             We do not sell, rent, or trade your personal data to advertisers or data brokers. Your data is used exclusively for:
           </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 my-3">
-            <div className="p-4 rounded-2xl bg-muted/40 border border-border/50">
-              <h4 className="font-bold text-foreground mb-1 text-sm">Identity &amp; Authentication</h4>
+          <div className="grid grid-cols-1 md:grid-cols-2 border-y border-border/70 divide-y md:divide-y-0 md:gap-px bg-border/60 my-4">
+            <div className="p-4 bg-background">
+              <h4 className="font-medium text-foreground mb-1 text-sm">Identity and authentication</h4>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Authenticating credentials, issuing secure cryptographically signed session tokens, and validating multi-factor verification.
               </p>
             </div>
-            <div className="p-4 rounded-2xl bg-muted/40 border border-border/50">
-              <h4 className="font-bold text-foreground mb-1 text-sm">Threat Prevention</h4>
+            <div className="p-4 bg-background">
+              <h4 className="font-medium text-foreground mb-1 text-sm">Threat prevention</h4>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Detecting anomalous logins, thwarting brute-force attacks, enforcing rate limits, and investigating malicious activities.
               </p>
             </div>
-            <div className="p-4 rounded-2xl bg-muted/40 border border-border/50">
-              <h4 className="font-bold text-foreground mb-1 text-sm">Critical Communications</h4>
+            <div className="p-4 bg-background">
+              <h4 className="font-medium text-foreground mb-1 text-sm">Critical communications</h4>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Transmitting critical transactional emails including password resets, account deletion confirmations, and security notifications.
               </p>
             </div>
-            <div className="p-4 rounded-2xl bg-muted/40 border border-border/50">
-              <h4 className="font-bold text-foreground mb-1 text-sm">Regulatory Compliance</h4>
+            <div className="p-4 bg-background">
+              <h4 className="font-medium text-foreground mb-1 text-sm">Regulatory compliance</h4>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Maintaining minimum audit trails and compliance records required under financial and cybersecurity laws.
               </p>
@@ -134,8 +134,8 @@ export function getPrivacyPolicySections(appName: string): LegalSection[] {
           <p>
             We store your personal data only as long as your account remains active or as required by law.
           </p>
-          <div className="p-4 rounded-2xl bg-destructive/5 border border-destructive/20 my-3">
-            <h4 className="font-bold text-destructive text-sm mb-1">Your Right to Permanent Account Erasure</h4>
+          <div className="border-l-2 border-destructive pl-4 py-1 my-3">
+            <h4 className="font-medium text-destructive text-sm mb-1">Right to permanent erasure</h4>
             <p className="text-xs text-muted-foreground leading-relaxed">
               You can initiate permanent account deletion at any time from your security settings. Upon confirmation via token verification, your profile, sessions, documents, and credentials will be permanently erased from our active database.
             </p>
@@ -169,30 +169,30 @@ export function getPrivacyPolicySections(appName: string): LegalSection[] {
           <p>
             {appName} uses only strictly necessary cookies required for platform functionality and session authentication:
           </p>
-          <div className="overflow-x-auto my-3">
-            <table className="w-full text-left text-xs border border-border/50 rounded-xl overflow-hidden">
-              <thead className="bg-muted/60 text-foreground font-bold">
+          <div className="overflow-x-auto my-4 border-y border-border/70">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-muted/40 text-foreground font-medium">
                 <tr>
-                  <th className="p-3">Cookie Name</th>
-                  <th className="p-3">Purpose</th>
-                  <th className="p-3">Duration</th>
+                  <th className="py-2.5 px-3">Cookie</th>
+                  <th className="py-2.5 px-3">Purpose</th>
+                  <th className="py-2.5 px-3">Duration</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-border/40 text-muted-foreground">
+              <tbody className="divide-y divide-border/60 text-muted-foreground">
                 <tr>
-                  <td className="p-3 font-mono font-medium text-foreground">better-auth.session_token</td>
-                  <td className="p-3">HttpOnly cryptographic authentication token</td>
-                  <td className="p-3">Session or 30 days</td>
+                  <td className="py-2.5 px-3 font-mono text-foreground">better-auth.session_token</td>
+                  <td className="py-2.5 px-3">HttpOnly authentication token</td>
+                  <td className="py-2.5 px-3 tabular-nums">Session or 30 days</td>
                 </tr>
                 <tr>
-                  <td className="p-3 font-mono font-medium text-foreground">better-auth.two_factor</td>
-                  <td className="p-3">Temporary challenge token for 2FA verification</td>
-                  <td className="p-3">5 minutes</td>
+                  <td className="py-2.5 px-3 font-mono text-foreground">better-auth.two_factor</td>
+                  <td className="py-2.5 px-3">Temporary challenge token for 2FA</td>
+                  <td className="py-2.5 px-3 tabular-nums">5 minutes</td>
                 </tr>
                 <tr>
-                  <td className="p-3 font-mono font-medium text-foreground">theme</td>
-                  <td className="p-3">Stores your dark/light appearance preference</td>
-                  <td className="p-3">Persistent</td>
+                  <td className="py-2.5 px-3 font-mono text-foreground">theme</td>
+                  <td className="py-2.5 px-3">Stores your light or dark preference</td>
+                  <td className="py-2.5 px-3">Persistent</td>
                 </tr>
               </tbody>
             </table>
@@ -228,10 +228,9 @@ export function getPrivacyPolicySections(appName: string): LegalSection[] {
           <p>
             If you have questions, feedback, or wish to exercise your rights, contact our Data Protection Officer at:
           </p>
-          <div className="p-4 rounded-2xl bg-card border border-border/50 text-sm font-medium space-y-1">
-            <p><strong>{appName} Privacy &amp; Compliance Team</strong></p>
+          <div className="border-l-2 border-primary pl-4 py-1 text-sm space-y-1 my-2">
+            <p className="font-medium text-foreground">{appName} Privacy</p>
             <p className="text-muted-foreground">Email: <a href={`mailto:${DEFAULT_CONFIG.SUPPORT_EMAIL}`} className="text-primary hover:underline">{DEFAULT_CONFIG.SUPPORT_EMAIL}</a></p>
-            <p className="text-muted-foreground">Address: Security &amp; Data Operations, Enterprise Plaza</p>
           </div>
         </>
       ),

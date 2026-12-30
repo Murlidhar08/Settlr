@@ -1,11 +1,11 @@
 "use client";
 
-import clsx from "clsx";
-import { AnimatePresence, motion } from "framer-motion";
+import { cn } from "@/lib/utils";
+import { motion } from "framer-motion";
 import Link from "next/link";
 import React from "react";
 
-const SPRING_TRANSITION = { type: "spring", stiffness: 400, damping: 30 } as const;
+const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 
 export interface MobileNavItemProps {
   id?: string;
@@ -45,54 +45,37 @@ export function MobileNavItem({
       href={(href || "#") as any}
       onClick={handleClick}
       aria-label={label}
-      className="relative flex-1 flex items-center justify-center h-full group"
+      className="relative flex-1 flex flex-col items-center justify-center gap-1 h-full rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <div
-        className={clsx(
-          "relative z-10 flex items-center justify-center transition-all duration-300",
-          active
-            ? "text-primary scale-110"
-            : "text-muted-foreground hover:text-foreground active:scale-90"
-        )}
-      >
-        <div className="flex items-center justify-center [&>svg]:size-5 relative">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={active ? "active" : "inactive"}
-              initial={{ scale: 0.8, opacity: 0 }}
-              animate={{ scale: 1, opacity: 1 }}
-              exit={{ scale: 0.8, opacity: 0 }}
-              transition={{ duration: 0.15 }}
-            >
-              {icon}
-            </motion.div>
-          </AnimatePresence>
-          {!!badgeCount && (
-            <div className="absolute -top-2 -right-3 flex h-4 w-4 items-center justify-center rounded-full bg-primary text-[8px] font-black text-white shadow-lg shadow-primary/20 ring-2 ring-white dark:ring-slate-900 animate-in zoom-in duration-300">
-              {badgeCount > 99 ? "99+" : badgeCount}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Sliding Active Background Indicator */}
       {active && (
         <motion.div
           layoutId="mobile-nav-active"
-          className="absolute inset-x-1 inset-y-0.5 bg-primary/10 dark:bg-primary/20 rounded-2xl z-0"
-          transition={SPRING_TRANSITION}
+          className="absolute inset-0 bg-foreground/[0.06] dark:bg-white/[0.08] border border-border/60 rounded-lg z-0"
+          transition={{ duration: 0.22, ease: EASE_OUT }}
         />
       )}
 
-      {/* Tiny active dot */}
-      {active && (
-        <motion.div
-          layoutId="mobile-nav-dot"
-          className="absolute bottom-1 w-1 h-1 bg-primary rounded-full"
-          transition={SPRING_TRANSITION}
-        />
-      )}
+      <span
+        className={cn(
+          "relative z-10 flex items-center justify-center [&>svg]:size-4 transition-colors duration-150",
+          active ? "text-primary" : "text-muted-foreground"
+        )}
+      >
+        {icon}
+        {!!badgeCount && (
+          <span className="ml-1 font-mono text-xs tabular-nums text-muted-foreground">
+            {badgeCount > 99 ? "99+" : badgeCount}
+          </span>
+        )}
+      </span>
+      <span
+        className={cn(
+          "relative z-10 text-xs leading-none transition-colors duration-150",
+          active ? "text-foreground font-medium" : "text-muted-foreground"
+        )}
+      >
+        {label}
+      </span>
     </Link>
   );
 }
-

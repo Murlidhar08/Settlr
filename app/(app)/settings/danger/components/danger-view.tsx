@@ -1,13 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
-import { AlertOctagon } from "lucide-react";
-import { toast } from "@/lib/utils/toast";
 import { useConfirm } from "@/components/providers/confirm-provider";
-import { containerVariants, itemVariants } from "@/lib/animations";
 import { authClient, signOutThisAccount, useSession } from "@/lib/auth/auth-client";
 import { tran } from "@/lib/languages/i18n";
+import { toast } from "@/lib/utils/toast";
 import { DangerAccountCard } from "./danger-account-card";
 import { DangerDestructionCard } from "./danger-destruction-card";
 import { DangerEmailBanner } from "./danger-email-banner";
@@ -59,50 +56,36 @@ export function DangerView() {
   const userEmail = session?.user?.email || "";
 
   return (
-    <div className="min-h-screen bg-background pb-24">
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="mx-auto max-w-4xl mt-6 space-y-6 sm:space-y-8 px-4 sm:px-6"
-      >
-        {/* SECTION HEADER */}
-        <motion.div variants={itemVariants} className="flex items-center gap-2 ml-2">
-          <span className="p-1.5 rounded-lg bg-destructive/10 text-destructive">
-            <AlertOctagon size={16} />
-          </span>
-          <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-destructive">
-            {tran("danger.title")}
-          </h3>
-        </motion.div>
-
-        {/* CURRENT ACCOUNT CARD */}
-        {session?.user && (
-          <motion.div variants={itemVariants}>
-            <DangerAccountCard user={session.user} />
-          </motion.div>
-        )}
-
-        {/* EMAIL SENT STATUS BANNER (ACTIVE IF DISPATCHED) */}
-        <AnimatePresence>
-          {emailSent && (
-            <DangerEmailBanner
-              email={userEmail}
-              onResend={deleteUserAccount}
-              isSubmitting={isSubmitting}
-            />
-          )}
-        </AnimatePresence>
-
-        {/* MAIN DESTRUCTION CARD */}
-        <motion.div variants={itemVariants}>
-          <DangerDestructionCard
-            onDeleteAccount={deleteUserAccount}
-            isSubmitting={isSubmitting}
+    <div className="w-full max-w-3xl mx-auto space-y-6 pb-8">
+      <header className="space-y-1 border-b border-border/70 pb-5">
+        <div className="flex items-center gap-2">
+          <span
+            aria-hidden="true"
+            className="size-1.5 rounded-full bg-rose-600 dark:bg-rose-400"
           />
-        </motion.div>
-      </motion.div>
+          <h1 className="text-2xl sm:text-[1.75rem] leading-[1.15] tracking-[-0.02em] font-semibold text-foreground">
+            {tran("danger.title")}
+          </h1>
+        </div>
+        <p className="text-sm text-muted-foreground">
+          Permanently remove your account and associated data
+        </p>
+      </header>
+
+      {session?.user && <DangerAccountCard user={session.user} />}
+
+      {emailSent && (
+        <DangerEmailBanner
+          email={userEmail}
+          onResend={deleteUserAccount}
+          isSubmitting={isSubmitting}
+        />
+      )}
+
+      <DangerDestructionCard
+        onDeleteAccount={deleteUserAccount}
+        isSubmitting={isSubmitting}
+      />
     </div>
   );
 }
-

@@ -1,13 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { Loader2, LogOut } from "lucide-react";
-import { toast } from "@/lib/utils/toast";
 import { useConfirm } from "@/components/providers/confirm-provider";
 import { Button } from "@/components/ui/button";
-import { containerVariants, itemVariants } from "@/lib/animations";
 import { signOutAllAccounts } from "@/lib/auth/auth-client";
+import { toast } from "@/lib/utils/toast";
 import { SessionList } from "./session-list";
 
 export function SignOutView() {
@@ -16,7 +14,7 @@ export function SignOutView() {
 
   const handleSignOutAll = async () => {
     const confirmed = await confirm({
-      title: "Sign out from all accounts?",
+      title: "Sign out from all accounts",
       description:
         "You will be signed out from every active account on this device and redirected to the login page.",
       confirmText: "Sign out all",
@@ -28,7 +26,7 @@ export function SignOutView() {
 
     setIsSigningOutAll(true);
     try {
-      toast.success("Signing out from all accounts...");
+      toast.success("Signing out from all accounts");
       await signOutAllAccounts();
     } catch (error) {
       console.error("Failed to sign out all accounts:", error);
@@ -38,41 +36,45 @@ export function SignOutView() {
   };
 
   return (
-    <div className="flex-1 bg-background pb-20 select-none">
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="mx-auto max-w-lg space-y-6"
-      >
-        {/* Account List Card */}
-        <motion.div variants={itemVariants}>
-          <SessionList isSigningOutAll={isSigningOutAll} />
-        </motion.div>
+    <div className="w-full max-w-2xl mx-auto space-y-6 pb-8">
+      <header className="space-y-1 border-b border-border/70 pb-5">
+        <h1 className="text-2xl sm:text-[1.75rem] leading-[1.15] tracking-[-0.02em] font-semibold text-foreground">
+          Accounts
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Sign out of individual accounts or clear every session on this device
+        </p>
+      </header>
 
-        {/* Sign Out From All Accounts Button */}
-        <motion.div variants={itemVariants}>
-          <Button
-            variant="outline"
-            disabled={isSigningOutAll}
-            onClick={handleSignOutAll}
-            className="w-full h-14 rounded-2xl border-rose-500/20 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 hover:border-rose-500/40 font-bold text-sm sm:text-base shadow-xs hover:shadow-md transition-all flex items-center justify-center gap-2 group active:scale-[0.99] cursor-pointer"
-          >
-            {isSigningOutAll ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin text-rose-500" />
-                <span>Signing out all accounts...</span>
-              </>
-            ) : (
-              <>
-                <LogOut className="w-4 h-4 text-rose-500 group-hover:-translate-x-0.5 transition-transform" />
-                <span>Sign out from all accounts</span>
-              </>
-            )}
-          </Button>
-        </motion.div>
-      </motion.div>
+      <SessionList isSigningOutAll={isSigningOutAll} />
+
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-xl border border-border/70 bg-card p-5">
+        <div className="space-y-1">
+          <p className="text-sm font-medium text-foreground">Sign out everywhere</p>
+          <p className="text-xs text-muted-foreground">
+            Ends all active account sessions stored on this browser
+          </p>
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          disabled={isSigningOutAll}
+          onClick={handleSignOutAll}
+          className="h-9 rounded-lg px-4 text-sm font-medium border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive transition-colors duration-150 gap-2 shrink-0 cursor-pointer"
+        >
+          {isSigningOutAll ? (
+            <>
+              <Loader2 className="size-4 animate-spin" strokeWidth={1.5} />
+              <span>Signing out...</span>
+            </>
+          ) : (
+            <>
+              <LogOut className="size-4" strokeWidth={1.5} />
+              <span>Sign out all</span>
+            </>
+          )}
+        </Button>
+      </div>
     </div>
   );
 }
-

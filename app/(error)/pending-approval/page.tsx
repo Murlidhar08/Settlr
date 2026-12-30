@@ -47,39 +47,37 @@ export default function PendingApprovalPage() {
         <AuthCenterLayout
             labelsList={copy}
             colorTheme="amber"
-            icon={<Clock size={64} className="text-white relative z-10 group-hover:scale-110 transition-transform duration-500 stroke-[1.5]" />}
+            icon={<Clock size={56} className="text-white relative z-10 stroke-[1.5]" />}
             footer="Account Activation Pending Review"
         >
             {/* CENTER AREA */}
             <div className="flex flex-col justify-center max-w-md mx-auto w-full py-8 lg:py-0">
-                <motion.div variants={itemVariants} className="mb-8 text-center lg:text-left">
-                    <div className="w-16 h-16 bg-amber-500/10 rounded-2xl flex items-center justify-center mb-6 mx-auto lg:mx-0 shadow-inner">
-                        <Clock className="w-8 h-8 text-amber-600 animate-pulse" />
+                <motion.div variants={itemVariants} className="mb-6 text-center lg:text-left">
+                    <div className="size-14 bg-amber-500/12 border border-amber-500/20 rounded-xl flex items-center justify-center mb-5 mx-auto lg:mx-0">
+                        <Clock className="size-7 text-amber-600 dark:text-amber-400" />
                     </div>
-                    <h2 className="text-3xl font-black tracking-tight mb-3">
-                        Awaiting Approval
-                    </h2>
-                    <p className="text-muted-foreground text-sm leading-relaxed font-medium">
-                        Your account registration is complete, but is currently awaiting administrator review. An administrator will verify your details and activate your access shortly.
+                    <h1 className="text-2xl leading-[1.15] tracking-[-0.02em] font-semibold mb-1.5">
+                        Awaiting approval
+                    </h1>
+                    <p className="text-muted-foreground text-sm leading-relaxed">
+                        Your account is waiting for administrator review. Access will open once approved.
                     </p>
                 </motion.div>
 
-                <motion.div variants={itemVariants} className="space-y-6">
-                    <div className="space-y-4">
-                        <motion.button
-                            onClick={handleSignOut}
-                            disabled={loading}
-                            whileTap={{ scale: loading ? 1 : 0.98 }}
-                            className={`w-full h-13 flex items-center justify-center gap-3 rounded-2xl font-black uppercase tracking-widest text-xs transition-all duration-300 active:scale-98 shadow-lg shadow-black/5
-                                ${loading
-                                    ? "bg-muted text-muted-foreground cursor-not-allowed"
-                                    : "bg-foreground text-background hover:opacity-90 cursor-pointer"
-                                }`}
-                        >
-                            <LogOut size={16} />
-                            {loading ? "Redirecting..." : "Back to Login"}
-                        </motion.button>
-                    </div>
+                <motion.div variants={itemVariants}>
+                    <motion.button
+                        onClick={handleSignOut}
+                        disabled={loading}
+                        whileTap={{ scale: loading ? 1 : 0.98 }}
+                        className={`w-full h-11 flex items-center justify-center gap-2 rounded-lg font-medium text-sm transition-opacity duration-150
+                            ${loading
+                                ? "bg-muted text-muted-foreground cursor-not-allowed"
+                                : "bg-foreground text-background hover:opacity-90 cursor-pointer"
+                            }`}
+                    >
+                        <LogOut className="size-4" />
+                        {loading ? "Redirecting..." : "Back to sign in"}
+                    </motion.button>
                 </motion.div>
             </div>
         </AuthCenterLayout>

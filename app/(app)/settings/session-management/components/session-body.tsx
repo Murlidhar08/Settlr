@@ -1,107 +1,111 @@
-'use client'
+"use client";
 
-import { BetterAuthActionButton } from '@/components/auth/better-auth-action-button'
-import { itemVariants } from '@/lib/animations'
-import { authClient } from '@/lib/auth/auth-client'
-import { tran } from '@/lib/languages/i18n'
-import { cn } from '@/lib/utils'
-import { formatUserDate, formatUserTime } from '@/utility/date-time-fn'
-import { Session } from 'better-auth'
-import { motion } from 'framer-motion'
-import { Globe, Monitor, Smartphone, Trash2 } from 'lucide-react'
-import { useRouter } from 'next/navigation'
+import { BetterAuthActionButton } from "@/components/auth/better-auth-action-button";
+import { authClient } from "@/lib/auth/auth-client";
+import { tran } from "@/lib/languages/i18n";
+import { formatUserDate, formatUserTime } from "@/utility/date-time-fn";
+import { Session } from "better-auth";
+import { Monitor, Smartphone, Trash2 } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 interface SessionModalBodyProps {
-    sessions: Session[]
-    currentSessionToken?: string
-    onUpdate?: () => void
+  sessions: Session[];
+  currentSessionToken?: string;
+  onUpdate?: () => void;
 }
 
 export function SessionModalBody({
-    sessions,
-    currentSessionToken,
-    onUpdate,
+  sessions,
+  currentSessionToken,
+  onUpdate,
 }: SessionModalBodyProps) {
-    const router = useRouter()
+  const router = useRouter();
 
-    const currentSession = sessions?.find(s => s.token === currentSessionToken)
-    const otherSessions = sessions?.filter(s => s.token !== currentSessionToken)
+  const currentSession = sessions?.find((s) => s.token === currentSessionToken);
+  const otherSessions = sessions?.filter((s) => s.token !== currentSessionToken);
 
-    function revokeOtherSessions() {
-        return authClient.revokeOtherSessions(undefined, {
-            onSuccess: () => {
-                router.refresh()
-                onUpdate?.()
-            },
-        })
-    }
+  function revokeOtherSessions() {
+    return authClient.revokeOtherSessions(undefined, {
+      onSuccess: () => {
+        router.refresh();
+        onUpdate?.();
+      },
+    });
+  }
 
-    return (
-        <div className="space-y-10">
-            {currentSession && (
-                <div className="space-y-4">
-                    <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-muted-foreground ml-2">
-                        {tran("session.currently_active")}
-                    </h3>
-                    <SessionCard session={currentSession} isCurrentSession />
-                </div>
-            )}
+  return (
+    <div className="space-y-6">
+      {currentSession && (
+        <section className="space-y-2">
+          <h2 className="text-xs font-medium text-muted-foreground px-1">
+            {tran("session.currently_active")}
+          </h2>
+          <div className="rounded-xl border border-border/70 bg-card overflow-hidden">
+            <SessionCard session={currentSession} isCurrentSession />
+          </div>
+        </section>
+      )}
 
-            <div className="space-y-4">
-                <div className="flex items-center justify-between ml-2">
-                    <h3 className="text-[11px] font-black uppercase tracking-[0.2em] text-muted-foreground">
-                        {tran("session.other_devices")}
-                    </h3>
+      <section className="space-y-2">
+        <div className="flex items-center justify-between gap-4 px-1">
+          <div className="flex items-center gap-2">
+            <h2 className="text-xs font-medium text-muted-foreground">
+              {tran("session.other_devices")}
+            </h2>
+            <span className="font-mono text-xs tabular-nums text-muted-foreground">
+              {otherSessions.length}
+            </span>
+          </div>
 
-                    {otherSessions.length > 0 && (
-                        <BetterAuthActionButton
-                            size="sm"
-                            variant="outline"
-                            className="rounded-xl px-4 font-bold border-rose-500/10 text-rose-500 hover:bg-rose-500 hover:text-white transition-all text-[11px] uppercase tracking-wider"
-                            action={revokeOtherSessions}
-                        >
-                            {tran("session.revoke_all")}
-                        </BetterAuthActionButton>
-                    )}
-                </div>
-
-                {otherSessions.length === 0 ? (
-                    <motion.div
-                        variants={itemVariants}
-                        className="p-8 text-center bg-card/50 rounded-[2rem] border border-dashed border-muted-foreground/20 text-muted-foreground"
-                    >
-                        <p className="text-sm font-medium">
-                            {tran("session.no_other_sessions")}
-                        </p>
-                    </motion.div>
-                ) : (
-                    <div className="space-y-3">
-                        {otherSessions.map(session => (
-                            <SessionCard key={session.id} session={session} onUpdate={onUpdate} />
-                        ))}
-                    </div>
-                )}
-            </div>
+          {otherSessions.length > 0 && (
+            <BetterAuthActionButton
+              size="sm"
+              variant="outline"
+              className="h-8 rounded-lg px-3 text-xs font-medium border-destructive/30 text-destructive hover:bg-destructive/10 hover:text-destructive transition-colors duration-150 cursor-pointer"
+              action={revokeOtherSessions}
+            >
+              {tran("session.revoke_all")}
+            </BetterAuthActionButton>
+          )}
         </div>
-    )
+
+        {otherSessions.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-border/70 bg-muted/20 px-6 py-8 text-center">
+            <p className="text-sm text-muted-foreground">
+              {tran("session.no_other_sessions")}
+            </p>
+          </div>
+        ) : (
+          <div className="rounded-xl border border-border/70 bg-card divide-y divide-border/70 overflow-hidden">
+            {otherSessions.map((session) => (
+              <SessionCard key={session.id} session={session} onUpdate={onUpdate} />
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
 }
 
 function SessionCard({
-    session,
-    onUpdate,
-    isCurrentSession = false,
+  session,
+  onUpdate,
+  isCurrentSession = false,
 }: {
-    session: Session
-    onUpdate?: () => void
-    isCurrentSession?: boolean
+  session: Session;
+  onUpdate?: () => void;
+  isCurrentSession?: boolean;
 }) {
-    const router = useRouter()
-    const ua = session.userAgent ? (() => {
+  const router = useRouter();
+  const ua = session.userAgent
+    ? (() => {
         const lowerUA = session.userAgent.toLowerCase();
-        const isMobile = /mobile|iphone|ipad|android|blackberry|opera mini|iemobile/i.test(lowerUA);
+        const isMobile = /mobile|iphone|ipad|android|blackberry|opera mini|iemobile/i.test(
+          lowerUA
+        );
         const isTablet = /tablet|ipad|playbook|silk/i.test(lowerUA);
 
-        let browser = "Web Browser";
+        let browser = "Web browser";
         if (lowerUA.includes("firefox")) browser = "Firefox";
         else if (lowerUA.includes("opr") || lowerUA.includes("opera")) browser = "Opera";
         else if (lowerUA.includes("edg")) browser = "Edge";
@@ -116,101 +120,70 @@ function SessionCard({
         else if (lowerUA.includes("iphone") || lowerUA.includes("ipad")) os = "iOS";
 
         return {
-            device: { type: isTablet ? 'tablet' : (isMobile ? 'mobile' : 'desktop') },
-            browser: { name: browser },
-            os: { name: os }
+          device: { type: isTablet ? "tablet" : isMobile ? "mobile" : "desktop" },
+          browser: { name: browser },
+          os: { name: os },
         };
-    })() : null;
+      })()
+    : null;
 
-    function getBrowserIcon() {
-        const type = ua?.device.type;
-        if (type === 'mobile') return <Smartphone size={22} />;
-        if (type === 'tablet') return <Smartphone size={22} />;
-        return <Monitor size={22} />;
-    }
+  const isTouch = ua?.device.type === "mobile" || ua?.device.type === "tablet";
+  const DeviceIcon = isTouch ? Smartphone : Monitor;
+  const label = ua ? `${ua.browser.name} on ${ua.os.name}` : "Unknown browser";
 
-    function deviceLabel() {
-        if (!ua) return 'Unknown Browser'
-        const browser = ua.browser.name || 'Web Browser';
-        const os = ua.os.name || 'Unknown OS';
-        return `${browser} on ${os}`;
-    }
+  function revokeSession() {
+    return authClient.revokeSession(
+      { token: session.token },
+      {
+        onSuccess: () => {
+          router.refresh();
+          onUpdate?.();
+        },
+      }
+    );
+  }
 
-    function format(date: Date) {
-        return formatUserDate(date)
-    }
+  return (
+    <div className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-muted/30 transition-colors duration-150">
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="size-9 rounded-lg border border-border/70 bg-muted/40 text-muted-foreground flex items-center justify-center shrink-0">
+          <DeviceIcon className="size-4" strokeWidth={1.5} aria-hidden="true" />
+        </div>
 
-    function getTime(date: Date) {
-        return formatUserTime(date)
-    }
-
-    function revokeSession() {
-        return authClient.revokeSession(
-            { token: session.token },
-            {
-                onSuccess: () => {
-                    router.refresh()
-                    onUpdate?.()
-                }
-            }
-        )
-    }
-
-    return (
-        <motion.div
-            variants={itemVariants}
-            className={cn(
-                "group relative overflow-hidden p-6 rounded-[2.5rem] border transition-all duration-300",
-                isCurrentSession ? "bg-card shadow-sm border-primary/10" : "bg-card/50 hover:bg-card hover:shadow-md border-transparent hover:border-primary/5"
-            )}
-        >
-            <div className="flex items-center justify-between relative z-10">
-                <div className="flex items-center gap-5">
-                    <div className={cn(
-                        "h-14 w-14 rounded-2xl flex items-center justify-center transition-transform duration-500 group-hover:scale-110 shadow-sm",
-                        isCurrentSession ? "bg-primary/5 text-primary" : "bg-muted text-muted-foreground"
-                    )}>
-                        {getBrowserIcon()}
-                    </div>
-
-                    <div className="space-y-1">
-                        <div className="flex items-center gap-2">
-                            <p className="font-bold text-lg leading-tight">{deviceLabel()}</p>
-                            {isCurrentSession && (
-                                <span className="bg-primary/10 text-primary text-[9px] font-black uppercase tracking-[0.2em] px-2 py-0.5 rounded-full border border-primary/20">
-                                    {tran("session.current")}
-                                </span>
-                            )}
-                        </div>
-                        <div className="flex items-center gap-3 text-xs text-muted-foreground font-medium opacity-80">
-                            <div className="flex items-center gap-1">
-                                <Globe size={12} />
-                                <span>{tran("session.session_started", { date: format(session.createdAt) })}</span>
-                            </div>
-                            <span className="w-1 h-1 rounded-full bg-muted-foreground/30" />
-                            <span>{getTime(session.createdAt)}</span>
-                        </div>
-                    </div>
-                </div>
-
-                {!isCurrentSession && (
-                    <BetterAuthActionButton
-                        size="icon"
-                        variant="ghost"
-                        className="h-12 w-12 rounded-2xl text-rose-500 hover:bg-rose-500/10 transition-colors"
-                        action={revokeSession}
-                        successMessage={tran("session.msg.session_revoked")}
-                    >
-                        <Trash2 className="size-5" />
-                    </BetterAuthActionButton>
-                )}
-            </div>
-
-
+        <div className="min-w-0 space-y-0.5">
+          <div className="flex items-center gap-2 flex-wrap">
+            <p className="text-sm font-medium text-foreground truncate">{label}</p>
             {isCurrentSession && (
-                <div className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+              <span className="inline-flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400 shrink-0">
+                <span
+                  aria-hidden="true"
+                  className="size-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400"
+                />
+                {tran("session.current")}
+              </span>
             )}
-        </motion.div>
-    )
-}
+          </div>
+          <p className="font-mono text-xs tabular-nums text-muted-foreground truncate">
+            {tran("session.session_started", {
+              date: formatUserDate(session.createdAt),
+            })}{" "}
+            · {formatUserTime(session.createdAt)}
+          </p>
+        </div>
+      </div>
 
+      {!isCurrentSession && (
+        <BetterAuthActionButton
+          size="icon"
+          variant="ghost"
+          aria-label="Revoke session"
+          className="size-9 rounded-lg text-muted-foreground hover:text-destructive hover:bg-destructive/10 transition-colors duration-150 shrink-0 cursor-pointer"
+          action={revokeSession}
+          successMessage={tran("session.msg.session_revoked")}
+        >
+          <Trash2 className="size-4" strokeWidth={1.5} />
+        </BetterAuthActionButton>
+      )}
+    </div>
+  );
+}

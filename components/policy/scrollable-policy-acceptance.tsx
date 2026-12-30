@@ -26,17 +26,17 @@ export function ScrollablePolicyAcceptance({
   return (
     <div className={cn("space-y-4", className)}>
       {/* Full-size Policy Container */}
-      <div className="rounded-2xl border border-border/60 bg-muted/20 overflow-hidden shadow-xs">
-        <div className="flex items-center gap-2 px-4 py-3 bg-muted/50 border-b border-border/50 text-xs font-semibold text-foreground/80">
-          <ScrollText className="w-4 h-4 text-primary" />
-          <span>Privacy Policy</span>
+      <div className="rounded-xl border border-border/70 bg-background overflow-hidden">
+        <div className="flex items-center gap-2 px-4 py-2.5 bg-muted/40 border-b border-border/70 text-xs font-medium text-foreground">
+          <ScrollText className="size-4 text-primary shrink-0" />
+          <span>Privacy policy</span>
         </div>
 
-        <div className="p-4 sm:p-5 space-y-6 text-xs sm:text-sm text-muted-foreground leading-relaxed">
+        <div className="p-4 sm:p-5 divide-y divide-border/60 text-xs sm:text-sm text-muted-foreground leading-relaxed">
           {sections.map((section, idx) => (
-            <section key={section.id} className="space-y-2">
-              <h3 className="font-bold text-foreground text-sm sm:text-base flex items-center gap-2">
-                <span className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-primary/10 text-primary text-[11px] font-mono font-bold shrink-0">
+            <section key={section.id} className="space-y-2 py-4 first:pt-0 last:pb-0">
+              <h3 className="font-semibold text-foreground text-sm flex items-center gap-2">
+                <span className="inline-flex items-center justify-center size-5 rounded-md bg-primary/10 text-primary text-xs font-mono tabular-nums font-medium shrink-0">
                   {idx + 1}
                 </span>
                 {section.title}
@@ -47,11 +47,11 @@ export function ScrollablePolicyAcceptance({
         </div>
       </div>
 
-      {/* Acceptance Checkbox at Bottom */}
+      {/* Acceptance Checkbox */}
       <div
         className={cn(
-          "rounded-2xl border p-4 transition-all duration-200",
-          checked ? "border-primary/50 bg-primary/5" : "border-border bg-card"
+          "rounded-lg border p-4 transition-colors duration-150",
+          checked ? "border-primary/40 bg-primary/5" : "border-border/70 bg-card"
         )}
       >
         <div className="flex items-start gap-3">
@@ -59,12 +59,12 @@ export function ScrollablePolicyAcceptance({
             id="accept-privacy-policy"
             checked={checked}
             onCheckedChange={(value) => onCheckedChange(Boolean(value))}
-            className="mt-0.5 size-4.5 cursor-pointer"
+            className="mt-0.5 cursor-pointer"
           />
           <div className="space-y-1 flex-1">
             <Label
               htmlFor="accept-privacy-policy"
-              className="text-sm font-semibold leading-snug block cursor-pointer text-foreground"
+              className="text-sm font-medium leading-snug block cursor-pointer text-foreground"
             >
               {checkboxLabel}
             </Label>

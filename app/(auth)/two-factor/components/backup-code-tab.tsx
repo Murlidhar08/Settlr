@@ -1,6 +1,6 @@
 "use client";
 
-import { ShieldCheck } from "lucide-react";
+import { Loader2, ShieldCheck } from "lucide-react";
 import { useForm } from "react-hook-form";
 
 import { Button } from "@/components/ui/button";
@@ -24,7 +24,7 @@ export function BackupCodeTab({ callbackUrl }: { callbackUrl?: string }) {
       { code: values.code },
       {
         onSuccess: () => {
-          toast.success("Security bypass successful!");
+          toast.success("Backup code accepted");
           onIdentityChange();
           window.location.assign(callbackUrl || "/dashboard");
         },
@@ -38,21 +38,21 @@ export function BackupCodeTab({ callbackUrl }: { callbackUrl?: string }) {
   return (
     <form
       onSubmit={handleSubmit(onSubmit)}
-      className="space-y-6"
+      className="space-y-4"
     >
-      <div className="space-y-3">
-        <label className="text-sm font-bold flex items-center gap-2 text-muted-foreground uppercase tracking-wider">
-          <ShieldCheck className="w-4 h-4" /> Backup Code
+      <div className="space-y-1.5">
+        <label htmlFor="backup-code" className="text-xs font-medium flex items-center gap-1.5 text-foreground/80">
+          <ShieldCheck className="size-4 text-muted-foreground" />
+          Backup code
         </label>
-        <div className="relative group">
-          <Input
-            {...register("code", {
-              required: "Backup code is required",
-            })}
-            placeholder="XXXX-XXXX"
-            className="h-14 rounded-2xl pl-4 transition-all duration-300 bg-background border-muted-foreground/10 focus:ring-2 focus:ring-primary/20 focus:border-primary text-center font-mono text-lg uppercase"
-          />
-        </div>
+        <Input
+          id="backup-code"
+          {...register("code", {
+            required: "Backup code is required",
+          })}
+          placeholder="XXXX-XXXX"
+          className="h-12 rounded-lg bg-background border-border/80 transition-colors duration-150 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 text-center font-mono text-base tabular-nums"
+        />
         {errors.code && (
           <p className="text-xs font-medium text-destructive">
             {errors.code.message}
@@ -62,16 +62,15 @@ export function BackupCodeTab({ callbackUrl }: { callbackUrl?: string }) {
 
       <Button
         type="submit"
-        variant="outline"
-        className="rounded-2xl h-14 w-full font-bold border-muted-foreground/10 hover:bg-muted/50 transition-colors cursor-pointer"
+        className="rounded-lg h-11 w-full text-sm font-medium transition-colors duration-150 active:scale-[0.98] cursor-pointer"
         disabled={isSubmitting}
       >
         {isSubmitting ? (
-          <div className="flex items-center gap-2">
-            <div className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+          <span className="flex items-center gap-2">
+            <Loader2 className="size-4 animate-spin" />
             Verifying...
-          </div>
-        ) : "Verify Backup Code"}
+          </span>
+        ) : "Verify backup code"}
       </Button>
     </form>
   );

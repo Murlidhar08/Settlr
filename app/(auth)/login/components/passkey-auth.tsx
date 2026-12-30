@@ -1,9 +1,8 @@
 "use client"
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { authClient, onIdentityChange } from "@/lib/auth/auth-client";
-import { Fingerprint } from "lucide-react";
+import { Fingerprint, Loader2 } from "lucide-react";
 import { useState } from "react";
 import { toast } from "@/lib/utils/toast";
 
@@ -48,24 +47,27 @@ export default function PasskeyAuth({
     return (
         <Button
             type="button"
+            variant="outline"
             tabIndex={4}
             onClick={handlePasskeySignIn}
             disabled={loading}
-            className="relative rounded-2xl h-14 w-full text-lg font-bold shadow-lg shadow-primary/5 hover:shadow-primary/10 transition-all duration-300 active:scale-[0.98] mt-2 bg-muted/40 border border-muted-foreground/10 text-foreground hover:bg-muted/60 group"
+            className="relative rounded-lg h-11 w-full text-sm font-medium border-border/80 transition-colors duration-150 active:scale-[0.98] cursor-pointer gap-2"
         >
             {passkeyLoading ? (
-                <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
-                    Authenticating...
-                </div>
+                <span className="flex items-center gap-2">
+                    <Loader2 className="size-4 animate-spin text-primary" />
+                    Signing in...
+                </span>
             ) : (
-                <div className="flex items-center justify-center gap-3">
-                    <Fingerprint className="size-6 text-primary group-hover:scale-110 transition-transform" />
-                    <span className="tracking-tight">Sign In with Passkey</span>
-                </div>
+                <>
+                    <Fingerprint className="size-4 text-primary" />
+                    <span>Sign in with passkey</span>
+                </>
             )}
-            {lastLogin === "passkey" && (
-                <Badge variant="secondary" className="absolute -top-3 -right-2 px-3 py-1 bg-background border-primary/20 text-primary shadow-md animate-in fade-in zoom-in duration-300">Last used</Badge>
+            {lastLogin === "passkey" && !passkeyLoading && (
+                <span className="absolute -top-2 right-2 px-1.5 py-0.5 rounded-md bg-background border border-primary/30 text-primary text-xs font-medium leading-none">
+                    Last used
+                </span>
             )}
         </Button>
     )

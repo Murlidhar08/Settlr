@@ -1,7 +1,7 @@
 "use client";
 
 import type { RefObject } from "react";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { TurnstileWidget, type TurnstileInstance } from "@/components/auth/turnstile";
 import { getPrivacyPolicySections } from "@/components/policy/privacy-policy-sections";
 import { ScrollablePolicyAcceptance } from "@/components/policy/scrollable-policy-acceptance";
@@ -50,8 +50,8 @@ export function SignupPolicyStep({
       {/* Age & Parental Consent Attestation */}
       <div
         className={cn(
-          "rounded-2xl border p-4 transition-all duration-200",
-          confirmedAgeConsent ? "border-primary/50 bg-primary/5" : "border-border bg-card"
+          "rounded-lg border p-4 transition-colors duration-150",
+          confirmedAgeConsent ? "border-primary/40 bg-primary/5" : "border-border/70 bg-card"
         )}
       >
         <div className="flex items-start gap-3">
@@ -63,13 +63,13 @@ export function SignupPolicyStep({
           />
           <Label
             htmlFor="confirm-age-consent"
-            className="flex flex-col items-start gap-1 text-sm font-medium leading-relaxed cursor-pointer select-none"
+            className="flex flex-col items-start gap-1 text-sm font-medium leading-snug cursor-pointer select-none"
           >
             <span>
-              I confirm that I am at least 18 years old, or have verifiable parental/guardian consent where permitted by law.
+              I am at least 18 years old, or have verifiable parental/guardian consent.
             </span>
             <span className="text-xs font-normal text-muted-foreground">
-              Required to comply with applicable children&apos;s data protection laws.
+              Required under applicable data protection laws.
             </span>
           </Label>
         </div>
@@ -83,30 +83,30 @@ export function SignupPolicyStep({
         onError={onCaptchaReset}
       />
 
-      <div className="flex flex-col md:flex-row gap-3 pt-1">
+      <div className="sticky bottom-0 -mx-1 px-1 pt-3 pb-2 bg-background/95 border-t border-border/70 flex flex-col sm:flex-row gap-2.5">
         <Button
           type="button"
           variant="outline"
           disabled={loading}
           onClick={onBack}
-          className="rounded-2xl h-14 md:w-32 font-semibold gap-2 cursor-pointer"
+          className="rounded-lg h-11 sm:w-28 font-medium text-sm gap-2 cursor-pointer"
         >
-          <ArrowLeft className="w-4 h-4" />
+          <ArrowLeft className="size-4" />
           Back
         </Button>
 
         <Button
           disabled={!acceptedPolicy || !confirmedAgeConsent || loading}
           type="submit"
-          className="relative flex-1 rounded-2xl min-h-14 text-lg font-bold shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all duration-300 active:scale-[0.98] cursor-pointer"
+          className="flex-1 rounded-lg h-11 text-sm font-medium transition-colors duration-150 active:scale-[0.98] cursor-pointer"
         >
           {loading ? (
-            <div className="flex items-center gap-2">
-              <div className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
+            <span className="flex items-center gap-2">
+              <Loader2 className="size-4 animate-spin" />
               Creating account...
-            </div>
+            </span>
           ) : (
-            "Create Account"
+            "Create account"
           )}
         </Button>
       </div>

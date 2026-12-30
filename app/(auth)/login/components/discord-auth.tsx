@@ -1,8 +1,8 @@
 "use client"
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { signInWithDiscord } from "@/lib/auth/auth-client";
+import { Loader2 } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 
@@ -35,18 +35,19 @@ export default function DiscordAuth({
         <Button
             onClick={handleDiscordLogin}
             variant="outline"
-            tabIndex={6}
             disabled={loading}
-            className="relative rounded-2xl h-14 px-6 flex items-center justify-center gap-3 hover:bg-muted/50 border-border/50 transition-all duration-300 active:scale-[0.98] group/discord shadow-sm"
+            className="relative rounded-lg h-11 px-4 flex items-center justify-center gap-2 border-border/80 transition-colors duration-150 active:scale-[0.98] cursor-pointer"
         >
             {discordLoading ? (
-                <div className="w-5 h-5 border-2 border-primary/30 border-t-primary rounded-full animate-spin" />
+                <Loader2 className="size-4 animate-spin text-primary" />
             ) : (
-                <Image src="/images/social/discord.svg" alt="Discord" width={20} height={20} className="group-hover/discord:scale-110 transition-transform" />
+                <Image src="/images/social/discord.svg" alt="Discord" width={16} height={16} className="size-4 object-contain aspect-square" />
             )}
-            <span className="font-bold">{discordLoading ? "..." : "Discord"}</span>
+            <span className="text-sm font-medium">{discordLoading ? "Connecting..." : "Discord"}</span>
             {lastLogin === "discord" && !discordLoading && (
-                <Badge variant="secondary" className="absolute -top-3 -right-2 px-3 py-1 bg-background border-primary/20 text-primary shadow-md">Last used</Badge>
+                <span className="absolute -top-2 right-2 px-1.5 py-0.5 rounded-md bg-background border border-primary/30 text-primary text-xs font-medium leading-none">
+                    Last used
+                </span>
             )}
         </Button>
     )
