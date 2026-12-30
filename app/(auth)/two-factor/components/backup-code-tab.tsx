@@ -54,7 +54,7 @@ export function BackupCodeTab({ callbackUrl }: { callbackUrl?: string }) {
           className="h-12 rounded-lg bg-background border-border/80 transition-colors duration-150 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 text-center font-mono text-base tabular-nums"
         />
         {errors.code && (
-          <p className="text-xs font-medium text-destructive">
+          <p role="alert" className="animate-mi-shake text-xs font-medium text-destructive">
             {errors.code.message}
           </p>
         )}

@@ -99,7 +99,7 @@ export default function MobileBottomNav({ navPropItems }: MobileBottomNavProps) 
                     href={item.href as any}
                     onClick={() => setIsMobileOpen(false)}
                     className={cn(
-                      "flex items-center gap-2.5 rounded-lg text-sm transition-colors duration-150 px-3 h-9 cursor-pointer",
+                      "flex items-center gap-2.5 rounded-lg text-sm transition-[color,background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] px-3 h-9 cursor-pointer",
                       active
                         ? "bg-foreground/[0.06] dark:bg-white/[0.08] border border-border/60 text-foreground font-medium"
                         : "text-muted-foreground hover:bg-muted/60 hover:text-foreground font-normal border border-transparent"

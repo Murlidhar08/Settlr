@@ -79,7 +79,7 @@ const NavBar = () => {
                   key={item.href}
                   href={item.href as any}
                   className={cn(
-                    "group relative flex items-center rounded-lg text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "group relative flex items-center rounded-lg text-sm transition-[color,background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     active
                       ? "text-foreground font-medium"
                       : "text-muted-foreground hover:bg-muted/60 hover:text-foreground font-normal",

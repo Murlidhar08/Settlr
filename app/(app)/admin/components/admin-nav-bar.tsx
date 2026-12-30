@@ -129,7 +129,7 @@ export function AdminNavBar() {
                 href={item.href as any}
                 prefetch={true}
                 className={cn(
-                  "relative flex items-center gap-2.5 px-3 h-9 rounded-lg text-sm transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring select-none",
+                  "relative flex items-center gap-2.5 px-3 h-9 rounded-lg text-sm transition-[color,background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring select-none",
                   isActive
                     ? "text-foreground font-medium"
                     : "text-muted-foreground hover:text-foreground hover:bg-muted/60 font-normal"

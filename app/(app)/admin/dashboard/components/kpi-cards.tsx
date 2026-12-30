@@ -104,7 +104,7 @@ export function KpiCards({
             type="button"
             key={card.title}
             onClick={() => router.push(card.redirectUrl)}
-            className="text-left w-full rounded-xl border border-border/70 bg-card p-5 space-y-4 shadow-xs transition-[border-color,background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-primary/40 hover:shadow-sm hover:bg-muted/20 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            className="text-left w-full rounded-xl border border-border/70 bg-card p-5 space-y-4 shadow-xs transition-[border-color,background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] [@media(hover:hover)_and_(pointer:fine)]:hover:-translate-y-px hover:border-primary/40 hover:shadow-sm hover:bg-muted/20 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1 min-w-0">
