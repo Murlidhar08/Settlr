@@ -16,7 +16,7 @@ export function SettingsSection({
       <h2 className="text-xs font-medium text-muted-foreground px-1">
         {title}
       </h2>
-      <div className="rounded-xl bg-card border border-border/70 divide-y divide-border/70 overflow-hidden">
+      <div className="rounded-xl bg-card border border-border/70 shadow-xs divide-y divide-border/70 overflow-hidden">
         {children}
       </div>
     </section>

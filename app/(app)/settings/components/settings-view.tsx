@@ -44,7 +44,7 @@ export function SettingsView() {
   return (
     <div className="w-full max-w-3xl mx-auto space-y-8 pb-8">
       <header className="space-y-1 border-b border-border/70 pb-5">
-        <h1 className="text-3xl leading-[1.15] font-medium text-foreground">
+        <h1 className="text-2xl sm:text-[1.75rem] leading-[1.15] tracking-[-0.02em] font-semibold text-foreground">
           Settings
         </h1>
         <p className="text-sm text-muted-foreground">
@@ -84,7 +84,7 @@ export function SettingsView() {
       <SettingsShareSection />
 
       {/* Account sign-out action row */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-xl border border-border/70 bg-card p-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 rounded-xl border border-border/70 bg-card shadow-xs p-5">
         <div className="space-y-1">
           <p className="text-sm font-medium text-foreground">
             {tran("settings.signout")}

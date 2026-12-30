@@ -20,7 +20,7 @@ export function SettingsUserCard({ sessionUser }: SettingsUserCardProps) {
   return (
     <Link
       href={"/settings/profile" as any}
-      className="flex items-center gap-4 p-5 rounded-xl bg-card border border-border/70 hover:bg-muted/30 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="flex items-center gap-4 p-5 rounded-xl bg-card border border-border/70 shadow-xs hover:bg-muted/30 hover:border-primary/30 transition-[background-color,border-color] duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
     >
       <Avatar className="size-12 border border-border/70 shrink-0">
         <AvatarImage

@@ -76,9 +76,9 @@ function ConfirmDeleteAccountContent() {
                         </div>
 
                         <div className="space-y-1.5">
-                            <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+                            <h1 className="text-2xl leading-[1.15] tracking-[-0.02em] font-semibold text-foreground">
                                 Account deleted
-                            </h2>
+                            </h1>
                             <p className="text-muted-foreground text-sm leading-relaxed">
                                 Your account and associated data have been permanently removed.
                             </p>
@@ -112,9 +112,9 @@ function ConfirmDeleteAccountContent() {
                         </div>
 
                         <div className="space-y-1.5">
-                            <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+                            <h1 className="text-2xl leading-[1.15] tracking-[-0.02em] font-semibold text-foreground">
                                 Invalid link
-                            </h2>
+                            </h1>
                             <p className="text-muted-foreground text-sm leading-relaxed">
                                 {error}
                             </p>
@@ -139,9 +139,9 @@ function ConfirmDeleteAccountContent() {
                         </div>
 
                         <div className="space-y-1.5">
-                            <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+                            <h1 className="text-2xl leading-[1.15] tracking-[-0.02em] font-semibold text-foreground">
                                 Delete account?
-                            </h2>
+                            </h1>
                             <p className="text-muted-foreground text-sm leading-relaxed">
                                 This permanently removes your account and data and cannot be undone.
                             </p>

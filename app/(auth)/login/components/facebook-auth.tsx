@@ -35,7 +35,6 @@ export default function FacebookAuth({
         <Button
             onClick={handleFacebookLogin}
             variant="outline"
-            tabIndex={7}
             disabled={loading}
             className="relative rounded-lg h-11 px-4 flex items-center justify-center gap-2 border-border/80 transition-colors duration-150 active:scale-[0.98] cursor-pointer"
         >

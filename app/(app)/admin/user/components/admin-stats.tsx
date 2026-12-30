@@ -50,7 +50,7 @@ export function AdminStats({
   return (
     <section
       aria-label="User counts"
-      className="grid grid-cols-2 lg:grid-cols-4 rounded-xl border border-border/70 bg-card divide-y lg:divide-y-0 divide-x divide-border/70 overflow-hidden"
+      className="grid grid-cols-2 lg:grid-cols-4 rounded-xl border border-border/70 bg-card shadow-xs divide-y lg:divide-y-0 divide-x divide-border/70 overflow-hidden"
     >
       {stats.map((stat, idx) => {
         const Icon = stat.icon;

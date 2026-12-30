@@ -30,9 +30,9 @@ export default function TwoFactorClient({ callbackUrl }: { callbackUrl?: string 
       {/* CENTER FORM AREA */}
       <div className="flex flex-col justify-center max-w-sm mx-auto w-full py-6 lg:py-0">
         <motion.div variants={itemVariants} className="mb-6">
-          <h2 className="text-2xl font-semibold tracking-tight mb-1.5">
+          <h1 className="text-2xl leading-[1.15] tracking-[-0.02em] font-semibold mb-1.5">
             {showBackup ? "Backup code" : "Two-factor check"}
-          </h2>
+          </h1>
           <p className="text-muted-foreground text-sm leading-relaxed">
             {showBackup
               ? "Enter one of your recovery codes to sign in."

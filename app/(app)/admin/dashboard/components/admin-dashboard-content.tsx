@@ -71,7 +71,7 @@ export function AdminDashboardContent() {
     <div className="w-full max-w-6xl mx-auto space-y-8 pb-8 animate-in fade-in duration-300">
       <header className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3 border-b border-border/70 pb-5">
         <div className="space-y-1">
-          <h1 className="text-3xl leading-[1.15] font-medium text-foreground">
+          <h1 className="text-2xl sm:text-[1.75rem] leading-[1.15] tracking-[-0.02em] font-semibold text-foreground">
             Admin overview
           </h1>
           <p className="text-sm text-muted-foreground">

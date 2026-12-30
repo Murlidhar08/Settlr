@@ -235,9 +235,9 @@ export function SignupForm({ callbackUrl }: SignupFormProps) {
         )}
       >
         <motion.div variants={itemVariants} className="mb-6 flex justify-between items-baseline gap-4">
-          <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+          <h1 className="text-2xl leading-[1.15] tracking-[-0.02em] font-semibold text-foreground">
             {step === "details" ? "Create account" : "Privacy policy"}
-          </h2>
+          </h1>
           <span className="text-xs font-mono tabular-nums text-muted-foreground shrink-0">
             Step {step === "details" ? "1" : "2"} of 2
           </span>
