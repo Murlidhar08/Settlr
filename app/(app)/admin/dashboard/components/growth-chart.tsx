@@ -107,7 +107,7 @@ export function GrowthChart({
   return (
     <section
       aria-labelledby="growth-chart-heading"
-      className="rounded-xl border border-border/70 bg-card p-6 space-y-5"
+      className="rounded-xl border border-border/70 bg-card shadow-xs p-6 space-y-5"
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">

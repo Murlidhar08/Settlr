@@ -79,7 +79,7 @@ export default async function Page() {
       {/* Page header */}
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-border/70 pb-6">
         <div className="space-y-1 min-w-0">
-          <h1 className="text-3xl leading-[1.15] font-medium text-foreground">
+          <h1 className="text-2xl sm:text-[1.75rem] leading-[1.15] tracking-[-0.02em] font-semibold text-foreground">
             Dashboard
           </h1>
           <p className="text-sm text-muted-foreground truncate">
@@ -113,7 +113,7 @@ export default async function Page() {
           </p>
         </div>
 
-        <div className="rounded-xl border border-border/70 bg-card overflow-hidden">
+        <div className="rounded-xl border border-border/70 bg-card shadow-xs overflow-hidden">
           <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-border/70">
             {/* Server-side gate column */}
             <div className="min-w-0">

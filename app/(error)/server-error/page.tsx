@@ -31,9 +31,9 @@ export default function ServerErrorPage() {
                     <div className="size-14 bg-slate-500/12 border border-slate-500/20 rounded-xl flex items-center justify-center mb-5 mx-auto lg:mx-0">
                         <ServerCrash className="size-7 text-slate-600 dark:text-slate-400" />
                     </div>
-                    <h2 className="text-2xl font-semibold tracking-tight mb-1.5">
+                    <h1 className="text-2xl leading-[1.15] tracking-[-0.02em] font-semibold mb-1.5">
                         Server error
-                    </h2>
+                    </h1>
                     <p className="text-muted-foreground text-sm leading-relaxed">
                         Something went wrong on our side (500). Refresh or try again shortly.
                     </p>

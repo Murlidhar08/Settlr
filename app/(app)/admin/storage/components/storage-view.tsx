@@ -24,7 +24,7 @@ export function StorageView() {
     <div className="w-full max-w-5xl mx-auto space-y-6 pb-8">
       <header className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 pb-5 border-b border-border/70">
         <div className="space-y-1">
-          <h1 className="text-3xl leading-[1.15] font-medium text-foreground">
+          <h1 className="text-2xl sm:text-[1.75rem] leading-[1.15] tracking-[-0.02em] font-semibold text-foreground">
             Storage
           </h1>
           <p className="text-sm text-muted-foreground">

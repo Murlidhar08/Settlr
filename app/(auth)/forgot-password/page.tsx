@@ -95,9 +95,9 @@ export default function ForgotPasswordPage() {
               className="space-y-6"
             >
               <motion.div variants={itemVariants} className="space-y-1">
-                <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+                <h1 className="text-2xl leading-[1.15] tracking-[-0.02em] font-semibold text-foreground">
                   Forgot password
-                </h2>
+                </h1>
                 <p className="text-muted-foreground text-sm leading-relaxed">
                   Enter your email to receive a password reset link.
                 </p>
@@ -181,9 +181,9 @@ export default function ForgotPasswordPage() {
               </div>
 
               <div className="space-y-1.5">
-                <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+                <h1 className="text-2xl leading-[1.15] tracking-[-0.02em] font-semibold text-foreground">
                   Check your email
-                </h2>
+                </h1>
                 <p className="text-muted-foreground text-sm leading-relaxed">
                   {`If an account exists for ${email}, we sent a link to reset your password.`}
                 </p>

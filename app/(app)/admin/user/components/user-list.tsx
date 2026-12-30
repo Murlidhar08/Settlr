@@ -221,7 +221,7 @@ export function UserList() {
       </div>
 
       {/* Results list */}
-      <section className="rounded-xl border border-border/70 bg-card overflow-hidden">
+      <section className="rounded-xl border border-border/70 bg-card shadow-xs overflow-hidden">
         <div className="flex items-center justify-between px-5 py-3 bg-muted/30 border-b border-border/70">
           <h2 className="text-xs font-medium text-muted-foreground">
             Directory

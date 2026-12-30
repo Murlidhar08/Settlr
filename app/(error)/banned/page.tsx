@@ -60,9 +60,9 @@ function BannedAccountContent() {
                     <div className="size-14 bg-destructive/12 border border-destructive/20 rounded-xl flex items-center justify-center mb-5 mx-auto lg:mx-0">
                         <ShieldAlert className="size-7 text-destructive" />
                     </div>
-                    <h2 className="text-2xl font-semibold tracking-tight mb-1.5">
+                    <h1 className="text-2xl leading-[1.15] tracking-[-0.02em] font-semibold mb-1.5">
                         Account banned
-                    </h2>
+                    </h1>
                     <p className="text-muted-foreground text-sm leading-relaxed">
                         Your account has been permanently banned for violating platform policies. Contact support if you think this is a mistake.
                     </p>

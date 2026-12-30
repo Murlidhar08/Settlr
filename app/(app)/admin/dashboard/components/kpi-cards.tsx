@@ -100,25 +100,18 @@ export function KpiCards({
       {cards.map((card) => {
         const Icon = card.icon;
         return (
-          <div
+          <button
+            type="button"
             key={card.title}
-            role="button"
-            tabIndex={0}
             onClick={() => router.push(card.redirectUrl)}
-            onKeyDown={(e) => {
-              if (e.key === "Enter" || e.key === " ") {
-                e.preventDefault();
-                router.push(card.redirectUrl);
-              }
-            }}
-            className="rounded-xl border border-border/70 bg-card p-5 space-y-4 transition-[border-color,background-color,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-primary/40 hover:bg-muted/20 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="text-left w-full rounded-xl border border-border/70 bg-card p-5 space-y-4 shadow-xs transition-[border-color,background-color,box-shadow,transform] duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:border-primary/40 hover:shadow-sm hover:bg-muted/20 active:scale-[0.99] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
             <div className="flex items-start justify-between gap-3">
               <div className="space-y-1 min-w-0">
                 <p className="text-xs font-medium text-muted-foreground">
                   {card.title}
                 </p>
-                <p className="text-3xl leading-none font-medium tabular-nums text-foreground">
+                <p className="text-3xl leading-none font-semibold tracking-[-0.02em] tabular-nums text-foreground">
                   {card.value}
                 </p>
               </div>
@@ -128,14 +121,14 @@ export function KpiCards({
                   card.iconClass
                 )}
               >
-                <Icon className="size-4" strokeWidth={1.5} />
+                <Icon className="size-4" strokeWidth={1.5} aria-hidden="true" />
               </span>
             </div>
 
             <p className="text-xs text-muted-foreground pt-3 border-t border-border/60 truncate">
               {card.subtext}
             </p>
-          </div>
+          </button>
         );
       })}
     </section>

@@ -96,9 +96,9 @@ export default function SetupForm() {
             <ShieldCheck className="size-3.5" />
             Initial setup
           </div>
-          <h2 className="text-2xl font-semibold tracking-tight mb-1.5">
+          <h1 className="text-2xl leading-[1.15] tracking-[-0.02em] font-semibold mb-1.5">
             Create admin account
-          </h2>
+          </h1>
           <p className="text-muted-foreground text-sm leading-relaxed">
             {formatCopy(AUTH_PAGES_COPY.setup.subtitle)}
           </p>

@@ -24,9 +24,9 @@ export default function NotFoundPage() {
                     <div className="size-14 bg-primary/12 border border-primary/20 rounded-xl flex items-center justify-center mb-5 mx-auto lg:mx-0">
                         <Compass className="size-7 text-primary" />
                     </div>
-                    <h2 className="text-2xl font-semibold tracking-tight mb-1.5">
+                    <h1 className="text-2xl leading-[1.15] tracking-[-0.02em] font-semibold mb-1.5">
                         Page not found
-                    </h2>
+                    </h1>
                     <p className="text-muted-foreground text-sm leading-relaxed">
                         The page you requested doesn&apos;t exist or may have moved.
                     </p>

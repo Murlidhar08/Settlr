@@ -128,9 +128,9 @@ export default function LoginForm({
       {/* CENTER FORM AREA */}
       <div className="flex flex-col justify-center max-w-sm mx-auto w-full py-6 lg:py-0">
         <motion.div variants={itemVariants} className="mb-6 space-y-1">
-          <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+          <h1 className="text-2xl leading-[1.15] tracking-[-0.02em] font-semibold text-foreground">
             Sign in
-          </h2>
+          </h1>
           <p className="text-sm text-muted-foreground">
             Enter your account credentials to continue.
           </p>
@@ -286,7 +286,6 @@ export default function LoginForm({
             <p className="text-center text-sm text-muted-foreground">
               {"Don't have an account?"}{" "}
               <Link
-                tabIndex={8}
                 href={(callbackUrl ? `/signup?callbackUrl=${encodeURIComponent(callbackUrl)}` : "/signup") as any}
                 className="font-medium text-primary hover:underline"
               >

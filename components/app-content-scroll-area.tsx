@@ -15,14 +15,16 @@ export function AppContentScrollArea({ children }: { children: React.ReactNode }
   }, [pathname]);
 
   return (
-    <div
+    <main
+      id="main-content"
+      tabIndex={-1}
       ref={scrollRef}
       className={cn(
-        "w-full h-full overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable] relative p-4 md:p-6 scroll-pb-24",
+        "w-full h-full overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable] relative p-4 md:p-6 scroll-pb-24 outline-none",
         DEFAULT_CONFIG.BOTTOM_NAV ? "pb-32" : ""
       )}
     >
       {children}
-    </div>
+    </main>
   );
 }
