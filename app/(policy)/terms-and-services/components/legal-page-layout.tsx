@@ -130,7 +130,7 @@ export function LegalPageLayout({
               <Link
                 href={"/privacy-policy" as any}
                 className={`px-3 py-1.5 rounded-md transition-colors duration-150 ${type === "privacy"
-                  ? "bg-background text-foreground shadow-xs font-semibold"
+                  ? "bg-card dark:bg-background text-foreground shadow-xs font-semibold"
                   : "text-muted-foreground hover:text-foreground"
                   }`}
               >
@@ -139,7 +139,7 @@ export function LegalPageLayout({
               <Link
                 href={"/terms-and-services" as any}
                 className={`px-3 py-1.5 rounded-md transition-colors duration-150 ${type === "terms"
-                  ? "bg-background text-foreground shadow-xs font-semibold"
+                  ? "bg-card dark:bg-background text-foreground shadow-xs font-semibold"
                   : "text-muted-foreground hover:text-foreground"
                   }`}
               >
