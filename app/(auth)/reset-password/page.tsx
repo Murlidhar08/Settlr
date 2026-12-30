@@ -1,12 +1,13 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Eye, EyeOff, ShieldAlert, ShieldCheck } from "lucide-react";
+import { Eye, EyeOff, Loader2, ShieldAlert, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 
 import AuthCenterLayout from "@/components/layout/auth-layout";
+import { LoadingScreen } from "@/components/loading-screen";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
@@ -70,7 +71,7 @@ function ResetPasswordForm() {
         setError(result.error.message || "Failed to reset password.");
       } else {
         // Note: The server automatically revokes all active sessions for this specific user in DB (F1)
-        setSuccessMsg("Password successfully reset! Redirecting...");
+        setSuccessMsg("Password updated. Redirecting to sign in...");
         setTimeout(() => {
           router.push("/login");
         }, 2000);
@@ -89,34 +90,35 @@ function ResetPasswordForm() {
       footer={
         <p className="text-center text-muted-foreground text-sm">
           Need help?{" "}
-          <a href={`mailto:${DEFAULT_CONFIG.SUPPORT_EMAIL}`} className="font-bold text-primary hover:text-primary/80 transition-colors">
-            Contact Support
+          <a href={`mailto:${DEFAULT_CONFIG.SUPPORT_EMAIL}`} className="font-medium text-primary hover:underline">
+            Contact support
           </a>
         </p>
       }
     >
-      <div className="flex flex-col justify-center max-w-sm mx-auto w-full py-8 lg:py-0">
-        <motion.div variants={itemVariants} className="mb-8">
-          <h2 className="text-4xl font-bold tracking-tight mb-3">
-            Reset Password
+      <div className="flex flex-col justify-center max-w-sm mx-auto w-full py-6 lg:py-0">
+        <motion.div variants={itemVariants} className="mb-6 space-y-1">
+          <h2 className="text-2xl font-semibold tracking-tight text-foreground">
+            Reset password
           </h2>
-          <p className="text-muted-foreground text-lg font-medium">
-            Create a new secure password for your account
+          <p className="text-muted-foreground text-sm">
+            Choose a new password for your account.
           </p>
         </motion.div>
 
-        <motion.form variants={itemVariants} onSubmit={handleSubmit} className="space-y-5">
+        <motion.form variants={itemVariants} onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-4">
             {/* New Password */}
-            <div className="space-y-2">
-              <label className="text-sm font-semibold ml-1 text-foreground/70">
-                New Password
+            <div className="space-y-1.5">
+              <label htmlFor="reset-password" className="text-xs font-medium text-foreground/80">
+                New password
               </label>
               <div className="relative group">
                 <Input
+                  id="reset-password"
                   type={showPassword ? "text" : "password"}
-                  placeholder="••••••••"
-                  className="h-14 rounded-2xl pl-4 pr-12 transition-all duration-300 bg-muted/40 border-border/50 focus:bg-background focus:ring-4 focus:ring-primary/10 focus:border-primary shadow-sm"
+                  placeholder="8+ characters"
+                  className="h-11 rounded-lg pl-3.5 pr-10 bg-background border-border/80 transition-colors duration-150 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={!token}
@@ -125,23 +127,25 @@ function ResetPasswordForm() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors group-focus-within:text-primary cursor-pointer"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                 >
-                  {showPassword ? <Eye className="w-5 h-5" /> : <EyeOff className="w-5 h-5" />}
+                  {showPassword ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
                 </button>
               </div>
             </div>
 
             {/* Confirm Password */}
-            <div className="space-y-2">
-              <label className="text-sm font-semibold ml-1 text-foreground/70">
-                Confirm Password
+            <div className="space-y-1.5">
+              <label htmlFor="reset-confirm" className="text-xs font-medium text-foreground/80">
+                Confirm password
               </label>
               <div className="relative group">
                 <Input
+                  id="reset-confirm"
                   type={showConfirm ? "text" : "password"}
-                  placeholder="••••••••"
-                  className="h-14 rounded-2xl pl-4 pr-12 transition-all duration-300 bg-muted/40 border-border/50 focus:bg-background focus:ring-4 focus:ring-primary/10 focus:border-primary shadow-sm"
+                  placeholder="Repeat password"
+                  className="h-11 rounded-lg pl-3.5 pr-10 bg-background border-border/80 transition-colors duration-150 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   disabled={!token}
@@ -150,32 +154,33 @@ function ResetPasswordForm() {
                 <button
                   type="button"
                   onClick={() => setShowConfirm(!showConfirm)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors group-focus-within:text-primary cursor-pointer"
+                  aria-label={showConfirm ? "Hide confirmation password" : "Show confirmation password"}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                 >
-                  {showConfirm ? <Eye className="w-5 h-5" /> : <EyeOff className="w-5 h-5" />}
+                  {showConfirm ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
                 </button>
               </div>
             </div>
           </div>
 
           {/* End All Sessions Checkbox */}
-          <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-muted/30 border border-border/50 hover:bg-muted/40 transition-colors">
+          <div className="flex items-start gap-3 p-3.5 rounded-lg bg-muted/40 border border-border/70">
             <Checkbox
               id="revoke-sessions"
               checked={revokeSessions}
               onCheckedChange={(checked) => setRevokeSessions(Boolean(checked))}
               disabled={!token || loading}
-              className="mt-0.5 size-5 rounded-lg border-2"
+              className="mt-0.5"
             />
             <div className="flex flex-col gap-0.5 select-none">
               <label
                 htmlFor="revoke-sessions"
-                className="text-sm font-semibold text-foreground/80 hover:text-foreground cursor-pointer transition-colors"
+                className="text-sm font-medium text-foreground cursor-pointer"
               >
-                End all active sessions
+                End active sessions
               </label>
-              <p className="text-xs text-muted-foreground font-medium">
-                Sign out of all devices and active sessions after resetting password
+              <p className="text-xs text-muted-foreground">
+                Sign out other devices after resetting your password.
               </p>
             </div>
           </div>
@@ -184,25 +189,27 @@ function ResetPasswordForm() {
           <AnimatePresence mode="wait">
             {error && (
               <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                className="rounded-2xl bg-destructive/10 border border-destructive/20 p-4 text-sm text-destructive flex items-center gap-3"
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.15 }}
+                className="rounded-lg bg-destructive/10 border border-destructive/20 px-3.5 py-2.5 text-sm text-destructive flex items-center gap-2.5"
               >
-                <ShieldAlert className="w-5 h-5 shrink-0" />
-                <p className="font-medium">{error}</p>
+                <ShieldAlert className="size-4 shrink-0" />
+                <span>{error}</span>
               </motion.div>
             )}
 
             {successMsg && (
               <motion.div
-                initial={{ opacity: 0, height: 0 }}
-                animate={{ opacity: 1, height: "auto" }}
-                exit={{ opacity: 0, height: 0 }}
-                className="rounded-2xl bg-emerald-500/10 border border-emerald-500/20 p-4 text-sm text-emerald-600 dark:text-emerald-400 flex items-center gap-3"
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={{ duration: 0.15 }}
+                className="rounded-lg bg-emerald-500/10 border border-emerald-500/20 px-3.5 py-2.5 text-sm text-emerald-700 dark:text-emerald-400 flex items-center gap-2.5"
               >
-                <ShieldCheck className="w-5 h-5 shrink-0" />
-                <p className="font-medium">{successMsg}</p>
+                <ShieldCheck className="size-4 shrink-0" />
+                <span>{successMsg}</span>
               </motion.div>
             )}
           </AnimatePresence>
@@ -210,22 +217,22 @@ function ResetPasswordForm() {
           <Button
             type="submit"
             disabled={loading || !token}
-            className="relative rounded-2xl h-14 w-full text-lg font-bold shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all duration-300 active:scale-[0.98] cursor-pointer"
+            className="rounded-lg h-11 w-full text-sm font-medium transition-colors duration-150 active:scale-[0.98] cursor-pointer"
           >
             {loading ? (
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
+              <span className="flex items-center gap-2">
+                <Loader2 className="size-4 animate-spin" />
                 Resetting...
-              </div>
-            ) : "Reset Password"}
+              </span>
+            ) : "Reset password"}
           </Button>
 
           <div className="text-center">
             <Link
               href="/login"
-              className="text-primary font-bold hover:text-primary/80 transition-colors"
+              className="text-sm text-primary font-medium hover:underline"
             >
-              Back to Sign In
+              Back to sign in
             </Link>
           </div>
         </motion.form>
@@ -236,20 +243,7 @@ function ResetPasswordForm() {
 
 export default function ResetPasswordPage() {
   return (
-    <Suspense fallback={
-      <div className="h-screen w-full flex flex-col items-center justify-center bg-background p-6">
-        <div className="relative w-16 h-16 mb-8">
-          <div className="absolute inset-0 bg-primary/20 rounded-2xl blur-xl animate-pulse" />
-          <div className="relative z-10 w-full h-full bg-background rounded-2xl border border-border/50 flex items-center justify-center shadow-sm">
-            <div className="w-8 h-8 border-4 border-primary/30 border-t-primary rounded-full animate-spin" />
-          </div>
-        </div>
-        <div className="space-y-2 text-center">
-          <h2 className="text-xl font-bold tracking-tight">Securing Connection</h2>
-          <p className="text-sm text-muted-foreground animate-pulse">Initializing reset sequence...</p>
-        </div>
-      </div>
-    }>
+    <Suspense fallback={<LoadingScreen />}>
       <ResetPasswordForm />
     </Suspense>
   );

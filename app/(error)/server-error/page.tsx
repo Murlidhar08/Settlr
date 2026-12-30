@@ -22,40 +22,40 @@ export default function ServerErrorPage() {
         <AuthCenterLayout
             labelsList={copy}
             colorTheme="slate"
-            icon={<ServerCrash size={64} className="text-white relative z-10 group-hover:scale-110 transition-transform duration-500 stroke-[1.5]" />}
+            icon={<ServerCrash size={56} className="text-white relative z-10 stroke-[1.5]" />}
             footer="System Integrity Protection"
         >
             {/* CENTER AREA */}
             <div className="flex flex-col justify-center max-w-md mx-auto w-full py-8 lg:py-0">
-                <motion.div variants={itemVariants} className="mb-8 text-center lg:text-left">
-                    <div className="w-16 h-16 bg-slate-500/10 rounded-2xl flex items-center justify-center mb-6 mx-auto lg:mx-0 shadow-inner">
-                        <ServerCrash className="w-8 h-8 text-slate-600 dark:text-slate-400 animate-pulse" />
+                <motion.div variants={itemVariants} className="mb-6 text-center lg:text-left">
+                    <div className="size-14 bg-slate-500/12 border border-slate-500/20 rounded-xl flex items-center justify-center mb-5 mx-auto lg:mx-0">
+                        <ServerCrash className="size-7 text-slate-600 dark:text-slate-400" />
                     </div>
-                    <h2 className="text-3xl font-black tracking-tight mb-3">
-                        Server Error
+                    <h2 className="text-2xl font-semibold tracking-tight mb-1.5">
+                        Server error
                     </h2>
-                    <p className="text-muted-foreground text-sm leading-relaxed font-medium">
-                        Our servers are experiencing an unexpected issue (500 Internal Server Error). We are already working to resolve this. Please refresh the page or try again in a few minutes.
+                    <p className="text-muted-foreground text-sm leading-relaxed">
+                        Something went wrong on our side (500). Refresh or try again shortly.
                     </p>
                 </motion.div>
 
-                <motion.div variants={itemVariants} className="space-y-6">
-                    <div className="flex flex-col sm:flex-row gap-4">
+                <motion.div variants={itemVariants}>
+                    <div className="flex flex-col sm:flex-row gap-3">
                         <button
                             onClick={handleRefresh}
                             disabled={refreshing}
-                            className="flex-1 h-13 flex items-center justify-center gap-3 rounded-2xl font-black uppercase tracking-widest text-xs bg-foreground text-background hover:opacity-90 transition-all duration-300 active:scale-98 shadow-lg shadow-black/5 cursor-pointer"
+                            className="flex-1 h-11 flex items-center justify-center gap-2 rounded-lg font-medium text-sm bg-foreground text-background hover:opacity-90 transition-opacity duration-150 cursor-pointer"
                         >
-                            <RefreshCw size={16} className={refreshing ? "animate-spin" : ""} />
-                            {refreshing ? "Refreshing..." : "Refresh Page"}
+                            <RefreshCw className={`size-4 ${refreshing ? "animate-spin" : ""}`} />
+                            {refreshing ? "Refreshing..." : "Refresh"}
                         </button>
 
                         <Link
                             href="/"
-                            className="flex-1 h-13 flex items-center justify-center gap-3 rounded-2xl font-bold text-sm bg-muted/40 hover:bg-muted text-foreground border border-border/50 hover:border-border transition-all duration-300 active:scale-98"
+                            className="flex-1 h-11 flex items-center justify-center gap-2 rounded-lg font-medium text-sm bg-muted/60 hover:bg-muted text-foreground border border-border/70 transition-colors duration-150"
                         >
-                            <ArrowLeft size={16} className="text-muted-foreground" />
-                            Go Back Home
+                            <ArrowLeft className="size-4 text-muted-foreground" />
+                            Go home
                         </Link>
                     </div>
                 </motion.div>

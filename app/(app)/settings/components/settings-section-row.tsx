@@ -1,8 +1,7 @@
 "use client";
 
-import { motion } from "framer-motion";
 import { ChevronRight } from "lucide-react";
-import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { cn } from "@/lib/utils";
 
 export function SettingsSection({
@@ -13,14 +12,14 @@ export function SettingsSection({
   children: React.ReactNode;
 }) {
   return (
-    <div>
-      <h3 className="text-xs font-bold uppercase tracking-wider text-muted-foreground mb-2 pl-2">
+    <section className="space-y-2">
+      <h2 className="text-xs font-medium text-muted-foreground px-1">
         {title}
-      </h3>
-      <div className="rounded-2xl bg-card border shadow-xs divide-y divide-border/40">
+      </h2>
+      <div className="rounded-xl bg-card border border-border/70 divide-y divide-border/70 overflow-hidden">
         {children}
       </div>
-    </div>
+    </section>
   );
 }
 
@@ -39,36 +38,50 @@ export function SettingsRow({
   href?: string;
   children?: React.ReactNode;
 }) {
-  const router = useRouter();
-
-  return (
-    <motion.div
-      whileTap={{ scale: 0.98 }}
-      className="flex flex-row sm:items-center justify-between gap-3 px-4 py-3 sm:py-0 sm:h-16 group cursor-pointer rounded-xl hover:bg-primary/5 transition-colors"
-      onClick={() => {
-        if (href) router.push(href as any);
-      }}
-    >
-      <div className="flex items-center gap-3 sm:gap-4 flex-1 min-w-0 flex-wrap">
-        <div
+  const inner = (
+    <>
+      <div className="flex items-center gap-3 flex-1 min-w-0">
+        <span
           className={cn(
-            "h-8 w-8 rounded-full bg-primary/10 text-primary flex items-center justify-center group-hover:scale-110 group-hover:rotate-12 transition-all shrink-0",
+            "flex size-4 items-center justify-center text-muted-foreground shrink-0",
             iconContainerClassName
           )}
         >
-          <Icon size={16} />
-        </div>
-        <p className={cn("font-semibold text-base sm:text-lg", labelClassName)}>{label}</p>
+          <Icon size={16} strokeWidth={1.5} aria-hidden="true" />
+        </span>
+        <span className={cn("text-sm font-medium text-foreground truncate", labelClassName)}>
+          {label}
+        </span>
       </div>
 
-      <div className="flex items-center self-end sm:self-auto shrink-0">
+      <div className="flex items-center shrink-0">
         {href ? (
-          <ChevronRight className="text-muted-foreground" size={18} />
+          <ChevronRight
+            className="size-4 text-muted-foreground"
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
         ) : (
           children
         )}
       </div>
-    </motion.div>
+    </>
+  );
+
+  if (href) {
+    return (
+      <Link
+        href={href as any}
+        className="flex items-center justify-between gap-4 px-5 h-14 hover:bg-muted/40 transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+      >
+        {inner}
+      </Link>
+    );
+  }
+
+  return (
+    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-5 py-3 sm:py-0 sm:h-14">
+      {inner}
+    </div>
   );
 }
-

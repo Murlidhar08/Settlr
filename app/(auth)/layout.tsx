@@ -25,9 +25,9 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
 
   return (
     <TurnstileProvider siteKey={envServer.TURNSTILE_SITE_KEY}>
-      <div className="min-h-dvh bg-background text-foreground transition-colors duration-300">
+      <div className="min-h-dvh bg-background text-foreground">
         {/* Global Theme Switcher */}
-        <div className="absolute top-4 right-4 z-50">
+        <div className="absolute top-4 right-4 z-50 rounded-full bg-background/95 border border-border/70 shadow-xs">
           <ThemeToggle />
         </div>
 

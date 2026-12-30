@@ -1,6 +1,6 @@
 "use client";
 
-import { KeyRoundIcon, Link2Icon, LockKeyhole, Skull } from "lucide-react";
+import { AlertTriangle, KeyRound, Link2, LockKeyhole } from "lucide-react";
 import { tran } from "@/lib/languages/i18n";
 import { SettingsRow, SettingsSection } from "./settings-section-row";
 
@@ -13,23 +13,22 @@ export function SettingsSecuritySection() {
         href="/settings/security"
       />
       <SettingsRow
-        icon={KeyRoundIcon}
+        icon={KeyRound}
         label={tran("settings.active_sessions")}
         href="/settings/session-management"
       />
       <SettingsRow
-        icon={Link2Icon}
+        icon={Link2}
         label={tran("settings.linked_accounts")}
         href="/settings/link-account"
       />
       <SettingsRow
-        icon={Skull}
+        icon={AlertTriangle}
         label={tran("settings.danger_zone")}
-        labelClassName="text-rose-600"
-        iconContainerClassName="bg-rose-100 text-rose-600"
+        labelClassName="text-rose-700 dark:text-rose-400"
+        iconContainerClassName="text-rose-600 dark:text-rose-400"
         href="/settings/danger"
       />
     </SettingsSection>
   );
 }
-

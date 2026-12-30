@@ -14,6 +14,68 @@ import SummaryCard, { SummaryCardSkeleton } from "./components/summary-card";
 import { TransactionListSkeletons } from "./components/transaction-item-skeleton";
 import WelcomeNote from "./components/welcome-note";
 import { PwaInstaller } from "./components/pwa-installer";
+import { ServerCan } from "@/lib/auth/can-server";
+import { ClientCan } from "@/lib/auth/can-client";
+
+function GateStatus({ allowed }: { allowed: boolean }) {
+  return (
+    <span
+      className={
+        allowed
+          ? "inline-flex items-center gap-2 text-xs font-medium text-emerald-700 dark:text-emerald-400 shrink-0"
+          : "inline-flex items-center gap-2 text-xs font-medium text-rose-700 dark:text-rose-400 shrink-0"
+      }
+    >
+      <span
+        aria-hidden="true"
+        className={
+          allowed
+            ? "size-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400"
+            : "size-1.5 rounded-full bg-rose-600 dark:bg-rose-400"
+        }
+      />
+      {allowed ? "Granted" : "Denied"}
+    </span>
+  );
+}
+
+interface GateRowProps {
+  resource: "storage" | "config" | "user";
+  action: "read" | "update" | "create";
+  scope: string;
+  mode: "server" | "client";
+}
+
+function GateRow({ resource, action, scope, mode }: GateRowProps) {
+  const permission = `${resource}:${action}`;
+  const content = (
+    <div className="flex items-center justify-between gap-4 px-5 py-4">
+      <div className="min-w-0 space-y-1">
+        <p className="font-mono text-sm text-foreground">{permission}</p>
+        <p className="text-xs text-muted-foreground">{scope}</p>
+      </div>
+      {mode === "server" ? (
+        <ServerCan
+          resource={resource}
+          action={action}
+          fallback={<GateStatus allowed={false} />}
+        >
+          <GateStatus allowed />
+        </ServerCan>
+      ) : (
+        <ClientCan
+          resource={resource}
+          action={action}
+          fallback={<GateStatus allowed={false} />}
+        >
+          <GateStatus allowed />
+        </ClientCan>
+      )}
+    </div>
+  );
+
+  return content;
+}
 
 export default async function Page() {
   const session = await getUserSession();

@@ -1,18 +1,15 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
-import { AtSign, Check, CheckCircle2, Edit3, Loader2, Mail, Phone, User, X } from "lucide-react";
+import { AtSign, Check, Info, Loader2, Mail, Phone, User, X } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
-import { toast } from "@/lib/utils/toast";
 import { checkContactNoUnique } from "@/actions/user.actions";
-import { FooterButtons } from "@/components/footer-buttons";
 import { Button } from "@/components/ui/button";
 import { LoadingSwap } from "@/components/ui/loading-swap";
-import { containerVariants, itemVariants } from "@/lib/animations";
 import { authClient } from "@/lib/auth/auth-client";
 import { tran } from "@/lib/languages/i18n";
+import { toast } from "@/lib/utils/toast";
 import { useCurrentUser } from "@/tanstacks/user";
 import { EditProfileAvatar } from "./edit-profile-avatar";
 import { EditProfileFormField } from "./edit-profile-form-field";
@@ -61,7 +58,6 @@ export function EditProfileView() {
     }
   }, [user, reset]);
 
-  // Debounced check for username availability in edit profile
   useEffect(() => {
     if (!watchedUsername) {
       setUsernameAvailable(null);
@@ -73,12 +69,7 @@ export function EditProfileView() {
       return;
     }
 
-    if (watchedUsername.length < 3) {
-      setUsernameAvailable(false);
-      return;
-    }
-
-    if (!/^[a-zA-Z0-9_-]+$/.test(watchedUsername)) {
+    if (watchedUsername.length < 3 || !/^[a-zA-Z0-9_-]+$/.test(watchedUsername)) {
       setUsernameAvailable(false);
       return;
     }
@@ -86,7 +77,9 @@ export function EditProfileView() {
     const checkAvailability = async () => {
       setCheckingUsername(true);
       try {
-        const result = await authClient.isUsernameAvailable({ username: watchedUsername });
+        const result = await authClient.isUsernameAvailable({
+          username: watchedUsername,
+        });
         setUsernameAvailable(Boolean(result.data?.available));
       } catch (err) {
         console.error("Error checking username availability:", err);
@@ -105,7 +98,7 @@ export function EditProfileView() {
   async function onSubmit(data: ProfileFormValues) {
     try {
       if (user && data.username !== user.username && usernameAvailable === false) {
-        toast.error("Please choose a valid and available username");
+        toast.error("Choose a valid and available username");
         return;
       }
 
@@ -121,15 +114,6 @@ export function EditProfileView() {
         }
       }
 
-      if (isContactChanged && cleanNewContact) {
-        const isContactUnique = await checkContactNoUnique(cleanNewContact, user?.id);
-        if (!isContactUnique) {
-          toast.error("This contact number is already in use by another account.");
-          return;
-        }
-      }
-
-      // 1. Update Better Auth profile
       const updateUserResult = await authClient.updateUser({
         name: data.name,
         username: data.username,
@@ -138,23 +122,25 @@ export function EditProfileView() {
       } as any);
 
       if (updateUserResult?.error) {
-        toast.error(updateUserResult.error.message || tran("profile.edit.msg.failed_to_update_profile"));
+        toast.error(
+          updateUserResult.error.message ||
+            tran("profile.edit.msg.failed_to_update_profile")
+        );
         return;
       }
 
-      // 2. If email changed, trigger email change verification
       if (data.email !== user?.email) {
         const emailResult = await authClient.changeEmail({
           newEmail: data.email,
           callbackURL: "/settings/profile",
         });
         if (emailResult?.error) {
-          toast.error(emailResult.error.message || tran("profile.edit.msg.failed_to_change_email"));
+          toast.error(
+            emailResult.error.message ||
+              tran("profile.edit.msg.failed_to_change_email")
+          );
           return;
         }
-      }
-
-      if (data.email !== user?.email) {
         toast.success(tran("profile.edit.msg.verify_email_notice"));
       } else {
         toast.success(tran("profile.edit.msg.profile_updated_successfully"));
@@ -169,122 +155,169 @@ export function EditProfileView() {
   }
 
   return (
-    <div className="w-full bg-background pb-32">
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="mx-auto max-w-4xl space-y-6 sm:space-y-8 px-4 sm:px-6"
+    <div className="w-full max-w-2xl mx-auto space-y-6 pb-8">
+      <header className="space-y-1 border-b border-border/70 pb-5">
+        <h1 className="text-3xl leading-[1.15] font-medium text-foreground">
+          {tran("profile.edit.title")}
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Update your profile photo, name, username, and contact number
+        </p>
+      </header>
+
+      <form
+        onSubmit={handleSubmit(onSubmit)}
+        className="rounded-xl border border-border/70 bg-card divide-y divide-border/70 overflow-hidden"
       >
-        <form onSubmit={handleSubmit(onSubmit)}>
-          {/* Avatar Section */}
-          <motion.div variants={itemVariants}>
-            <EditProfileAvatar user={user} />
-          </motion.div>
+        <div className="p-6">
+          <EditProfileAvatar user={user} />
+        </div>
 
-          {/* Form Fields */}
-          <motion.section variants={itemVariants} className="mx-auto flex w-full max-w-lg flex-col gap-5 sm:gap-6 px-2 sm:px-6">
-            <EditProfileFormField
-              label={tran("profile.edit.name_label")}
-              icon={User}
-              registration={register("name", { required: tran("profile.edit.msg.name_required") })}
-            />
+        <div className="p-6 space-y-5">
+          <EditProfileFormField
+            label={tran("profile.edit.name_label")}
+            icon={User}
+            registration={register("name", {
+              required: tran("profile.edit.msg.name_required"),
+            })}
+          />
 
+          <div className="space-y-2">
             <EditProfileFormField
               label="Username"
               icon={AtSign}
               registration={register("username", {
                 required: "Username is required",
                 onChange: (e) => {
-                  setValue("username", e.target.value.toLowerCase().replace(/\s+/g, ""));
+                  setValue(
+                    "username",
+                    e.target.value.toLowerCase().replace(/\s+/g, "")
+                  );
                 },
               })}
               rightElement={
                 checkingUsername ? (
-                  <Loader2 className="w-5 h-5 text-primary animate-spin" />
+                  <Loader2
+                    className="size-4 text-muted-foreground animate-spin"
+                    strokeWidth={1.5}
+                  />
                 ) : usernameAvailable === true ? (
-                  <Check className="w-5 h-5 text-emerald-500" />
+                  <Check
+                    className="size-4 text-emerald-600 dark:text-emerald-400"
+                    strokeWidth={1.5}
+                  />
                 ) : usernameAvailable === false ? (
-                  <X className="w-5 h-5 text-destructive" />
+                  <X
+                    className="size-4 text-rose-600 dark:text-rose-400"
+                    strokeWidth={1.5}
+                  />
                 ) : (
-                  <AtSign size={18} />
+                  <AtSign className="size-4" strokeWidth={1.5} />
                 )
               }
             />
             {watchedUsername && watchedUsername !== user?.username && (
-              <div className="text-xs ml-1 -mt-4 transition-all duration-200">
-                {checkingUsername && <span className="text-muted-foreground animate-pulse">Checking availability...</span>}
-                {!checkingUsername && usernameAvailable === true && (
-                  <span className="text-emerald-500 font-medium">Username is available!</span>
-                )}
-                {!checkingUsername && usernameAvailable === false && (
-                  <span className="text-destructive font-medium">
+              <p className="text-xs">
+                {checkingUsername ? (
+                  <span className="text-muted-foreground">
+                    Checking availability...
+                  </span>
+                ) : usernameAvailable === true ? (
+                  <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
+                    <span
+                      aria-hidden="true"
+                      className="size-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400"
+                    />
+                    Username is available
+                  </span>
+                ) : usernameAvailable === false ? (
+                  <span className="inline-flex items-center gap-1.5 text-rose-700 dark:text-rose-400">
+                    <span
+                      aria-hidden="true"
+                      className="size-1.5 rounded-full bg-rose-600 dark:bg-rose-400"
+                    />
                     {watchedUsername.length < 3
                       ? "Username must be at least 3 characters"
                       : !/^[a-zA-Z0-9_-]+$/.test(watchedUsername)
-                        ? "Only alphanumeric characters, underscores, and hyphens allowed"
+                        ? "Only letters, numbers, underscores, and hyphens allowed"
                         : "Username is already taken"}
                   </span>
-                )}
-              </div>
+                ) : null}
+              </p>
             )}
+          </div>
 
-            <EditProfileFormField
-              label={tran("profile.phone_number")}
-              icon={Phone}
-              registration={register("contactNo", {
-                onChange: (e) => {
-                  const digits = e.target.value.replace(/\D/g, "").slice(0, 10);
-                  setValue("contactNo", digits);
-                },
-              })}
-              placeholder={tran("profile.edit.phone_placeholder")}
-              maxLength={10}
-              onKeyDown={(e) => {
-                if (
-                  !/[0-9]/.test(e.key) &&
-                  !["Backspace", "Delete", "ArrowLeft", "ArrowRight", "Tab", "Enter"].includes(e.key) &&
-                  !e.ctrlKey &&
-                  !e.metaKey
-                ) {
-                  e.preventDefault();
-                }
-              }}
-            />
+          <EditProfileFormField
+            label={tran("profile.phone_number")}
+            icon={Phone}
+            registration={register("contactNo", {
+              onChange: (e) => {
+                const digits = e.target.value.replace(/\D/g, "").slice(0, 10);
+                setValue("contactNo", digits);
+              },
+            })}
+            placeholder={tran("profile.edit.phone_placeholder")}
+            maxLength={10}
+            onKeyDown={(e) => {
+              if (
+                !/[0-9]/.test(e.key) &&
+                ![
+                  "Backspace",
+                  "Delete",
+                  "ArrowLeft",
+                  "ArrowRight",
+                  "Tab",
+                  "Enter",
+                ].includes(e.key) &&
+                !e.ctrlKey &&
+                !e.metaKey
+              ) {
+                e.preventDefault();
+              }
+            }}
+          />
 
+          <div className="space-y-2">
             <EditProfileFormField
               label={tran("profile.email_address")}
               icon={Mail}
               type="email"
               disabled={true}
-              registration={register("email", { required: tran("profile.edit.msg.email_required") })}
+              registration={register("email", {
+                required: tran("profile.edit.msg.email_required"),
+              })}
             />
-
-            <div className="flex items-center gap-2 p-4 rounded-2xl bg-muted/30 border border-dashed border-muted-foreground/20">
-              <CheckCircle2 size={16} className="text-muted-foreground shrink-0" />
-              <p className="text-[10px] text-muted-foreground font-medium uppercase tracking-wider">
-                {tran("profile.edit.msg.email_verification_notice")}
-              </p>
+            <div className="flex items-start gap-2 rounded-lg border border-border/70 bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+              <Info
+                className="size-4 shrink-0 mt-0.5 text-muted-foreground"
+                strokeWidth={1.5}
+                aria-hidden="true"
+              />
+              <span>{tran("profile.edit.msg.email_verification_notice")}</span>
             </div>
-          </motion.section>
+          </div>
+        </div>
 
-          {/* Submit */}
-          <FooterButtons>
-            <Button
-              type="submit"
-              className="h-14 w-auto px-8 rounded-full gap-3 font-semibold uppercase bg-primary text-white shadow-lg shadow-primary/30 transition-all hover:bg-primary/90 hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 py-2 cursor-pointer"
-            >
-              <LoadingSwap isLoading={isSubmitting}>
-                <div className="flex items-center gap-2">
-                  <Edit3 size={18} />
-                  <span className="hidden md:block">{tran("profile.edit.update_profile_button")}</span>
-                </div>
-              </LoadingSwap>
-            </Button>
-          </FooterButtons>
-        </form>
-      </motion.div>
+        <div className="flex items-center justify-end gap-2 px-6 py-4 bg-muted/20">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => router.push("/settings/profile")}
+            className="h-9 rounded-lg px-4 text-sm font-medium transition-colors duration-150 cursor-pointer"
+          >
+            {tran("common.cancel")}
+          </Button>
+          <Button
+            type="submit"
+            disabled={isSubmitting}
+            className="h-9 rounded-lg px-4 text-sm font-medium transition-colors duration-150 cursor-pointer"
+          >
+            <LoadingSwap isLoading={isSubmitting}>
+              <span>{tran("profile.edit.update_profile_button")}</span>
+            </LoadingSwap>
+          </Button>
+        </div>
+      </form>
     </div>
   );
 }
-

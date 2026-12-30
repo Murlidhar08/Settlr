@@ -34,6 +34,7 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: "cover",
+  interactiveWidget: "resizes-content",
   themeColor: [
     { media: '(prefers-color-scheme: light)', color: 'white' },
     { media: '(prefers-color-scheme: dark)', color: 'black' },
@@ -101,12 +102,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           color="oklch(0.541 0.281 293.009)"
           initialPosition={0.08}
           crawlSpeed={200}
-          height={3}
+          height={2}
           crawl={true}
           showSpinner={false}
-          easing="ease"
+          easing="cubic-bezier(0.22, 1, 0.36, 1)"
           speed={200}
-          shadow="0 0 10px oklch(0.541 0.281 293.009),0 0 5px oklch(0.541 0.281 293.009)"
+          shadow={false}
         />
 
         {/* Global Context Providers (Theme, Query, Confirm, Prompt) */}

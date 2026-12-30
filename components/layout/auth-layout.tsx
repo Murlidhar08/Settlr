@@ -1,5 +1,6 @@
 "use client";
 
+import { Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -98,98 +99,101 @@ export interface AuthLayoutProps {
   homeUrl?: string;
 }
 
+const PRIMARY_TOP_GRADIENT =
+  "bg-linear-to-b from-primary/15 via-primary/5 to-background dark:from-primary/20 dark:via-primary/6 dark:to-background";
+
 const THEME_STYLES: Record<
   string,
   {
     leftBg: string;
-    logoGlow: string;
+    logoBg: string;
     logoBorderHover: string;
     rightBg: string;
   }
 > = {
   primary: {
-    leftBg: "bg-linear-to-b from-primary/12 via-background to-background",
-    logoGlow: "bg-primary/10 group-hover:bg-primary/20",
-    logoBorderHover: "group-hover:border-primary/50",
-    rightBg: "bg-linear-to-br from-primary via-primary/90 to-primary/80",
+    leftBg: PRIMARY_TOP_GRADIENT,
+    logoBg: "bg-primary/10 border-primary/20",
+    logoBorderHover: "group-hover:border-primary/40",
+    rightBg: "bg-primary",
   },
   destructive: {
-    leftBg: "bg-linear-to-b from-destructive/12 via-background to-background",
-    logoGlow: "bg-destructive/10 group-hover:bg-destructive/20",
-    logoBorderHover: "group-hover:border-destructive/50",
-    rightBg: "bg-linear-to-br from-destructive via-destructive/90 to-destructive/80",
+    leftBg: PRIMARY_TOP_GRADIENT,
+    logoBg: "bg-destructive/10 border-destructive/20",
+    logoBorderHover: "group-hover:border-destructive/40",
+    rightBg: "bg-destructive",
   },
   red: {
-    leftBg: "bg-linear-to-b from-destructive/12 via-background to-background",
-    logoGlow: "bg-destructive/10 group-hover:bg-destructive/20",
-    logoBorderHover: "group-hover:border-destructive/50",
-    rightBg: "bg-linear-to-br from-destructive via-destructive/90 to-destructive/80",
+    leftBg: PRIMARY_TOP_GRADIENT,
+    logoBg: "bg-destructive/10 border-destructive/20",
+    logoBorderHover: "group-hover:border-destructive/40",
+    rightBg: "bg-destructive",
   },
   amber: {
-    leftBg: "bg-linear-to-b from-amber-500/12 via-background to-background",
-    logoGlow: "bg-amber-500/10 group-hover:bg-amber-500/20",
-    logoBorderHover: "group-hover:border-amber-500/50",
-    rightBg: "bg-linear-to-br from-amber-500 via-amber-600 to-amber-700",
+    leftBg: PRIMARY_TOP_GRADIENT,
+    logoBg: "bg-amber-500/10 border-amber-500/20",
+    logoBorderHover: "group-hover:border-amber-500/40",
+    rightBg: "bg-amber-600",
   },
   yellow: {
-    leftBg: "bg-linear-to-b from-amber-500/12 via-background to-background",
-    logoGlow: "bg-amber-500/10 group-hover:bg-amber-500/20",
-    logoBorderHover: "group-hover:border-amber-500/50",
-    rightBg: "bg-linear-to-br from-amber-500 via-amber-600 to-amber-700",
+    leftBg: PRIMARY_TOP_GRADIENT,
+    logoBg: "bg-amber-500/10 border-amber-500/20",
+    logoBorderHover: "group-hover:border-amber-500/40",
+    rightBg: "bg-amber-600",
   },
   emerald: {
-    leftBg: "bg-linear-to-b from-emerald-500/12 via-background to-background",
-    logoGlow: "bg-emerald-500/10 group-hover:bg-emerald-500/20",
-    logoBorderHover: "group-hover:border-emerald-500/50",
-    rightBg: "bg-linear-to-br from-emerald-600 via-emerald-600/90 to-emerald-700/80",
+    leftBg: PRIMARY_TOP_GRADIENT,
+    logoBg: "bg-emerald-500/10 border-emerald-500/20",
+    logoBorderHover: "group-hover:border-emerald-500/40",
+    rightBg: "bg-emerald-600",
   },
   green: {
-    leftBg: "bg-linear-to-b from-emerald-500/12 via-background to-background",
-    logoGlow: "bg-emerald-500/10 group-hover:bg-emerald-500/20",
-    logoBorderHover: "group-hover:border-emerald-500/50",
-    rightBg: "bg-linear-to-br from-emerald-600 via-emerald-600/90 to-emerald-700/80",
+    leftBg: PRIMARY_TOP_GRADIENT,
+    logoBg: "bg-emerald-500/10 border-emerald-500/20",
+    logoBorderHover: "group-hover:border-emerald-500/40",
+    rightBg: "bg-emerald-600",
   },
   rose: {
-    leftBg: "bg-linear-to-b from-rose-500/12 via-background to-background",
-    logoGlow: "bg-rose-500/10 group-hover:bg-rose-500/20",
-    logoBorderHover: "group-hover:border-rose-500/50",
-    rightBg: "bg-linear-to-br from-rose-500 via-rose-600 to-rose-700",
+    leftBg: PRIMARY_TOP_GRADIENT,
+    logoBg: "bg-rose-500/10 border-rose-500/20",
+    logoBorderHover: "group-hover:border-rose-500/40",
+    rightBg: "bg-rose-600",
   },
   slate: {
-    leftBg: "bg-linear-to-b from-slate-500/12 via-background to-background",
-    logoGlow: "bg-slate-500/10 group-hover:bg-slate-500/20",
-    logoBorderHover: "group-hover:border-slate-500/50",
-    rightBg: "bg-linear-to-br from-slate-700 via-slate-800 to-slate-900",
+    leftBg: PRIMARY_TOP_GRADIENT,
+    logoBg: "bg-slate-500/10 border-slate-500/20",
+    logoBorderHover: "group-hover:border-slate-500/40",
+    rightBg: "bg-slate-800",
   },
   gray: {
-    leftBg: "bg-linear-to-b from-slate-500/12 via-background to-background",
-    logoGlow: "bg-slate-500/10 group-hover:bg-slate-500/20",
-    logoBorderHover: "group-hover:border-slate-500/50",
-    rightBg: "bg-linear-to-br from-slate-700 via-slate-800 to-slate-900",
+    leftBg: PRIMARY_TOP_GRADIENT,
+    logoBg: "bg-slate-500/10 border-slate-500/20",
+    logoBorderHover: "group-hover:border-slate-500/40",
+    rightBg: "bg-slate-800",
   },
   zinc: {
-    leftBg: "bg-linear-to-b from-zinc-500/12 via-background to-background",
-    logoGlow: "bg-zinc-500/10 group-hover:bg-zinc-500/20",
-    logoBorderHover: "group-hover:border-zinc-500/50",
-    rightBg: "bg-linear-to-br from-zinc-700 via-zinc-800 to-zinc-900",
+    leftBg: PRIMARY_TOP_GRADIENT,
+    logoBg: "bg-zinc-500/10 border-zinc-500/20",
+    logoBorderHover: "group-hover:border-zinc-500/40",
+    rightBg: "bg-zinc-800",
   },
   blue: {
-    leftBg: "bg-linear-to-b from-blue-500/12 via-background to-background",
-    logoGlow: "bg-blue-500/10 group-hover:bg-blue-500/20",
-    logoBorderHover: "group-hover:border-blue-500/50",
-    rightBg: "bg-linear-to-br from-blue-600 via-blue-700 to-blue-800",
+    leftBg: PRIMARY_TOP_GRADIENT,
+    logoBg: "bg-blue-500/10 border-blue-500/20",
+    logoBorderHover: "group-hover:border-blue-500/40",
+    rightBg: "bg-blue-600",
   },
   indigo: {
-    leftBg: "bg-linear-to-b from-indigo-500/12 via-background to-background",
-    logoGlow: "bg-indigo-500/10 group-hover:bg-indigo-500/20",
-    logoBorderHover: "group-hover:border-indigo-500/50",
-    rightBg: "bg-linear-to-br from-indigo-600 via-indigo-700 to-indigo-800",
+    leftBg: PRIMARY_TOP_GRADIENT,
+    logoBg: "bg-indigo-500/10 border-indigo-500/20",
+    logoBorderHover: "group-hover:border-indigo-500/40",
+    rightBg: "bg-indigo-600",
   },
   purple: {
-    leftBg: "bg-linear-to-b from-purple-500/12 via-background to-background",
-    logoGlow: "bg-purple-500/10 group-hover:bg-purple-500/20",
-    logoBorderHover: "group-hover:border-purple-500/50",
-    rightBg: "bg-linear-to-br from-purple-600 via-purple-700 to-purple-800",
+    leftBg: PRIMARY_TOP_GRADIENT,
+    logoBg: "bg-purple-500/10 border-purple-500/20",
+    logoBorderHover: "group-hover:border-purple-500/40",
+    rightBg: "bg-purple-600",
   },
 };
 
@@ -242,9 +246,9 @@ export function AuthCenterLayout({
 
   const theme = isCustomClass
     ? {
-      leftBg: "bg-linear-to-b from-primary/12 via-background to-background",
-      logoGlow: "bg-primary/10 group-hover:bg-primary/20",
-      logoBorderHover: "group-hover:border-primary/50",
+      leftBg: PRIMARY_TOP_GRADIENT,
+      logoBg: "bg-primary/10 border-primary/20",
+      logoBorderHover: "group-hover:border-primary/40",
       rightBg: activeColorKey,
     }
     : THEME_STYLES[activeColorKey.toLowerCase()] || THEME_STYLES.primary;
@@ -264,13 +268,13 @@ export function AuthCenterLayout({
         const IconComponent = icon as ComponentType<{ size?: number; className?: string }>;
         return (
           <IconComponent
-            size={64}
-            className="text-white relative z-10 group-hover:scale-110 transition-transform duration-500 stroke-[1.5]"
+            size={56}
+            className="text-white relative z-10 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 stroke-[1.5]"
           />
         );
       }
       return (
-        <div className="text-white relative z-10 group-hover:scale-110 transition-transform duration-500 flex items-center justify-center">
+        <div className="text-white relative z-10 transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105 flex items-center justify-center">
           {icon}
         </div>
       );
@@ -281,9 +285,9 @@ export function AuthCenterLayout({
         src="/images/logo/dark_logo.png"
         alt={APP.NAME}
         loading="eager"
-        width={80}
-        height={80}
-        className="relative z-10 group-hover:scale-110 transition-transform duration-500"
+        width={72}
+        height={72}
+        className="relative z-10 object-contain aspect-square transition-transform duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-105"
       />
     );
   };
@@ -291,14 +295,14 @@ export function AuthCenterLayout({
   return (
     <Suspense
       fallback={
-        <div className="h-screen w-full flex items-center justify-center bg-background">
-          <div className="w-8 h-8 border-4 border-primary/30 border-t-primary rounded-full animate-spin" />
+        <div className="min-h-dvh w-full flex items-center justify-center bg-background">
+          <Loader2 className="size-6 animate-spin text-primary" />
         </div>
       }
     >
       <div
         className={cn(
-          "h-dvh w-full flex flex-col lg:flex-row select-none bg-background overflow-hidden relative",
+          "h-dvh w-full flex flex-col lg:flex-row bg-background overflow-hidden relative",
           className
         )}
       >
@@ -308,7 +312,7 @@ export function AuthCenterLayout({
           animate="visible"
           variants={containerVariants}
           className={cn(
-            "flex flex-col justify-between w-full lg:w-1/2 px-6 sm:px-12 lg:px-8 py-8 relative z-10 h-full overflow-y-auto scrollbar-none backdrop-blur-sm border-r border-border/50",
+            "flex flex-col justify-between w-full lg:w-1/2 px-6 sm:px-10 lg:px-8 py-6 sm:py-8 relative z-10 h-full overflow-y-auto scroll-pb-24 scrollbar-none border-r border-border/60",
             theme.leftBg,
             leftClassName
           )}
@@ -316,45 +320,36 @@ export function AuthCenterLayout({
           {/* TOP LOGO + BRAND */}
           <motion.div
             variants={itemVariants}
-            className="flex items-center gap-4 mb-8 sm:mb-12 group cursor-pointer shrink-0"
+            className="flex items-center gap-3 mb-8 sm:mb-10 group cursor-pointer shrink-0 w-fit"
             onClick={() => router.push(homeUrl as any)}
           >
-            <div className="relative w-12 h-12 flex items-center justify-center">
-              <div
-                className={cn(
-                  "absolute inset-0 rounded-2xl blur-lg transition-colors",
-                  theme.logoGlow
-                )}
+            <div
+              className={cn(
+                "size-10 rounded-xl border flex items-center justify-center p-1.5 transition-colors duration-150",
+                theme.logoBg,
+                theme.logoBorderHover
+              )}
+            >
+              <Image
+                src="/images/logo/light_logo.png"
+                alt={APP.NAME}
+                loading="eager"
+                width={28}
+                height={28}
+                className="dark:hidden object-contain aspect-square"
               />
-              <div
-                className={cn(
-                  "relative z-10 p-2 bg-background rounded-2xl border border-border/50 shadow-sm transition-colors",
-                  theme.logoBorderHover
-                )}
-              >
-                <Image
-                  src="/images/logo/light_logo.png"
-                  alt={APP.NAME}
-                  loading="eager"
-                  width={32}
-                  height={32}
-                  className="dark:hidden group-hover:rotate-12 transition-transform duration-500"
-                />
-                <Image
-                  src="/images/logo/dark_logo.png"
-                  alt={APP.NAME}
-                  loading="eager"
-                  width={32}
-                  height={32}
-                  className="hidden dark:block group-hover:rotate-12 transition-transform duration-500"
-                />
-              </div>
+              <Image
+                src="/images/logo/dark_logo.png"
+                alt={APP.NAME}
+                loading="eager"
+                width={28}
+                height={28}
+                className="hidden dark:block object-contain aspect-square"
+              />
             </div>
-            <div className="flex flex-col gap-0">
-              <h1 className="text-2xl font-black tracking-tight bg-clip-text text-transparent bg-linear-to-br from-foreground to-foreground/70 leading-none">
-                {APP.NAME}
-              </h1>
-            </div>
+            <h1 className="text-lg font-semibold tracking-tight text-foreground leading-none">
+              {APP.NAME}
+            </h1>
           </motion.div>
 
           {/* PAGE CONTROLS / FORM CONTENT */}
@@ -364,9 +359,9 @@ export function AuthCenterLayout({
 
           {/* OPTIONAL FOOTER */}
           {resolvedFooter && (
-            <motion.div variants={itemVariants} className="mt-8 pt-8 border-t border-border/50 shrink-0">
+            <motion.div variants={itemVariants} className="mt-8 pt-6 border-t border-border/60 shrink-0">
               {typeof resolvedFooter === "string" ? (
-                <p className="text-center text-xs text-muted-foreground font-semibold">
+                <p className="text-center text-xs text-muted-foreground font-medium">
                   {resolvedFooter}
                 </p>
               ) : (
@@ -376,55 +371,50 @@ export function AuthCenterLayout({
           )}
         </motion.div>
 
-        {/* RIGHT SIDE: HERO & ILLUSTRATION */}
+        {/* RIGHT SIDE: HERO PANEL */}
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 1 }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           className={cn(
-            "hidden lg:flex flex-1 p-12 items-center justify-center relative overflow-hidden transition-colors duration-700",
+            "hidden lg:flex flex-1 p-12 items-center justify-center relative overflow-hidden transition-colors duration-300",
             theme.rightBg,
             rightClassName
           )}
         >
-          {/* Animated Background Blobs */}
-          <div className="absolute top-0 right-0 w-200 h-200 bg-white/10 rounded-full blur-[120px] -translate-y-1/2 translate-x-1/3 animate-pulse" />
-          <div className="absolute bottom-0 left-0 w-150 h-150 bg-black/10 rounded-full blur-[100px] translate-y-1/2 -translate-x-1/4" />
-
-          {/* Radial Grid Pattern */}
+          {/* Subtle Dot Grid Pattern */}
           <div
-            className="absolute inset-0 opacity-10 mask-[radial-gradient(ellipse_at_center,black,transparent)]"
+            className="absolute inset-0 opacity-12 mask-[radial-gradient(ellipse_at_center,black,transparent)]"
             style={{
               backgroundImage:
                 "radial-gradient(circle at 2px 2px, white 1px, transparent 0)",
-              backgroundSize: "40px 40px",
+              backgroundSize: "32px 32px",
             }}
           />
 
-          <div className="relative z-10 w-full max-w-2xl text-center text-white space-y-12">
+          <div className="relative z-10 w-full max-w-lg text-center text-white space-y-8">
             {/* Floating Icon Card */}
             <motion.div
               animate={floatAnimate}
               transition={floatTransition}
-              className="w-32 h-32 bg-white/10 backdrop-blur-2xl rounded-[2.5rem] flex items-center justify-center border border-white/20 shadow-2xl mx-auto relative group"
+              className="size-28 bg-white/12 rounded-2xl flex items-center justify-center border border-white/25 mx-auto relative group"
             >
-              <div className="absolute inset-0 bg-white/20 rounded-[2.5rem] blur-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
               {renderIcon()}
             </motion.div>
 
             {/* Hero Typography */}
-            <div className="space-y-6">
+            <div className="space-y-4">
               <motion.h2
-                initial={{ y: 20, opacity: 0 }}
+                initial={{ y: 12, opacity: 0 }}
                 animate={{ y: 0, opacity: 1 }}
-                transition={{ delay: 0.3 }}
-                className="text-[clamp(2rem,5vw,3.5rem)] font-black tracking-tight leading-tight"
+                transition={{ delay: 0.12, duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                className="text-4xl xl:text-5xl font-semibold tracking-tight leading-tight"
               >
                 {resolvedLine1}
                 {resolvedLine2 ? (
                   <>
                     <br />
-                    <span className="text-transparent bg-clip-text bg-linear-to-r from-white to-white/60">
+                    <span className="text-white/80">
                       {resolvedLine2}
                     </span>
                   </>
@@ -433,10 +423,10 @@ export function AuthCenterLayout({
 
               {resolvedDescription ? (
                 <motion.p
-                  initial={{ y: 20, opacity: 0 }}
+                  initial={{ y: 12, opacity: 0 }}
                   animate={{ y: 0, opacity: 1 }}
-                  transition={{ delay: 0.5 }}
-                  className="text-white/80 text-xl font-medium max-w-lg mx-auto leading-relaxed"
+                  transition={{ delay: 0.2, duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+                  className="text-white/80 text-base font-normal max-w-md mx-auto leading-relaxed"
                 >
                   {formatCopy(resolvedDescription)}
                 </motion.p>

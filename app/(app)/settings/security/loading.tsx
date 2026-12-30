@@ -1,18 +1,5 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { SecuritySkeleton } from "./components/security-skeleton";
 
 export default function SecurityLoading() {
-    return (
-        <div className="w-full bg-background">
-            <div className="mx-auto max-w-lg p-6 mt-6 space-y-8 animate-in fade-in duration-500">
-                <div className="space-y-4">
-                    <Skeleton className="h-5 w-40 rounded-full" />
-                    <Skeleton className="h-48 w-full rounded-[2.5rem] bg-muted/20" />
-                </div>
-                <div className="space-y-4">
-                    <Skeleton className="h-5 w-48 rounded-full" />
-                    <Skeleton className="h-32 w-full rounded-[2.5rem] bg-muted/20" />
-                </div>
-            </div>
-        </div>
-    );
+  return <SecuritySkeleton />;
 }

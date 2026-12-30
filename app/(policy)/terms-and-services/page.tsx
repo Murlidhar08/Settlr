@@ -58,27 +58,27 @@ export default function TermsAndServicesPage() {
           <p>
             You agree to use {appName} only for lawful, authorized purposes. You strictly agree NOT to:
           </p>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 my-3">
-            <div className="p-4 rounded-2xl bg-muted/40 border border-border/50">
-              <h4 className="font-bold text-foreground mb-1 text-sm">Security Interference</h4>
+          <div className="grid grid-cols-1 md:grid-cols-2 border-y border-border/70 divide-y md:divide-y-0 md:gap-px bg-border/60 my-4">
+            <div className="p-4 bg-background">
+              <h4 className="font-medium text-foreground mb-1 text-sm">Security interference</h4>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Attempting to bypass origin checks, CSRF guards, rate limits, access controls, or conducting unauthorized penetration testing.
               </p>
             </div>
-            <div className="p-4 rounded-2xl bg-muted/40 border border-border/50">
-              <h4 className="font-bold text-foreground mb-1 text-sm">Malicious Disruption</h4>
+            <div className="p-4 bg-background">
+              <h4 className="font-medium text-foreground mb-1 text-sm">Malicious disruption</h4>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Distributing malware, viruses, automated bots, scrapers, or attempting denial-of-service (DoS/DDoS) against our infrastructure.
               </p>
             </div>
-            <div className="p-4 rounded-2xl bg-muted/40 border border-border/50">
-              <h4 className="font-bold text-foreground mb-1 text-sm">Unauthorized Impersonation</h4>
+            <div className="p-4 bg-background">
+              <h4 className="font-medium text-foreground mb-1 text-sm">Unauthorized impersonation</h4>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Misrepresenting your affiliation, attempting unauthorized privilege escalation, or accessing other users&apos; accounts without explicit consent.
               </p>
             </div>
-            <div className="p-4 rounded-2xl bg-muted/40 border border-border/50">
-              <h4 className="font-bold text-foreground mb-1 text-sm">Illegal Activity</h4>
+            <div className="p-4 bg-background">
+              <h4 className="font-medium text-foreground mb-1 text-sm">Illegal activity</h4>
               <p className="text-xs text-muted-foreground leading-relaxed">
                 Engaging in fraudulent financial transactions, intellectual property theft, or violating applicable domestic or international trade regulations.
               </p>
@@ -176,10 +176,10 @@ export default function TermsAndServicesPage() {
           <p>
             We may revise these Terms from time to time. When material modifications occur, we will post the updated Terms with a revised effective date and provide appropriate notice. Continued use of {appName} following the publication of revised Terms signifies your acceptance.
           </p>
-          <div className="p-4 rounded-2xl bg-card border border-border/50 text-sm font-medium space-y-1">
-            <p><strong>{appName} Legal &amp; Governance Office</strong></p>
+          <div className="border-l-2 border-primary pl-4 py-1 text-sm space-y-1 my-2">
+            <p className="font-medium text-foreground">{appName} Legal</p>
             <p className="text-muted-foreground">Email: <a href={`mailto:${DEFAULT_CONFIG.SUPPORT_EMAIL}`} className="text-primary hover:underline">{DEFAULT_CONFIG.SUPPORT_EMAIL}</a></p>
-            <p className="text-muted-foreground">Platform Terms Version: 1.0 (Enterprise Release)</p>
+            <p className="text-xs text-muted-foreground font-mono tabular-nums">Version 1.0</p>
           </div>
         </>
       ),
@@ -189,9 +189,9 @@ export default function TermsAndServicesPage() {
   return (
     <LegalPageLayout
       type="terms"
-      title="Terms & Services"
-      subtitle={`The fundamental rules, security protocols, rights, and responsibilities governing your use of the ${appName} platform.`}
-      badge="Terms of Service & Agreement"
+      title="Terms of service"
+      subtitle={`Rules, security responsibilities, and usage terms for ${appName}.`}
+      badge="Terms"
       lastUpdated="October 26, 2026"
       effectiveDate="October 26, 2026"
       sections={sections}

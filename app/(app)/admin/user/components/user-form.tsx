@@ -1,388 +1,443 @@
 "use client";
 
 import { checkContactNoUnique, checkUsernameUnique } from "@/actions/user.actions";
-import { FooterButtons } from "@/components/footer-buttons";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { DocumentList } from "@/components/user/document-list";
 import { DocumentUpload } from "@/components/user/document-upload";
 import { emailVerifiedOptions, userStatusList } from "@/lib/constants/common";
 import { UserStatus } from "@/lib/generated/prisma/enums";
 import { cn } from "@/lib/utils";
+import { toast } from "@/lib/utils/toast";
 import { useCreateUser, useUpdateUser } from "@/tanstacks/user";
 import { getUniqueUserName } from "@/utility/common-function";
-import { ALL_ROLES, parseRoles, Role, USER_ROLE_OPTIONS } from "@/utility/users-fn";
+import { parseRoles, Role, USER_ROLE_OPTIONS } from "@/utility/users-fn";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { motion } from "framer-motion";
-import {
-    AtSign,
-    Briefcase,
-    FileText,
-    Mail,
-    MapPin,
-    Phone,
-    ShieldCheck,
-    Sparkles,
-    User
-} from "lucide-react";
+import { AtSign, Loader2, Save, Wand2 } from "lucide-react";
 import type { Route } from "next";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
-import { toast } from "@/lib/utils/toast";
 import * as z from "zod";
 
 const userSchema = z.object({
-    name: z.string().min(2, "Name is required"),
-    email: z.string().email("Invalid email"),
-    emailVerified: z.boolean(),
-    contactNo: z.string().optional().or(z.literal("")),
-    username: z.string().min(3, "Username must be at least 3 characters"),
-    status: z.string(),
-    occupation: z.string().optional(),
-    address: z.string().optional(),
-    description: z.string().optional(),
-    role: z.string()
+  name: z.string().min(2, "Name is required"),
+  email: z.string().email("Invalid email"),
+  emailVerified: z.boolean(),
+  contactNo: z.string().optional().or(z.literal("")),
+  username: z.string().min(3, "Username must be at least 3 characters"),
+  status: z.string(),
+  occupation: z.string().optional(),
+  address: z.string().optional(),
+  description: z.string().optional(),
+  role: z.string(),
 });
 
 type UserFormValues = z.infer<typeof userSchema>;
 
 interface UserFormProps {
-    initialData?: any;
-    backUrl?: Route
+  initialData?: any;
+  backUrl?: Route;
 }
 
 export default function UserForm({ initialData, backUrl }: UserFormProps) {
-    const router = useRouter();
-    const [loading, setLoading] = useState(false);
-    const isEdit = !!initialData;
-    const createUserMutation = useCreateUser();
-    const updateUserMutation = useUpdateUser();
+  const router = useRouter();
+  const [loading, setLoading] = useState(false);
+  const isEdit = !!initialData;
+  const createUserMutation = useCreateUser();
+  const updateUserMutation = useUpdateUser();
 
-    const initialRoleString = initialData
-        ? Array.isArray(initialData.roleTypes)
-            ? initialData.roleTypes.join(",")
-            : initialData.role || "user"
-        : "user";
+  const initialRoleString = initialData
+    ? Array.isArray(initialData.roleTypes)
+      ? initialData.roleTypes.join(",")
+      : initialData.role || "user"
+    : "user";
 
-    const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<UserFormValues>({
-        resolver: zodResolver(userSchema),
-        defaultValues: initialData ? {
-            name: initialData.name || "",
-            email: initialData.email || "",
-            emailVerified: initialData.emailVerified ?? false,
-            contactNo: initialData.contactNo || "",
-            username: initialData.username || getUniqueUserName(initialData.name),
-            status: initialData.status || UserStatus.pendingapproval,
-            occupation: initialData.occupation || "",
-            address: initialData.address || "",
-            description: initialData.description || "",
-            role: initialRoleString
-        } : {
-            status: UserStatus.pendingapproval,
-            emailVerified: false,
-            role: "user",
-            username: getUniqueUserName()
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm<UserFormValues>({
+    resolver: zodResolver(userSchema),
+    defaultValues: initialData
+      ? {
+          name: initialData.name || "",
+          email: initialData.email || "",
+          emailVerified: initialData.emailVerified ?? false,
+          contactNo: initialData.contactNo || "",
+          username: initialData.username || getUniqueUserName(initialData.name),
+          status: initialData.status || UserStatus.pendingapproval,
+          occupation: initialData.occupation || "",
+          address: initialData.address || "",
+          description: initialData.description || "",
+          role: initialRoleString,
         }
-    });
+      : {
+          status: UserStatus.pendingapproval,
+          emailVerified: false,
+          role: "user",
+          username: getUniqueUserName(),
+        },
+  });
 
-    const name = watch("name");
-    const selectedRoles = watch("role");
-    const currentRolesList = parseRoles(selectedRoles);
+  const name = watch("name");
+  const selectedRoles = watch("role");
+  const currentRolesList = parseRoles(selectedRoles);
 
-    const toggleRole = (role: Role) => {
-        let updated: Role[];
-        if (currentRolesList.includes(role)) {
-            updated = currentRolesList.filter((r) => r !== role);
-            if (updated.length === 0) {
-                updated = ["user"];
-            }
-        } else {
-            updated = [...currentRolesList, role];
-        }
-        setValue("role", updated.join(","), { shouldValidate: true });
-    };
-
-    const handleBack = () => {
-        if (!backUrl) {
-            router.back()
-        } else {
-            router.push(backUrl)
-            return;
-        }
+  const toggleRole = (role: Role) => {
+    let updated: Role[];
+    if (currentRolesList.includes(role)) {
+      updated = currentRolesList.filter((r) => r !== role);
+      if (updated.length === 0) updated = ["user"];
+    } else {
+      updated = [...currentRolesList, role];
     }
+    setValue("role", updated.join(","), { shouldValidate: true });
+  };
 
-    const onSubmit = async (values: UserFormValues) => {
-        setLoading(true);
-        try {
-            // Check username uniqueness
-            const isUnique = await checkUsernameUnique(values.username, initialData?.id);
-            if (!isUnique) {
-                toast.error("Username already taken. Please choose another.");
-                setLoading(false);
-                return;
-            }
+  const handleBack = () => {
+    if (!backUrl) {
+      router.back();
+    } else {
+      router.push(backUrl);
+    }
+  };
 
-            // Check contact number uniqueness if provided
-            if (values.contactNo?.trim()) {
-                const isContactUnique = await checkContactNoUnique(values.contactNo, initialData?.id);
-                if (!isContactUnique) {
-                    toast.error("Contact number is already in use by another user.");
-                    setLoading(false);
-                    return;
-                }
-            }
+  const onSubmit = async (values: UserFormValues) => {
+    setLoading(true);
+    try {
+      const isUnique = await checkUsernameUnique(
+        values.username,
+        initialData?.id
+      );
+      if (!isUnique) {
+        toast.error("Username already taken");
+        setLoading(false);
+        return;
+      }
 
-            // Check contact number uniqueness when provided
-            if (values.contactNo?.trim()) {
-                const isContactUnique = await checkContactNoUnique(values.contactNo, initialData?.id);
-                if (!isContactUnique) {
-                    toast.error("Contact number is already in use by another user.");
-                    setLoading(false);
-                    return;
-                }
-            }
-
-            if (isEdit) {
-                await updateUserMutation.mutateAsync({ id: initialData.id, data: values });
-                toast.success("User updated successfully");
-                router.push(`/admin/user/${initialData.id}` as any);
-            } else {
-                await createUserMutation.mutateAsync(values);
-                toast.success("User created successfully");
-                router.push("/admin/user");
-            }
-            router.refresh();
-        } catch (error) {
-            console.error(error);
-            toast.error(isEdit ? "Failed to update user" : "Failed to create user");
-        } finally {
-            setLoading(false);
+      if (values.contactNo?.trim()) {
+        const isContactUnique = await checkContactNoUnique(
+          values.contactNo,
+          initialData?.id
+        );
+        if (!isContactUnique) {
+          toast.error("Contact number is already in use");
+          setLoading(false);
+          return;
         }
-    };
+      }
 
-    return (
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-8 pb-32">
-            {/* Basic Information */}
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-                <Card className="p-8 rounded-[2rem] border-border/50 bg-card shadow-sm backdrop-blur-sm relative overflow-hidden">
-                    <div className="absolute top-0 left-0 w-1.5 h-full bg-primary/20" />
-                    <h3 className="text-lg font-black mb-8 flex items-center gap-3">
-                        <User className="text-primary" size={24} />
-                        Basic Information
-                    </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        <div className="space-y-3">
-                            <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground ml-1">Full Name</Label>
-                            <div className="relative group">
-                                <Input {...register("name")} placeholder="John Doe" className="pl-12 rounded-2xl h-14 bg-muted/30 border-none transition-all focus-visible:ring-primary/20" />
-                                <User className="absolute left-4 top-1/2 -translate-y-1/2 transition-colors group-focus-within:text-primary" size={20} />
-                            </div>
-                            {errors.name && <p className="text-xs text-destructive ml-1">{errors.name.message}</p>}
-                        </div>
+      if (isEdit) {
+        await updateUserMutation.mutateAsync({
+          id: initialData.id,
+          data: values,
+        });
+        toast.success("User updated");
+        router.push(`/admin/user/${initialData.id}` as any);
+      } else {
+        await createUserMutation.mutateAsync(values);
+        toast.success("User created");
+        router.push("/admin/user");
+      }
+      router.refresh();
+    } catch (error) {
+      console.error(error);
+      toast.error(isEdit ? "Failed to update user" : "Failed to create user");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-                        <div className="space-y-3">
-                            <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground ml-1">Username</Label>
-                            <div className="relative group">
-                                <Input {...register("username")} placeholder="john_doe_123" className="pl-12 rounded-2xl h-14 bg-muted/30 border-none transition-all focus-visible:ring-primary/20" />
-                                <AtSign className="absolute left-4 top-1/2 -translate-y-1/2 transition-colors group-focus-within:text-primary" size={20} />
-                                <button
-                                    type="button"
-                                    onClick={() => setValue("username", getUniqueUserName(name), { shouldValidate: true, shouldDirty: true })}
-                                    title="Generate unique username"
-                                    className="absolute right-3 top-1/2 -translate-y-1/2 p-2 rounded-xl text-muted-foreground hover:text-primary hover:bg-muted/50 transition-colors focus:outline-hidden cursor-pointer"
-                                >
-                                    <Sparkles size={18} />
-                                </button>
-                            </div>
-                            {errors.username && <p className="text-xs text-destructive ml-1">{errors.username.message}</p>}
-                        </div>
-
-                        <div className="space-y-3">
-                            <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground ml-1">Email Address</Label>
-                            <div className="relative group">
-                                <Input {...register("email")} type="email" placeholder="john@example.com" className="pl-12 rounded-2xl h-14 bg-muted/30 border-none transition-all focus-visible:ring-primary/20" />
-                                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 transition-colors group-focus-within:text-primary" size={20} />
-                            </div>
-                            {errors.email && <p className="text-xs text-destructive ml-1">{errors.email.message}</p>}
-                        </div>
-
-                        <div className="space-y-3">
-                            <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground ml-1">Contact Number</Label>
-                            <div className="relative group">
-                                <Input {...register("contactNo")} placeholder="+91 98765 43210" className="pl-12 rounded-2xl h-14 bg-muted/30 border-none transition-all focus-visible:ring-primary/20" />
-                                <Phone className="absolute left-4 top-1/2 -translate-y-1/2 transition-colors group-focus-within:text-primary" size={20} />
-                            </div>
-                        </div>
-                    </div>
-                </Card>
-            </motion.div>
-
-            {/* Profile & Category */}
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}>
-                <Card className="p-8 rounded-[2rem] border-border/50 bg-card shadow-sm backdrop-blur-sm relative overflow-hidden">
-                    <div className="absolute top-0 left-0 w-1.5 h-full bg-indigo-500/20" />
-                    <h3 className="text-lg font-black mb-8 flex items-center gap-3">
-                        <ShieldCheck className="text-indigo-500" size={24} />
-                        Profile & Category
-                    </h3>
-                    <div className="space-y-10">
-                        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-                            <div className="space-y-3">
-                                <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground ml-1">Initial Status</Label>
-
-                                <Select
-                                    items={userStatusList}
-                                    defaultValue={watch("status")}
-                                    onValueChange={(val: any) => setValue("status", val || "pendingapproval")}
-                                >
-                                    <SelectTrigger className="w-45 h-10 rounded-xl border-2 font-bold focus:ring-primary/20">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent className="rounded-2xl shadow-2xl">
-                                        {userStatusList.map((item) => (
-                                            <SelectItem key={item.value} value={item.value} className="rounded-lg font-medium">
-                                                {item.label}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </div>
-
-                            <div className="space-y-3">
-                                <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground ml-1">Account Verified</Label>
-
-                                <Select
-                                    items={emailVerifiedOptions}
-                                    defaultValue={watch("emailVerified") ? "true" : "false"}
-                                    onValueChange={(val: any) => setValue("emailVerified", val === "true")}
-                                >
-                                    <SelectTrigger className="w-45 h-10 rounded-xl border-2 font-bold focus:ring-primary/20">
-                                        <SelectValue />
-                                    </SelectTrigger>
-                                    <SelectContent className="rounded-2xl shadow-2xl">
-                                        {emailVerifiedOptions.map((item) => (
-                                            <SelectItem key={item.value} value={item.value} className="rounded-lg font-medium">
-                                                {item.label}
-                                            </SelectItem>
-                                        ))}
-                                    </SelectContent>
-                                </Select>
-                            </div>
-
-                            <div className="space-y-3 sm:col-span-2 lg:col-span-1">
-                                <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground ml-1">Occupation</Label>
-                                <div className="relative group">
-                                    <Input {...register("occupation")} placeholder="Real Estate Developer" className="pl-12 rounded-2xl h-14 bg-muted/30 border-none transition-all focus-visible:ring-primary/20" />
-                                    <Briefcase className="absolute left-4 top-1/2 -translate-y-1/2 transition-colors group-focus-within:text-primary" size={20} />
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="space-y-4">
-                            <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground ml-1">Assigned Roles</Label>
-                            <div className="flex flex-wrap gap-4 p-6 bg-muted/20 rounded-[2rem] border border-border/50">
-                                {USER_ROLE_OPTIONS.map((roleConfig) => {
-                                    const role = roleConfig.id as Role;
-                                    const Icon = roleConfig.icon;
-                                    const isChecked = currentRolesList.includes(role);
-                                    return (
-                                        <div
-                                            key={role}
-                                            className={cn(
-                                                "flex items-center gap-3 bg-card px-5 py-3 rounded-2xl border shadow-xs cursor-pointer transition-all duration-300",
-                                                isChecked ? "border-primary/50 bg-primary/5" : "border-border/50 hover:border-border"
-                                            )}
-                                            onClick={() => toggleRole(role)}
-                                        >
-                                            <Checkbox
-                                                id={role}
-                                                checked={isChecked}
-                                                onCheckedChange={() => toggleRole(role)}
-                                                className="h-5 w-5 rounded-md"
-                                            />
-                                            <div className={cn("w-7 h-7 rounded-lg flex items-center justify-center text-xs", roleConfig.accent)}>
-                                                <Icon size={14} />
-                                            </div>
-                                            <Label htmlFor={role} className="cursor-pointer text-sm font-black text-foreground/80 tracking-tight">
-                                                {roleConfig.label}
-                                            </Label>
-                                        </div>
-                                    );
-                                })}
-                            </div>
-                            {errors.role && <p className="text-xs text-destructive ml-1">{errors.role.message}</p>}
-                        </div>
-                    </div>
-                </Card>
-            </motion.div>
-
-            {/* Additional Details */}
-            <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.3 }}>
-                <Card className="p-8 rounded-[2rem] border-border/50 bg-card shadow-sm backdrop-blur-sm relative overflow-hidden">
-                    <div className="absolute top-0 left-0 w-1.5 h-full bg-amber-500/20" />
-                    <h3 className="text-lg font-black mb-8 flex items-center gap-3">
-                        <MapPin className="text-amber-500" size={24} />
-                        Additional Details
-                    </h3>
-                    <div className="space-y-8">
-                        <div className="space-y-3">
-                            <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground ml-1">Office/Home Address</Label>
-                            <div className="relative group">
-                                <Textarea {...register("address")} placeholder="123 Street, City, State, ZIP" className="pl-12 rounded-2xl min-h-30 bg-muted/30 border-none transition-all focus-visible:ring-primary/20 pt-4" />
-                                <MapPin className="absolute left-4 top-6 transition-colors group-focus-within:text-primary" size={20} />
-                            </div>
-                        </div>
-
-                        <div className="space-y-3">
-                            <Label className="text-xs font-black uppercase tracking-widest text-muted-foreground ml-1">Bio / Long Description</Label>
-                            <div className="relative group">
-                                <Textarea {...register("description")} placeholder="Describe the user's role or notes..." className="pl-12 rounded-2xl min-h-37.5 bg-muted/30 border-none transition-all focus-visible:ring-primary/20 pt-4" />
-                                <FileText className="absolute left-4 top-6 transition-colors group-focus-within:text-primary" size={20} />
-                            </div>
-                        </div>
-                    </div>
-                </Card>
-            </motion.div>
-
-            {isEdit && (
-                <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.4 }}>
-                    <div className="space-y-10">
-                        <div className="flex items-center gap-4 px-2">
-                            <div className="h-10 w-10 rounded-xl bg-purple-500/10 flex items-center justify-center text-purple-500 border border-purple-500/20">
-                                <FileText size={20} />
-                            </div>
-                            <h3 className="text-xl font-black tracking-tight uppercase">User Documents</h3>
-                        </div>
-
-                        <DocumentUpload userId={initialData.id} />
-
-                        <div className="space-y-4">
-                            <h4 className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/50 ml-1">Existing Documents</h4>
-                            <DocumentList userId={initialData.id} isEditable={true} />
-                        </div>
-                    </div>
-                </motion.div>
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className="space-y-8">
+      {/* Basic info */}
+      <section className="rounded-xl border border-border/70 bg-card overflow-hidden">
+        <div className="px-6 py-4 border-b border-border/70 bg-muted/30">
+          <h2 className="text-sm font-medium text-foreground">Basic info</h2>
+        </div>
+        <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div className="space-y-2">
+            <Label className="text-xs font-medium text-muted-foreground">
+              Full name
+            </Label>
+            <Input
+              {...register("name")}
+              placeholder="Full name"
+              className="h-10 rounded-lg border-border/80 bg-background text-sm"
+            />
+            {errors.name && (
+              <p className="text-xs text-rose-700 dark:text-rose-400">
+                {errors.name.message}
+              </p>
             )}
+          </div>
 
-            <FooterButtons>
-                <Button
-                    variant="outline"
+          <div className="space-y-2">
+            <Label className="text-xs font-medium text-muted-foreground">
+              Username
+            </Label>
+            <div className="relative">
+              <AtSign
+                className="absolute left-3 top-1/2 -translate-y-1/2 size-4 text-muted-foreground"
+                strokeWidth={1.5}
+              />
+              <Input
+                {...register("username")}
+                placeholder="username"
+                className="pl-9 pr-10 h-10 rounded-lg border-border/80 bg-background text-sm font-mono"
+              />
+              <button
+                type="button"
+                onClick={() =>
+                  setValue("username", getUniqueUserName(name), {
+                    shouldValidate: true,
+                    shouldDirty: true,
+                  })
+                }
+                title="Generate username"
+                aria-label="Generate username"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 size-7 rounded-md flex items-center justify-center text-muted-foreground hover:text-primary hover:bg-muted transition-colors duration-150 cursor-pointer"
+              >
+                <Wand2 className="size-4" strokeWidth={1.5} />
+              </button>
+            </div>
+            {errors.username && (
+              <p className="text-xs text-rose-700 dark:text-rose-400">
+                {errors.username.message}
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-xs font-medium text-muted-foreground">
+              Email
+            </Label>
+            <Input
+              {...register("email")}
+              type="email"
+              placeholder="name@example.com"
+              className="h-10 rounded-lg border-border/80 bg-background text-sm"
+            />
+            {errors.email && (
+              <p className="text-xs text-rose-700 dark:text-rose-400">
+                {errors.email.message}
+              </p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-xs font-medium text-muted-foreground">
+              Phone
+            </Label>
+            <Input
+              {...register("contactNo")}
+              placeholder="+91 98765 43210"
+              className="h-10 rounded-lg border-border/80 bg-background text-sm font-mono tabular-nums"
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* Access & roles */}
+      <section className="rounded-xl border border-border/70 bg-card overflow-hidden">
+        <div className="px-6 py-4 border-b border-border/70 bg-muted/30">
+          <h2 className="text-sm font-medium text-foreground">
+            Access and roles
+          </h2>
+        </div>
+        <div className="p-6 space-y-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <div className="space-y-2">
+              <Label className="text-xs font-medium text-muted-foreground">
+                Status
+              </Label>
+              <Select
+                items={userStatusList}
+                defaultValue={watch("status")}
+                onValueChange={(val: any) =>
+                  setValue("status", val || "pendingapproval")
+                }
+              >
+                <SelectTrigger className="w-full h-10 rounded-lg border-border/80 bg-background text-sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="rounded-xl border-border/80 shadow-md">
+                  {userStatusList.map((item) => (
+                    <SelectItem
+                      key={item.value}
+                      value={item.value}
+                      className="rounded-lg text-sm"
+                    >
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <Label className="text-xs font-medium text-muted-foreground">
+                Email verified
+              </Label>
+              <Select
+                items={emailVerifiedOptions}
+                defaultValue={watch("emailVerified") ? "true" : "false"}
+                onValueChange={(val: any) =>
+                  setValue("emailVerified", val === "true")
+                }
+              >
+                <SelectTrigger className="w-full h-10 rounded-lg border-border/80 bg-background text-sm">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="rounded-xl border-border/80 shadow-md">
+                  {emailVerifiedOptions.map((item) => (
+                    <SelectItem
+                      key={item.value}
+                      value={item.value}
+                      className="rounded-lg text-sm"
+                    >
+                      {item.label}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2 sm:col-span-2 lg:col-span-1">
+              <Label className="text-xs font-medium text-muted-foreground">
+                Occupation
+              </Label>
+              <Input
+                {...register("occupation")}
+                placeholder="Role or title"
+                className="h-10 rounded-lg border-border/80 bg-background text-sm"
+              />
+            </div>
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-xs font-medium text-muted-foreground">
+              Assigned roles
+            </Label>
+            <div className="flex flex-wrap gap-2">
+              {USER_ROLE_OPTIONS.map((roleConfig) => {
+                const role = roleConfig.id as Role;
+                const Icon = roleConfig.icon;
+                const isChecked = currentRolesList.includes(role);
+                return (
+                  <button
+                    key={role}
                     type="button"
-                    onClick={handleBack}
-                    className="rounded-full px-10 h-14 font-black border-border shadow-xs hover:bg-muted transition-all"
-                >
-                    Cancel
-                </Button>
-                <Button type="submit" disabled={loading} className="rounded-full px-16 h-14 font-black shadow-xl shadow-primary/30 transition-all hover:scale-105">
-                    {loading ? (isEdit ? "Updating..." : "Creating...") : (isEdit ? "Update User" : "Create User")}
-                </Button>
-            </FooterButtons>
-        </form>
-    );
+                    onClick={() => toggleRole(role)}
+                    className={cn(
+                      "flex items-center gap-2.5 px-3.5 h-10 rounded-lg border text-sm font-medium transition-colors duration-150 cursor-pointer",
+                      isChecked
+                        ? "border-primary/40 bg-primary/10 text-primary"
+                        : "border-border/80 bg-background text-foreground hover:bg-muted/50"
+                    )}
+                  >
+                    <Checkbox
+                      checked={isChecked}
+                      tabIndex={-1}
+                      aria-hidden="true"
+                      className="pointer-events-none"
+                    />
+                    <Icon className="size-4" strokeWidth={1.5} />
+                    <span>{roleConfig.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {errors.role && (
+              <p className="text-xs text-rose-700 dark:text-rose-400">
+                {errors.role.message}
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Notes */}
+      <section className="rounded-xl border border-border/70 bg-card overflow-hidden">
+        <div className="px-6 py-4 border-b border-border/70 bg-muted/30">
+          <h2 className="text-sm font-medium text-foreground">
+            Additional details
+          </h2>
+        </div>
+        <div className="p-6 space-y-5">
+          <div className="space-y-2">
+            <Label className="text-xs font-medium text-muted-foreground">
+              Address
+            </Label>
+            <Textarea
+              {...register("address")}
+              placeholder="Street, city, state"
+              className="rounded-lg min-h-24 border-border/80 bg-background text-sm"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label className="text-xs font-medium text-muted-foreground">
+              Notes
+            </Label>
+            <Textarea
+              {...register("description")}
+              placeholder="Optional description"
+              className="rounded-lg min-h-28 border-border/80 bg-background text-sm"
+            />
+          </div>
+        </div>
+      </section>
+
+      {isEdit && (
+        <section className="space-y-4">
+          <h2 className="text-base font-medium text-foreground">Documents</h2>
+          <DocumentUpload userId={initialData.id} />
+          <DocumentList userId={initialData.id} isEditable={true} />
+        </section>
+      )}
+
+      {/* Sticky action bar keeps buttons accessible above mobile keyboard */}
+      <div className="sticky bottom-0 z-10 -mx-4 px-4 sm:mx-0 sm:px-0 py-3 bg-background/95 border-t border-border/70 flex items-center justify-end gap-2">
+        <Button
+          variant="outline"
+          type="button"
+          onClick={handleBack}
+          className="h-9 rounded-lg px-4 text-sm font-medium cursor-pointer"
+        >
+          Cancel
+        </Button>
+        <Button
+          type="submit"
+          disabled={loading}
+          className="h-9 rounded-lg px-4 text-sm font-medium gap-2 cursor-pointer"
+        >
+          {loading ? (
+            <>
+              <Loader2 className="size-4 animate-spin" strokeWidth={1.5} />
+              <span>{isEdit ? "Saving..." : "Creating..."}</span>
+            </>
+          ) : (
+            <>
+              <Save className="size-4" strokeWidth={1.5} />
+              <span>{isEdit ? "Save changes" : "Create user"}</span>
+            </>
+          )}
+        </Button>
+      </div>
+    </form>
+  );
 }
