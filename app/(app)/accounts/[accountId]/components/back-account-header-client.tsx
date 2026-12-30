@@ -150,21 +150,21 @@ export default function BackAccountHeaderClient({ account }: { account: Financia
 
             {/* Delete Confirmation */}
             <AlertDialog open={isDeleting} onOpenChange={setIsDeleting}>
-                <AlertDialogContent className="rounded-3xl border-rose-200">
+                <AlertDialogContent className="rounded-2xl border-border">
                     <AlertDialogHeader>
-                        <div className="mx-auto w-16 h-16 bg-rose-100 rounded-full flex items-center justify-center text-rose-600 mb-2">
-                            <ShieldAlert size={32} />
+                        <div className="mx-auto w-12 h-12 bg-rose-500/10 rounded-xl flex items-center justify-center text-rose-600 mb-2">
+                            <ShieldAlert size={24} className="stroke-[1.5]" />
                         </div>
-                        <AlertDialogTitle className="text-center text-2xl font-black">{tran("common.dangerous_territory")}</AlertDialogTitle>
-                        <AlertDialogDescription className="text-center text-base">
+                        <AlertDialogTitle className="text-center text-xl font-semibold">{tran("common.dangerous_territory")}</AlertDialogTitle>
+                        <AlertDialogDescription className="text-center text-sm">
                             {tran("accounts.delete_account_confirm_desc", { name: account?.name || "" })}
                         </AlertDialogDescription>
                     </AlertDialogHeader>
-                    <AlertDialogFooter className="gap-2 sm:gap-0 mt-2">
-                        <AlertDialogCancel className="h-12 rounded-2xl font-bold border-none bg-muted">{tran("common.no_keep_it")}</AlertDialogCancel>
+                    <AlertDialogFooter className="gap-2 sm:gap-2 mt-2">
+                        <AlertDialogCancel className="h-10 rounded-xl font-medium border-border bg-muted">{tran("common.no_keep_it")}</AlertDialogCancel>
                         <AlertDialogAction
                             onClick={handleDelete}
-                            className="h-12 rounded-2xl font-bold bg-rose-600 hover:bg-rose-700 shadow-lg shadow-rose-200"
+                            className="h-10 rounded-xl font-medium bg-rose-600 hover:bg-rose-700 text-white"
                         >
                             {tran("accounts.yes_delete_account")}
                         </AlertDialogAction>

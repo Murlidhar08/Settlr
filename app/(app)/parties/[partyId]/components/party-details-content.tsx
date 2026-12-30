@@ -106,23 +106,23 @@ export function PartyDetailsContent({ partyId, currency }: PartyDetailsContentPr
                         <section className="sticky -top-5 z-10 bg-background px-4 py-2 lg:static lg:px-0">
                             <div className="flex items-center gap-3">
                                 <div className="relative flex-1">
-                                    <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                                    <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground stroke-[1.5]" />
                                     <Input
                                         placeholder={tran("parties.search_transactions")}
-                                        className="h-11 rounded-full pl-11 lg:h-12 lg:text-base"
+                                        className="h-10 rounded-xl pl-10 text-sm"
                                         value={searchQuery}
                                         onChange={(e) => setSearchQuery(e.target.value)}
                                     />
                                 </div>
                                 {partyType === PartyType.EMPLOYEE && (
                                     <Select value={period} onValueChange={(value: any) => setPeriod(value)}>
-                                        <SelectTrigger className="w-35 h-11 lg:h-12 rounded-full px-5 bg-muted/30 border-none shadow-none focus:ring-0">
+                                        <SelectTrigger className="w-36 h-10 rounded-xl px-3 bg-muted/50 border border-border/60 shadow-none focus:ring-0 text-xs font-medium">
                                             <SelectValue placeholder="Period" />
                                         </SelectTrigger>
-                                        <SelectContent className="rounded-2xl border-muted/20 shadow-xl">
-                                            <SelectItem value="month" className="rounded-xl">{tran("parties.current_month")}</SelectItem>
-                                            <SelectItem value="year" className="rounded-xl">{tran("parties.year")}</SelectItem>
-                                            <SelectItem value="all" className="rounded-xl">{tran("parties.all")}</SelectItem>
+                                        <SelectContent className="rounded-xl border-border shadow-md">
+                                            <SelectItem value="month" className="rounded-lg text-xs">{tran("parties.current_month")}</SelectItem>
+                                            <SelectItem value="year" className="rounded-lg text-xs">{tran("parties.year")}</SelectItem>
+                                            <SelectItem value="all" className="rounded-lg text-xs">{tran("parties.all")}</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 )}
@@ -151,9 +151,9 @@ export function PartyDetailsContent({ partyId, currency }: PartyDetailsContentPr
                             accountId={partyAccountId}
                             path={`/parties/${partyId}`}
                         >
-                            <Button className="h-14 w-14 md:w-auto md:px-12 rounded-full md:gap-3 font-semibold uppercase bg-primary text-white shadow-lg shadow-primary/30 transition-all hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 p-0 md:py-2">
-                                <Plus className="size-6 sm:size-5" />
-                                <span className="hidden md:block text-center font-black tracking-[0.2em] text-sm">
+                            <Button className="h-11 w-11 md:w-auto md:px-5 rounded-xl md:gap-2 font-medium bg-primary text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 p-0 md:py-2">
+                                <Plus className="h-4 w-4 stroke-[1.5]" />
+                                <span className="hidden md:inline text-sm">
                                     {tran("accounts.add_entry")}
                                 </span>
                             </Button>

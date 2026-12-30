@@ -12,9 +12,9 @@ export function AccountDetailsSkeleton() {
                 </div>
             </div>
 
-            <main className="relative z-10 mx-auto max-w-4xl px-4 py-8 space-y-12">
+            <main className="relative z-10 mx-auto max-w-4xl px-4 py-8 space-y-8">
                 {/* Hero Stats Card Skeleton */}
-                <div className="relative overflow-hidden rounded-[2.5rem] sm:rounded-[3rem] p-6 sm:p-8 shadow-2xl border-2 border-muted bg-muted/10 animate-pulse">
+                <div className="rounded-2xl p-6 sm:p-8 border border-border bg-card">
                     <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6 sm:gap-8">
                         <div className="space-y-4 flex-1">
                             <div className="flex items-center gap-3">

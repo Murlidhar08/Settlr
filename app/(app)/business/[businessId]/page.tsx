@@ -67,9 +67,11 @@ export default function BusinessDetailPage() {
         return (
             <div className="w-full bg-background">
                 <div className="text-center py-20 space-y-4">
-                    <div className="mx-auto w-16 h-16 bg-muted rounded-full flex items-center justify-center text-2xl">⚠️</div>
+                    <div className="mx-auto w-12 h-12 bg-muted rounded-xl flex items-center justify-center text-muted-foreground border border-border">
+                        <Building2 className="h-5 w-5 stroke-[1.5]" />
+                    </div>
                     <p className="text-muted-foreground font-medium">Business not found</p>
-                    <Button onClick={() => router.push("/business")}>Back to Businesses</Button>
+                    <Button variant="outline" onClick={() => router.push("/business")}>Back to Businesses</Button>
                 </div>
             </div>
         )
@@ -148,12 +150,12 @@ export default function BusinessDetailPage() {
             >
                 {/* Header Information Card */}
                 <motion.div variants={itemVariants}>
-                    <Card className="p-6 border-2 relative overflow-hidden bg-card shadow-sm hover:shadow-md transition-all duration-300 rounded-[2.5rem]">
+                    <Card className="p-6 border border-border bg-card rounded-2xl">
                         <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                             <div className="space-y-3 flex-1">
                                 <div className="flex items-center gap-3">
-                                    <div className="h-12 w-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
-                                        <Building2 size={24} />
+                                    <div className="h-10 w-10 rounded-xl bg-muted/50 border border-border text-foreground flex items-center justify-center">
+                                        <Building2 className="h-5 w-5 stroke-[1.5]" />
                                     </div>
                                     <div className="flex-1">
                                         {isEditing ? (
@@ -163,24 +165,24 @@ export default function BusinessDetailPage() {
                                                     onChange={(e) => setEditName(e.target.value)}
                                                     onKeyDown={(e) => e.key === 'Enter' && handleUpdateName()}
                                                     autoFocus
-                                                    className="h-10 font-bold text-lg rounded-xl"
+                                                    className="h-9 font-medium text-base rounded-lg"
                                                 />
-                                                <Button size="icon" onClick={handleUpdateName} className="h-10 w-10 shrink-0 rounded-xl"><Check size={18} /></Button>
-                                                <Button size="icon" variant="ghost" onClick={() => setIsEditing(false)} className="h-10 w-10 shrink-0 rounded-xl"><X size={18} /></Button>
+                                                <Button size="icon" onClick={handleUpdateName} className="h-9 w-9 shrink-0 rounded-lg"><Check size={16} /></Button>
+                                                <Button size="icon" variant="ghost" onClick={() => setIsEditing(false)} className="h-9 w-9 shrink-0 rounded-lg"><X size={16} /></Button>
                                             </div>
                                         ) : (
                                             <div className="flex items-center gap-2 flex-wrap">
-                                                <h2 className="text-2xl font-black tracking-tight">{business.name}</h2>
+                                                <h2 className="text-xl font-semibold tracking-tight">{business.name}</h2>
                                                 <Button
                                                     variant="ghost"
                                                     size="icon"
-                                                    className="h-8 w-8 rounded-lg hover:bg-muted"
+                                                    className="h-8 w-8 rounded-lg hover:bg-muted text-muted-foreground"
                                                     onClick={() => {
                                                         setEditName(business.name)
                                                         setIsEditing(true)
                                                     }}
                                                 >
-                                                    <Pencil size={14} />
+                                                    <Pencil className="h-3.5 w-3.5 stroke-[1.5]" />
                                                 </Button>
                                             </div>
                                         )}
@@ -188,25 +190,26 @@ export default function BusinessDetailPage() {
                                 </div>
 
                                 <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                                    <span className="flex items-center gap-1"><Hash size={14} />{business.id}</span>
-                                    <span className="flex items-center gap-1"><Calendar size={14} /> Created: {new Date(business.createdAt).toLocaleDateString()}</span>
+                                    <span className="flex items-center gap-1.5 font-mono"><Hash className="h-3.5 w-3.5 stroke-[1.5]" />{business.id}</span>
+                                    <span className="flex items-center gap-1.5"><Calendar className="h-3.5 w-3.5 stroke-[1.5]" /> Created {new Date(business.createdAt).toLocaleDateString()}</span>
                                 </div>
                             </div>
 
                             {/* Actions */}
                             <div className="flex items-center gap-3 flex-wrap">
                                 {isCurrentlyActive ? (
-                                    <span className="flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-3.5 py-1.5 text-xs font-black uppercase tracking-widest text-emerald-600 border border-emerald-500/20 dark:bg-emerald-500/20 dark:text-emerald-400">
-                                        <Check size={14} strokeWidth={3} /> {tran("business.active")}
+                                    <span className="flex items-center gap-1.5 rounded-lg bg-emerald-500/10 px-3 py-1.5 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                                        <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+                                        {tran("business.active")}
                                     </span>
                                 ) : (
                                     <Button
                                         onClick={handleSwitchActive}
                                         disabled={isSubmitting}
-                                        className="rounded-2xl px-5 font-bold shadow-lg shadow-primary/20 hover:shadow-xl transition-all"
+                                        className="rounded-xl px-4 h-10 font-medium"
                                     >
-                                        {isSubmitting ? <Loader2 size={16} className="animate-spin mr-2" /> : null}
-                                        Mark as Active
+                                        {isSubmitting ? <Loader2 size={15} className="animate-spin mr-2" /> : null}
+                                        Mark as active
                                     </Button>
                                 )}
                             </div>
@@ -214,113 +217,65 @@ export default function BusinessDetailPage() {
                     </Card>
                 </motion.div>
 
-                {/* Financial Summary Stats - Dashboard Style Cards */}
+                {/* Financial Summary Stats */}
                 <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-                    {/* Liquid Cash - Premium Card */}
-                    <div className="relative overflow-hidden rounded-[2.5rem] bg-indigo-600 dark:bg-indigo-500/90 group p-6 sm:p-8 text-white shadow-2xl shadow-indigo-500/20 transition-all hover:-translate-y-1 hover:scale-[1.01] hover:shadow-indigo-500/30 border border-white/10 backdrop-blur-md duration-300">
-                        <div className="absolute -top-24 -right-24 h-56 w-56 rounded-full bg-white/20 blur-3xl group-hover:bg-white/30 transition-all duration-700" />
-                        <div className="absolute -bottom-24 -left-24 h-56 w-56 rounded-full bg-indigo-400/20 blur-3xl transition-all duration-700" />
-                        <div className="relative z-10 flex justify-between items-start">
-                            <div className="space-y-2">
-                                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white/70">Liquid Cash</span>
-                                <p className="text-sm sm:text-3xl font-black tracking-tighter leading-none">
-                                    <CountUp value={stats.liquidCash} />
-                                </p>
-                                <p className="text-[11px] font-bold text-white/50">Money accounts total</p>
-                            </div>
-                        </div>
+                    <div className="rounded-2xl border border-border bg-card p-5 space-y-2">
+                        <span className="text-xs font-medium text-muted-foreground">Liquid cash</span>
+                        <p className="text-2xl font-semibold tracking-tight tabular-nums text-foreground leading-none">
+                            <CountUp value={stats.liquidCash} />
+                        </p>
+                        <p className="text-xs text-muted-foreground">Money accounts total</p>
                     </div>
 
-                    {/* Receivable - Emerald Card */}
-                    <div className="group relative overflow-hidden rounded-[2.5rem] border p-6 sm:p-8 shadow-xs transition-all hover:shadow-2xl hover:-translate-y-1 hover:scale-[1.01] bg-emerald-50/30 border-emerald-100/50 dark:bg-emerald-500/5 dark:border-emerald-500/10 hover:border-emerald-500/30 hover:shadow-emerald-500/10 duration-300">
-                        <div className="flex items-center justify-between relative z-10">
-                            <div className="space-y-2">
-                                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Receivable</p>
-                                <div className="text-2xl sm:text-3xl font-black tracking-tighter tabular-nums leading-none text-emerald-600 dark:text-emerald-400">
-                                    <CountUp value={stats.receivable} />
-                                </div>
-                                <p className="text-[11px] font-bold text-muted-foreground/40 italic">To collect from parties</p>
-                            </div>
+                    <div className="rounded-2xl border border-border bg-card p-5 space-y-2">
+                        <div className="flex items-center gap-2">
+                            <span className="h-1.5 w-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400" />
+                            <p className="text-xs font-medium text-muted-foreground">Receivable</p>
                         </div>
-                        <div className="absolute -bottom-10 -left-10 h-32 w-32 rounded-full blur-3xl opacity-20 transition-opacity group-hover:opacity-40 bg-emerald-400" />
+                        <div className="text-2xl font-semibold tracking-tight tabular-nums leading-none text-emerald-600 dark:text-emerald-400">
+                            <CountUp value={stats.receivable} />
+                        </div>
+                        <p className="text-xs text-muted-foreground">To collect from parties</p>
                     </div>
 
-                    {/* Payable - Rose Card */}
-                    <div className="group relative overflow-hidden rounded-[2.5rem] border p-6 sm:p-8 shadow-xs transition-all hover:shadow-2xl hover:-translate-y-1 hover:scale-[1.01] bg-rose-50/30 border-rose-100/50 dark:bg-rose-500/5 dark:border-rose-500/10 hover:border-rose-500/30 hover:shadow-rose-500/10 duration-300">
-                        <div className="flex items-center justify-between relative z-10">
-                            <div className="space-y-2">
-                                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">Payable</p>
-                                <div className="text-2xl sm:text-3xl font-black tracking-tighter tabular-nums leading-none text-rose-600 dark:text-rose-400">
-                                    <CountUp value={stats.payable} />
-                                </div>
-                                <p className="text-[11px] font-bold text-muted-foreground/40 italic">To pay to parties</p>
-                            </div>
+                    <div className="rounded-2xl border border-border bg-card p-5 space-y-2">
+                        <div className="flex items-center gap-2">
+                            <span className="h-1.5 w-1.5 rounded-full bg-rose-600 dark:bg-rose-400" />
+                            <p className="text-xs font-medium text-muted-foreground">Payable</p>
                         </div>
-                        <div className="absolute -bottom-10 -left-10 h-32 w-32 rounded-full blur-3xl opacity-20 transition-opacity group-hover:opacity-40 bg-rose-400" />
+                        <div className="text-2xl font-semibold tracking-tight tabular-nums leading-none text-rose-600 dark:text-rose-400">
+                            <CountUp value={stats.payable} />
+                        </div>
+                        <p className="text-xs text-muted-foreground">To pay to parties</p>
                     </div>
 
-                    {/* Net Worth - Premium Slate Card */}
-                    <div className="relative overflow-hidden rounded-[2.5rem] bg-slate-900 group dark:bg-slate-950 p-6 sm:p-8 text-white shadow-2xl shadow-indigo-500/10 transition-all hover:-translate-y-1 hover:scale-[1.01] border border-white/5 duration-300">
-                        <div className="absolute -top-24 -right-24 h-56 w-56 rounded-full bg-indigo-500/30 blur-3xl group-hover:bg-indigo-500/20 transition-all duration-700" />
-                        <div className="relative z-10 flex justify-between items-start">
-                            <div className="space-y-2">
-                                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white/50">Net Worth</span>
-                                <p className="text-2xl sm:text-3xl font-black tracking-tighter leading-none text-white">
-                                    <CountUp value={stats.netWorth} />
-                                </p>
-                                <p className="text-[11px] font-bold text-white/40">Total standing</p>
-                            </div>
-                        </div>
+                    <div className="rounded-2xl border border-border bg-card p-5 space-y-2">
+                        <span className="text-xs font-medium text-muted-foreground">Net worth</span>
+                        <p className="text-2xl font-semibold tracking-tight tabular-nums leading-none text-foreground">
+                            <CountUp value={stats.netWorth} />
+                        </p>
+                        <p className="text-xs text-muted-foreground">Total standing</p>
                     </div>
                 </motion.div>
 
                 {/* Directory & Entity Counts */}
-                <motion.div variants={itemVariants} className="space-y-4">
-                    <h3 className="text-xs font-black uppercase tracking-[0.2em] text-muted-foreground/60 px-1">Directory & Contacts</h3>
+                <motion.div variants={itemVariants} className="space-y-3">
+                    <h3 className="text-sm font-medium text-muted-foreground px-1">Directory & contacts</h3>
                     <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
                         {[
-                            {
-                                label: "Customers",
-                                count: counts.customer,
-                                icon: <UserCheck size={18} />,
-                                colorClass: "text-blue-600 dark:text-blue-400 bg-blue-500/10 border-blue-100/50 dark:border-blue-500/20",
-                                hoverBorder: "hover:border-blue-500/30 hover:shadow-blue-500/5",
-                                glowBg: "bg-blue-400"
-                            },
-                            {
-                                label: "Suppliers",
-                                count: counts.supplier,
-                                icon: <Truck size={18} />,
-                                colorClass: "text-amber-600 dark:text-amber-400 bg-amber-500/10 border-amber-100/50 dark:border-amber-500/20",
-                                hoverBorder: "hover:border-amber-500/30 hover:shadow-amber-500/5",
-                                glowBg: "bg-amber-400"
-                            },
-                            {
-                                label: "Employees",
-                                count: counts.employee,
-                                icon: <Briefcase size={18} />,
-                                colorClass: "text-violet-600 dark:text-violet-400 bg-violet-500/10 border-violet-100/50 dark:border-violet-500/20",
-                                hoverBorder: "hover:border-violet-500/30 hover:shadow-violet-500/5",
-                                glowBg: "bg-violet-400"
-                            },
-                            {
-                                label: "Other",
-                                count: counts.other,
-                                icon: <HelpCircle size={18} />,
-                                colorClass: "text-rose-600 dark:text-rose-400 bg-rose-500/10 border-rose-100/50 dark:border-rose-500/20",
-                                hoverBorder: "hover:border-rose-500/30 hover:shadow-rose-500/5",
-                                glowBg: "bg-rose-400"
-                            }
+                            { label: "Customers", count: counts.customer, icon: <UserCheck className="h-4 w-4 stroke-[1.5]" /> },
+                            { label: "Suppliers", count: counts.supplier, icon: <Truck className="h-4 w-4 stroke-[1.5]" /> },
+                            { label: "Employees", count: counts.employee, icon: <Briefcase className="h-4 w-4 stroke-[1.5]" /> },
+                            { label: "Other", count: counts.other, icon: <HelpCircle className="h-4 w-4 stroke-[1.5]" /> },
                         ].map((item, i) => (
-                            <Card key={i} className={cn("p-8 flex flex-row items-center justify-between border-2 bg-card group relative overflow-hidden transition-all duration-300 rounded-[2rem] shadow-xs hover:scale-[1.02]", item.hoverBorder)}>
-                                <div className="space-y-1 relative z-10">
-                                    <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground/50">{item.label}</p>
-                                    <h4 className="text-2xl font-black tracking-tight">{item.count}</h4>
+                            <Card key={i} className="p-5 flex flex-row items-center justify-between border border-border bg-card rounded-2xl">
+                                <div className="space-y-1">
+                                    <p className="text-xs text-muted-foreground">{item.label}</p>
+                                    <h4 className="text-2xl font-semibold tracking-tight tabular-nums">{item.count}</h4>
                                 </div>
-                                <div className={cn("h-10 w-10 rounded-xl flex items-center justify-center shrink-0 border transition-all duration-500 group-hover:scale-110 group-hover:rotate-12 relative z-10", item.colorClass)}>
+                                <div className="h-9 w-9 rounded-lg border border-border/60 bg-muted/40 text-muted-foreground flex items-center justify-center shrink-0">
                                     {item.icon}
                                 </div>
-                                <div className={cn("absolute -bottom-10 -left-10 h-24 w-24 rounded-full blur-2xl opacity-0 group-hover:opacity-15 transition-opacity duration-500", item.glowBg)} />
                             </Card>
                         ))}
                     </div>
@@ -328,34 +283,24 @@ export default function BusinessDetailPage() {
 
                 {/* Additional Stats Section */}
                 <motion.div variants={itemVariants} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <Card className={cn(
-                        "p-10 flex flex-row items-center justify-between border-2 bg-card group relative overflow-hidden transition-all duration-300 rounded-[2rem] hover:scale-[1.01] hover:border-emerald-500/30 hover:shadow-emerald-500/5"
-                    )}>
-                        <div className="space-y-1 relative z-10">
-                            <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground/50">Total Transactions</p>
-                            <h4 className="text-2xl font-black tracking-tight">{counts.transaction}</h4>
+                    <Card className="p-5 flex flex-row items-center justify-between border border-border bg-card rounded-2xl">
+                        <div className="space-y-1">
+                            <p className="text-xs text-muted-foreground">Total transactions</p>
+                            <h4 className="text-2xl font-semibold tracking-tight tabular-nums">{counts.transaction}</h4>
                         </div>
-                        <div className={cn(
-                            "h-10 w-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-110 relative z-10"
-                        )}>
-                            <ChevronRight size={18} className="transition-transform duration-300 group-hover:translate-x-0.5" />
+                        <div className="h-9 w-9 rounded-lg border border-border/60 bg-muted/40 text-muted-foreground flex items-center justify-center shrink-0">
+                            <ChevronRight className="h-4 w-4 stroke-[1.5]" />
                         </div>
-                        <div className="absolute -bottom-10 -left-10 h-24 w-24 rounded-full blur-2xl opacity-0 group-hover:opacity-15 transition-opacity duration-500 bg-emerald-400" />
                     </Card>
 
-                    <Card className={cn(
-                        "p-10 flex flex-row items-center justify-between border-2 bg-card group relative overflow-hidden transition-all duration-300 rounded-[2rem] hover:scale-[1.01] hover:border-blue-500/30 hover:shadow-blue-500/5"
-                    )}>
-                        <div className="space-y-1 relative z-10">
-                            <p className="text-[10px] uppercase font-black tracking-widest text-muted-foreground/50">Total Accounts</p>
-                            <h4 className="text-2xl font-black tracking-tight">{counts.accounts}</h4>
+                    <Card className="p-5 flex flex-row items-center justify-between border border-border bg-card rounded-2xl">
+                        <div className="space-y-1">
+                            <p className="text-xs text-muted-foreground">Total accounts</p>
+                            <h4 className="text-2xl font-semibold tracking-tight tabular-nums">{counts.accounts}</h4>
                         </div>
-                        <div className={cn(
-                            "h-10 w-10 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 transition-all duration-300 group-hover:scale-110 relative z-10"
-                        )}>
-                            <ChevronRight size={18} className="transition-transform duration-300 group-hover:translate-x-0.5" />
+                        <div className="h-9 w-9 rounded-lg border border-border/60 bg-muted/40 text-muted-foreground flex items-center justify-center shrink-0">
+                            <ChevronRight className="h-4 w-4 stroke-[1.5]" />
                         </div>
-                        <div className="absolute -bottom-10 -left-10 h-24 w-24 rounded-full blur-2xl opacity-0 group-hover:opacity-15 transition-opacity duration-500 bg-blue-400" />
                     </Card>
                 </motion.div>
             </motion.div>

@@ -32,7 +32,7 @@ export default async function CustomersTab({ partyType, search, includeInactive 
         />
       </Suspense>
 
-      <p className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+      <p className="text-sm font-medium text-muted-foreground">
         {t("parties.recently_active", lang)}
       </p>
 
@@ -53,9 +53,9 @@ export default async function CustomersTab({ partyType, search, includeInactive 
 
       <FooterButtons>
         <AddPartiesModal type={partyType}>
-          <Button className="h-14 w-14 md:w-auto md:px-12 rounded-full md:gap-3 font-semibold uppercase bg-primary text-white shadow-lg shadow-primary/30 transition-all hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 p-0 md:py-2">
-            <Plus className="size-6 sm:size-5" />
-            <span className="hidden md:block">
+          <Button className="h-11 w-11 md:w-auto md:px-5 rounded-xl md:gap-2 font-medium bg-primary text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 p-0 md:py-2">
+            <Plus className="h-4 w-4 stroke-[1.5]" />
+            <span className="hidden md:inline text-sm">
               {partyType === PartyType.CUSTOMER ? t("parties.add_new_customer", lang) :
                 partyType === PartyType.SUPPLIER ? t("parties.add_new_supplier", lang) :
                   partyType === PartyType.EMPLOYEE ? t("parties.add_new_employee", lang) :

@@ -659,18 +659,20 @@ export const AddTransactionModal = ({
           side="right"
           className="w-full! h-full! sm:max-w-[70vw]! lg:max-w-[35vw]! border-l-0 sm:border-l p-0 flex flex-col overflow-hidden bg-background"
         >
-          <SheetHeader className="px-4 py-4 border-b bg-muted/20 backdrop-blur-sm">
+          <SheetHeader className="px-5 py-4 border-b bg-linear-to-r from-muted/30 via-background to-background">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className={cn(
-                  "h-10 w-10 rounded-2xl flex items-center justify-center shadow-lg transition-colors duration-400",
-                  isOut ? "bg-rose-500 text-white shadow-rose-200" : "bg-emerald-500 text-white shadow-emerald-200"
+                  "h-10 w-10 rounded-xl flex items-center justify-center text-white shadow-sm transition-colors",
+                  isOut
+                    ? "bg-linear-to-br from-rose-500 to-rose-600"
+                    : "bg-linear-to-br from-emerald-500 to-emerald-600"
                 )}>
-                  {isOut ? <ArrowUpRight size={20} /> : <ArrowDownLeft size={20} />}
+                  {isOut ? <ArrowUpRight className="h-5 w-5 stroke-[1.75]" /> : <ArrowDownLeft className="h-5 w-5 stroke-[1.75]" />}
                 </div>
                 <div>
-                  <SheetTitle className="text-xl font-black tracking-tight">{title || tran("cashbook.new_entry")}</SheetTitle>
-                  <p className="text-[10px] font-black uppercase tracking-widest text-muted-foreground/60">
+                  <SheetTitle className="text-lg font-semibold tracking-tight">{title || tran("cashbook.new_entry")}</SheetTitle>
+                  <p className="text-xs text-muted-foreground capitalize">
                     {tran(`common.${ModalMode[mode].toLowerCase()}`)} {tran("common.entry")}
                   </p>
                 </div>
@@ -680,25 +682,27 @@ export const AddTransactionModal = ({
 
           <div className="flex-1 overflow-y-auto custom-scrollbar">
             {/* Money In/Out Toggle */}
-            <div className="bg-muted/50 p-1 mx-6 rounded-4xl flex items-center shadow-inner border border-muted-foreground/5">
+            <div className="bg-muted/60 p-1 mx-6 mt-5 rounded-xl flex items-center border border-border">
               <button
+                type="button"
                 onClick={() => setCurrentDirection(TransactionDirection.IN)}
                 className={cn(
-                  "flex-1 py-3 text-[10px] font-black uppercase tracking-[0.2em] rounded-2xl transition-all duration-400 ease-out",
+                  "flex-1 py-2 text-xs font-medium rounded-lg transition-colors",
                   !isOut
-                    ? "bg-background text-emerald-600 shadow-xl scale-[1.02] border border-emerald-100/50"
-                    : "text-muted-foreground/40 hover:text-muted-foreground/60"
+                    ? "bg-background text-emerald-600 dark:text-emerald-400 shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 {tran("cashbook.money_in")}
               </button>
               <button
+                type="button"
                 onClick={() => setCurrentDirection(TransactionDirection.OUT)}
                 className={cn(
-                  "flex-1 py-3 text-[10px] font-black uppercase tracking-[0.2em] rounded-2xl transition-all duration-400 ease-out",
+                  "flex-1 py-2 text-xs font-medium rounded-lg transition-colors",
                   isOut
-                    ? "bg-background text-rose-600 shadow-xl scale-[1.02] border border-rose-100/50"
-                    : "text-muted-foreground/40 hover:text-muted-foreground/60"
+                    ? "bg-background text-rose-600 dark:text-rose-400 shadow-xs"
+                    : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 {tran("cashbook.money_out")}
@@ -706,27 +710,19 @@ export const AddTransactionModal = ({
             </div>
 
             <motion.div
-              variants={{
-                hidden: { opacity: 0 },
-                visible: {
-                  opacity: 1,
-                  transition: {
-                    staggerChildren: 0.04
-                  }
-                }
-              }}
-              initial="hidden"
-              animate="visible"
-              className="px-6 py-8 space-y-8"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.2 }}
+              className="px-6 py-6 space-y-6"
             >
               {/* Amount Input */}
-              <motion.div variants={itemVariants} className="text-center space-y-4">
-                <Label className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/50">{tran("common.amount")}</Label>
+              <div className="text-center space-y-3">
+                <Label className="text-xs font-medium text-muted-foreground">{tran("common.amount")}</Label>
                 <div className={cn(
-                  "relative flex items-center justify-center transition-all duration-300",
-                  isOut ? "text-rose-600" : "text-emerald-600"
+                  "relative flex items-center justify-center transition-colors",
+                  isOut ? "text-rose-600 dark:text-rose-400" : "text-emerald-600 dark:text-emerald-400"
                 )}>
-                  <span className="text-4xl font-black mr-2 opacity-50">{getCurrencySymbol(userConfig.currency)}</span>
+                  <span className="text-3xl font-medium mr-1.5 opacity-60">{getCurrencySymbol(userConfig.currency)}</span>
                   <input
                     value={(() => {
                       if (!data.amount) return "";
@@ -747,33 +743,33 @@ export const AddTransactionModal = ({
                     placeholder="0.00"
                     autoFocus
                     className={cn(
-                      "w-full bg-transparent text-6xl font-black text-center outline-none selection:bg-primary/10 transition-all",
-                      isOut ? "placeholder:text-rose-100" : "placeholder:text-emerald-100"
+                      "w-full bg-transparent text-5xl font-semibold tabular-nums text-center outline-none selection:bg-primary/10",
+                      isOut ? "placeholder:text-rose-200 dark:placeholder:text-rose-900" : "placeholder:text-emerald-200 dark:placeholder:text-emerald-900"
                     )}
                   />
                 </div>
-                <div className="h-1 w-24 mx-auto bg-linear-to-r from-transparent via-muted to-transparent rounded-full" />
-              </motion.div>
+                <div className="h-px w-28 mx-auto bg-linear-to-r from-transparent via-border to-transparent" />
+              </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Date Selection */}
-                <motion.div variants={itemVariants} className="space-y-2">
-                  <Label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/60">
-                    <CalendarIcon size={12} /> {tran("common.date")}
+                <div className="space-y-1.5">
+                  <Label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                    <CalendarIcon className="h-3.5 w-3.5 stroke-[1.5]" /> {tran("common.date")}
                   </Label>
                   <Popover open={dateOpen} onOpenChange={setDateOpen}>
                     <PopoverTrigger
                       render={
                         <Button
                           variant="outline"
-                          className="h-14 w-full justify-between rounded-2xl border-2 px-4 text-base font-bold shadow-sm hover:border-primary/50 transition-all"
+                          className="h-11 w-full justify-between rounded-xl border px-3.5 text-sm font-medium shadow-none hover:bg-muted/40 transition-colors"
                         >
                           {format(new Date(data.date), "dd MMM yyyy")}
-                          <ChevronDownIcon size={16} className="text-muted-foreground" />
+                          <ChevronDownIcon size={15} className="text-muted-foreground" />
                         </Button>
                       }
                     />
-                    <PopoverContent className="w-auto p-0 rounded-3xl overflow-hidden shadow-2xl border-0" align="start">
+                    <PopoverContent className="w-auto p-0 rounded-2xl overflow-hidden shadow-lg border border-border" align="start">
                       <Calendar
                         mode="single"
                         selected={new Date(data.date)}
@@ -786,49 +782,44 @@ export const AddTransactionModal = ({
                       />
                     </PopoverContent>
                   </Popover>
-                </motion.div>
+                </div>
 
                 {/* Time Selection */}
-                <motion.div variants={itemVariants} className="space-y-2">
-                  <Label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/60">
-                    <Clock size={12} /> {tran("common.time")}
+                <div className="space-y-1.5">
+                  <Label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                    <Clock className="h-3.5 w-3.5 stroke-[1.5]" /> {tran("common.time")}
                   </Label>
                   <input
                     type="time"
                     value={data.time}
                     onChange={(e) => setData({ ...data, time: e.target.value })}
-                    className="h-14 w-full rounded-2xl border-2 bg-transparent px-4 text-base font-bold shadow-sm outline-none focus:border-primary transition-all"
+                    className="h-11 w-full rounded-xl border border-input bg-transparent px-3.5 text-sm font-medium outline-none focus:border-primary transition-colors"
                   />
-                </motion.div>
+                </div>
 
-                <motion.div
-                  initial={{ opacity: 0, height: 0 }}
-                  animate={{ opacity: 1, height: "auto" }}
-                  exit={{ opacity: 0, height: 0 }}
-                  className="col-span-full space-y-6 overflow-hidden"
-                >
+                <div className="col-span-full space-y-4">
                   {/* Money Account Selection */}
                   {mode !== ModalMode.ACCOUNT && (
-                    <div className="space-y-2">
-                      <Label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/60">
-                        <Wallet size={12} /> {moneyLabel}
+                    <div className="space-y-1.5">
+                      <Label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                        <Wallet className="h-3.5 w-3.5 stroke-[1.5]" /> {moneyLabel}
                       </Label>
                       <Select
                         value={moneyAccountId}
                         onValueChange={(val) => val && handleMoneyAccountChange(val)}
                       >
-                        <SelectTrigger className="h-14 w-full rounded-2xl border-2 px-4 text-base font-bold shadow-sm hover:border-primary transition-all text-foreground bg-background">
+                        <SelectTrigger className="h-11 w-full rounded-xl border px-3.5 text-sm font-medium shadow-none hover:bg-muted/40 transition-colors text-foreground bg-background">
                           <SelectValue placeholder={tran("common.choose_account")}>
                             {allAccounts.find(a => a.id === moneyAccountId)?.name}
                           </SelectValue>
                         </SelectTrigger>
-                        <SelectContent className="rounded-2xl shadow-xl max-h-75">
+                        <SelectContent className="rounded-xl shadow-md max-h-72">
                           {moneyAccounts.map(acc => (
-                            <SelectItem key={acc.id} value={acc.id} className="py-2 px-4 focus:bg-primary/90 rounded-xl cursor-pointer">
+                            <SelectItem key={acc.id} value={acc.id} className="py-2 px-3 rounded-lg cursor-pointer">
                               <div className="flex flex-col">
-                                <span className="font-bold text-sm">{acc.name}</span>
-                                <span className="text-[10px] text-muted-foreground/90 italic">
-                                  {acc.moneyType || acc.categoryType || acc.type}
+                                <span className="font-medium text-sm">{acc.name}</span>
+                                <span className="text-xs text-muted-foreground capitalize">
+                                  {(acc.moneyType || acc.categoryType || acc.type).toLowerCase()}
                                 </span>
                               </div>
                             </SelectItem>
@@ -840,26 +831,26 @@ export const AddTransactionModal = ({
 
                   {/* Partner Account Selection (Category/Transfer) */}
                   {mode !== ModalMode.PARTY && (
-                    <div className="space-y-2">
-                      <Label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/60">
-                        <Wallet size={12} /> {partnerLabel}
+                    <div className="space-y-1.5">
+                      <Label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                        <Wallet className="h-3.5 w-3.5 stroke-[1.5]" /> {partnerLabel}
                       </Label>
                       <Select
                         value={partnerAccountId}
                         onValueChange={(val) => val && handlePartnerAccountChange(val)}
                       >
-                        <SelectTrigger className="h-14 w-full rounded-2xl border-2 px-4 text-base font-bold shadow-sm hover:border-primary/50 transition-all text-foreground bg-background">
+                        <SelectTrigger className="h-11 w-full rounded-xl border px-3.5 text-sm font-medium shadow-none hover:bg-muted/40 transition-colors text-foreground bg-background">
                           <SelectValue placeholder={tran("common.select_category_or_account")}>
                             {allAccounts.find(a => a.id === partnerAccountId)?.name}
                           </SelectValue>
                         </SelectTrigger>
-                        <SelectContent className="rounded-2xl shadow-xl max-h-75">
+                        <SelectContent className="rounded-xl shadow-md max-h-72">
                           {partnerOptions.map(acc => (
-                            <SelectItem key={acc.id} value={acc.id} className="py-2 px-4 focus:bg-primary/90 rounded-xl cursor-pointer">
+                            <SelectItem key={acc.id} value={acc.id} className="py-2 px-3 rounded-lg cursor-pointer">
                               <div className="flex flex-col">
-                                <span className="font-bold text-sm">{acc.name}</span>
-                                <span className="text-[10px] text-muted-foreground/90 italic">
-                                  {acc.partyType || acc.categoryType || acc.type}
+                                <span className="font-medium text-sm">{acc.name}</span>
+                                <span className="text-xs text-muted-foreground capitalize">
+                                  {(acc.partyType || acc.categoryType || acc.type).toLowerCase()}
                                 </span>
                               </div>
                             </SelectItem>
@@ -868,31 +859,31 @@ export const AddTransactionModal = ({
                       </Select>
                     </div>
                   )}
-                </motion.div>
+                </div>
               </div>
 
               {/* Note */}
-              <motion.div variants={itemVariants} className="space-y-2">
-                <Label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/60">
-                  <Paperclip size={12} /> {tran("common.description")}
+              <div className="space-y-1.5">
+                <Label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                  <Paperclip className="h-3.5 w-3.5 stroke-[1.5]" /> {tran("common.description")}
                 </Label>
                 <Textarea
                   placeholder={tran("common.what_is_this_for")}
                   value={data.description}
                   onChange={(e) => setData({ ...data, description: e.target.value })}
-                  className="min-h-25 rounded-2xl border-2 p-4 text-base font-medium transition-all focus:border-primary focus:ring-0"
+                  className="min-h-24 rounded-xl border p-3.5 text-sm transition-colors focus:border-primary focus:ring-0"
                 />
-              </motion.div>
+              </div>
 
               {/* Invoice & Documents Upload */}
-              <motion.div variants={itemVariants} className="space-y-3">
+              <div className="space-y-2.5">
                 <div className="flex items-center justify-between">
-                  <Label className="flex items-center gap-2 text-[10px] font-black uppercase tracking-[0.15em] text-muted-foreground/60">
-                    <Receipt size={12} /> Invoice & Documents
+                  <Label className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                    <Receipt className="h-3.5 w-3.5 stroke-[1.5]" /> Invoice & documents
                   </Label>
                   {data.documents?.length > 0 && (
-                    <span className="text-[10px] font-black uppercase tracking-wider text-muted-foreground/50 bg-muted px-2 py-0.5 rounded-full">
-                      {data.documents.length} {data.documents.length === 1 ? "File" : "Files"}
+                    <span className="text-xs font-mono tabular-nums text-muted-foreground">
+                      {data.documents.length} {data.documents.length === 1 ? "file" : "files"}
                     </span>
                   )}
                 </div>
@@ -913,10 +904,10 @@ export const AddTransactionModal = ({
                   }}
                   onClick={() => fileInputRef.current?.click()}
                   className={cn(
-                    "relative group flex flex-col items-center justify-center p-4 border-2 border-dashed rounded-2xl cursor-pointer transition-all duration-200",
+                    "relative group flex flex-col items-center justify-center p-4 border border-dashed rounded-xl cursor-pointer transition-colors",
                     isDragging
-                      ? "border-primary bg-primary/5 scale-[1.01]"
-                      : "border-muted-foreground/20 hover:border-primary/50 bg-muted/20 hover:bg-muted/40"
+                      ? "border-primary bg-primary/5"
+                      : "border-border hover:border-primary/50 bg-muted/20 hover:bg-muted/40"
                   )}
                 >
                   <input
@@ -931,13 +922,13 @@ export const AddTransactionModal = ({
                     <div className="w-full space-y-2 py-1">
                       <div className="flex items-center justify-between text-primary">
                         <div className="flex items-center gap-2">
-                          <Loader2 className="animate-spin shrink-0" size={16} />
-                          <span className="text-xs font-bold uppercase tracking-wider">
+                          <Loader2 className="animate-spin shrink-0 h-4 w-4" />
+                          <span className="text-xs font-medium">
                             Uploading {activeUploads.length}{" "}
                             {activeUploads.length === 1 ? "file" : "files"}...
                           </span>
                         </div>
-                        <span className="text-xs font-black tabular-nums">
+                        <span className="text-xs font-medium tabular-nums">
                           {Math.round(
                             activeUploads.reduce((sum, u) => sum + u.progress, 0) /
                               activeUploads.length
@@ -947,7 +938,7 @@ export const AddTransactionModal = ({
                       </div>
                       <div className="h-1.5 w-full rounded-full bg-primary/15 overflow-hidden">
                         <div
-                          className="h-full rounded-full bg-primary transition-all duration-150 ease-out"
+                          className="h-full rounded-full bg-linear-to-r from-primary/80 to-primary transition-[width] duration-150 ease-out"
                           style={{
                             width: `${Math.round(
                               activeUploads.reduce((sum, u) => sum + u.progress, 0) /
@@ -959,15 +950,15 @@ export const AddTransactionModal = ({
                     </div>
                   ) : (
                     <div className="flex items-center gap-3 py-1 text-center sm:text-left">
-                      <div className="h-9 w-9 shrink-0 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:scale-110 transition-transform">
-                        <UploadCloud size={18} />
+                      <div className="h-9 w-9 shrink-0 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+                        <UploadCloud className="h-4 w-4 stroke-[1.5]" />
                       </div>
                       <div>
-                        <p className="text-xs font-bold text-foreground">
-                          Click or drag & drop to upload invoices & receipts
+                        <p className="text-xs font-medium text-foreground">
+                          Click or drag and drop invoices & receipts
                         </p>
-                        <p className="text-[10px] text-muted-foreground/60 font-medium">
-                          Supports JPG, PNG, JPEG, PDF (up to {MAX_TRANSACTION_FILE_SIZE_MB}MB each)
+                        <p className="text-xs text-muted-foreground">
+                          JPG, PNG, JPEG, PDF (up to {MAX_TRANSACTION_FILE_SIZE_MB}MB each)
                         </p>
                       </div>
                     </div>
@@ -980,21 +971,21 @@ export const AddTransactionModal = ({
                     {activeUploads.map((upload) => (
                       <div
                         key={upload.id}
-                        className="p-3 rounded-2xl bg-primary/5 border border-primary/20 space-y-2"
+                        className="p-3 rounded-xl bg-primary/5 border border-primary/20 space-y-2"
                       >
                         <div className="flex items-center justify-between gap-3">
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <Loader2 className="animate-spin text-primary shrink-0" size={16} />
+                            <Loader2 className="animate-spin text-primary shrink-0 h-4 w-4" />
                             <div className="min-w-0">
-                              <p className="text-xs font-bold text-foreground truncate">
+                              <p className="text-xs font-medium text-foreground truncate">
                                 {upload.fileName}
                               </p>
-                              <p className="text-[10px] text-muted-foreground font-semibold">
+                              <p className="text-xs text-muted-foreground">
                                 {formatFileSize(upload.fileSize)}
                               </p>
                             </div>
                           </div>
-                          <span className="shrink-0 text-[10px] font-black uppercase tracking-wider text-primary tabular-nums">
+                          <span className="shrink-0 text-xs font-medium text-primary tabular-nums">
                             {upload.status === "processing"
                               ? "Processing..."
                               : `${upload.progress}%`}
@@ -1002,7 +993,7 @@ export const AddTransactionModal = ({
                         </div>
                         <div className="h-1.5 w-full rounded-full bg-primary/15 overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-primary transition-all duration-150 ease-out"
+                            className="h-full rounded-full bg-linear-to-r from-primary/80 to-primary transition-[width] duration-150 ease-out"
                             style={{ width: `${upload.progress}%` }}
                           />
                         </div>
@@ -1019,28 +1010,24 @@ export const AddTransactionModal = ({
                       return (
                         <div
                           key={doc.id || doc.documentRelativePath || idx}
-                          className="group flex items-center justify-between p-3 rounded-2xl bg-muted/40 border border-border/50 hover:border-primary/30 transition-all"
+                          className="group flex items-center justify-between p-3 rounded-xl bg-muted/30 border border-border hover:bg-muted/50 transition-colors"
                         >
                           <div
                             onClick={() => handlePreviewDocument(doc)}
                             className="flex items-center gap-3 flex-1 min-w-0 cursor-pointer"
                           >
                             <div className={cn(
-                              "h-10 w-10 shrink-0 rounded-xl flex items-center justify-center font-bold text-[10px] uppercase shadow-xs transition-transform group-hover:scale-105",
-                              isPdf ? "bg-rose-500/10 text-rose-600 border border-rose-500/20" : "bg-primary/10 text-primary border border-primary/20"
+                              "h-9 w-9 shrink-0 rounded-lg flex items-center justify-center font-medium text-xs",
+                              isPdf ? "bg-rose-500/10 text-rose-600 dark:text-rose-400" : "bg-primary/10 text-primary"
                             )}>
-                              {isPdf ? (
-                                <span className="font-black">PDF</span>
-                              ) : (
-                                <FileImage size={18} />
-                              )}
+                              {isPdf ? "PDF" : <FileImage className="h-4 w-4 stroke-[1.5]" />}
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="text-sm font-bold text-foreground truncate group-hover:text-primary transition-colors">
+                              <p className="text-sm font-medium text-foreground truncate group-hover:text-primary transition-colors">
                                 {doc.fileName}
                               </p>
-                              <p className="text-[10px] text-muted-foreground font-semibold">
-                                {doc.fileSize ? formatFileSize(doc.fileSize) : isPdf ? "PDF Document" : "Image File"}
+                              <p className="text-xs text-muted-foreground">
+                                {doc.fileSize ? formatFileSize(doc.fileSize) : isPdf ? "PDF document" : "Image file"}
                               </p>
                             </div>
                           </div>
@@ -1050,24 +1037,24 @@ export const AddTransactionModal = ({
                               type="button"
                               variant="ghost"
                               size="icon"
-                              className="h-8 w-8 rounded-xl text-muted-foreground hover:text-foreground hover:bg-background"
+                              className="h-8 w-8 rounded-lg text-muted-foreground hover:text-foreground hover:bg-background"
                               onClick={() => handlePreviewDocument(doc)}
                               title="Preview document"
                             >
-                              <Eye size={16} />
+                              <Eye className="h-4 w-4 stroke-[1.5]" />
                             </Button>
                             <Button
                               type="button"
                               variant="ghost"
                               size="icon"
-                              className="h-8 w-8 rounded-xl text-rose-500 hover:text-rose-600 hover:bg-rose-500/10"
+                              className="h-8 w-8 rounded-lg text-rose-600 hover:text-rose-700 hover:bg-rose-500/10"
                               onClick={(e) => {
                                 e.stopPropagation();
                                 handleRemoveDocument(idx);
                               }}
                               title="Remove document"
                             >
-                              <Trash2 size={16} />
+                              <Trash2 className="h-4 w-4 stroke-[1.5]" />
                             </Button>
                           </div>
                         </div>
@@ -1075,17 +1062,17 @@ export const AddTransactionModal = ({
                     })}
                   </div>
                 )}
-              </motion.div>
+              </div>
             </motion.div>
           </div>
 
           {/* Footer Actions */}
-          <div className="p-2 border-t bg-background/50 backdrop-blur-md pb-[env(safe-area-inset-bottom,24px)]">
-            <div className="flex gap-4">
+          <div className="p-3 border-t bg-linear-to-t from-muted/30 to-background pb-[env(safe-area-inset-bottom,16px)]">
+            <div className="flex gap-3">
               <Button
                 variant="outline"
                 onClick={() => setOpen(false)}
-                className="h-12 flex-1 rounded-2xl text-base font-bold border-2"
+                className="h-11 flex-1 rounded-xl text-sm font-medium"
               >
                 {tran("common.discard")}
               </Button>
@@ -1093,21 +1080,21 @@ export const AddTransactionModal = ({
                 onClick={handleAddTransaction}
                 disabled={loadingAccounts || transactionMutation.isPending || isUploading}
                 className={cn(
-                  "h-12 flex-2 rounded-2xl text-white text-base font-black uppercase tracking-widest gap-2 shadow-xl active:scale-[0.97] transition-all",
+                  "h-11 flex-2 rounded-xl text-white text-sm font-medium gap-2 shadow-sm active:scale-[0.98] transition-colors",
                   isOut
-                    ? "bg-rose-600 hover:bg-rose-700 shadow-rose-200"
-                    : "bg-emerald-600 hover:bg-emerald-700 shadow-emerald-200"
+                    ? "bg-linear-to-r from-rose-600 to-rose-500 hover:from-rose-700 hover:to-rose-600"
+                    : "bg-linear-to-r from-emerald-600 to-emerald-500 hover:from-emerald-700 hover:to-emerald-600"
                 )}
               >
                 {transactionMutation.isPending ? (
                   <>
-                    <Loader2 className="animate-spin" size={20} />
+                    <Loader2 className="animate-spin h-4 w-4" />
                     {tran("cashbook.recording")}
                   </>
                 ) : (
                   <>
                     {isOut ? tran("cashbook.confirm_pay") : tran("cashbook.confirm_receive")}
-                    {isOut ? <ArrowUpRight size={20} /> : <ArrowDownLeft size={20} />}
+                    {isOut ? <ArrowUpRight className="h-4 w-4 stroke-[1.75]" /> : <ArrowDownLeft className="h-4 w-4 stroke-[1.75]" />}
                   </>
                 )}
               </Button>

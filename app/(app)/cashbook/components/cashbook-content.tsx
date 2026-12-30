@@ -28,7 +28,7 @@ export function CashbookContent({
       <CashSummary totalIn={totalIn} totalOut={totalOut} isLoading={isLoading} />
 
       <div>
-        <p className="mb-4 text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/60">
+        <p className="mb-3 text-sm font-medium text-muted-foreground">
           {tran("common.transactions")}
         </p>
 

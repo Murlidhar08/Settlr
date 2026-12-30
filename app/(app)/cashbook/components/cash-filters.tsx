@@ -141,15 +141,15 @@ export default function CashFilters({
         <div className="relative group">
           <Search
             className={cn(
-              "absolute left-4 top-1/2 -translate-y-1/2 size-3.5 sm:size-4 transition-colors",
-              isPending ? "text-primary animate-pulse" : "text-muted-foreground"
+              "absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 transition-colors stroke-[1.5]",
+              isPending ? "text-primary" : "text-muted-foreground"
             )}
           />
           <Input
             placeholder={tran("common.search_cashbook")}
             value={searchValue}
             onChange={(e) => setSearchValue(e.target.value)}
-            className="h-10 sm:h-12 rounded-2xl pl-10 sm:pl-11 pr-10 sm:pr-11 bg-muted/30 border-2 border-transparent focus:border-primary/20 focus:bg-background transition-all shadow-sm font-medium text-xs sm:text-sm"
+            className="h-10 rounded-xl pl-10 pr-10 bg-muted/40 border border-border/60 focus-visible:ring-1 focus-visible:ring-primary/40 focus:bg-background transition-colors shadow-none text-sm"
           />
           <AnimatePresence>
             {searchValue && (
@@ -182,15 +182,15 @@ export default function CashFilters({
                   variant={isDateActive ? "default" : "secondary"}
                   size="sm"
                   className={cn(
-                    "rounded-xl gap-1.5 sm:gap-2 font-bold uppercase tracking-widest text-[9px] sm:text-[10px] h-9 sm:h-10 max-w-full min-w-0 transition-all",
+                    "rounded-xl gap-2 font-medium text-xs h-9 max-w-full min-w-0 transition-colors",
                     isDateActive
-                      ? "px-3.5 sm:px-5 shadow-lg shadow-primary/20"
-                      : "px-3 sm:px-4 bg-muted/40 hover:bg-muted"
+                      ? "px-3.5"
+                      : "px-3 bg-muted/60 hover:bg-muted border border-border/60"
                   )}
                 >
                   <CalendarIcon
                     size={14}
-                    className={cn("shrink-0", isPending && isDateActive && "animate-pulse")}
+                    className="shrink-0 stroke-[1.5]"
                   />
                   <span className="truncate">{getDateLabel()}</span>
                 </Button>
@@ -198,7 +198,7 @@ export default function CashFilters({
             />
 
             <PopoverContent
-              className="w-auto p-0 rounded-3xl overflow-hidden shadow-2xl border-0"
+              className="w-auto p-0 rounded-2xl overflow-hidden shadow-lg border border-border"
               align="start"
             >
               <Calendar
@@ -275,20 +275,20 @@ export default function CashFilters({
         >
           <SelectTrigger
             className={cn(
-              "h-9 sm:h-10 rounded-xl px-3 sm:px-4 font-bold uppercase tracking-widest text-[9px] sm:text-[10px] shadow-none focus-visible:ring-1 shrink-0 w-38 sm:w-44 transition-all",
+              "h-9 rounded-xl px-3 font-medium text-xs shadow-none focus-visible:ring-1 shrink-0 w-38 sm:w-44 transition-colors",
               optPeriod
                 ? "bg-primary/10 text-primary border-primary/20"
-                : "bg-muted/40 hover:bg-muted text-foreground border-transparent"
+                : "bg-muted/60 hover:bg-muted text-foreground border-border/60"
             )}
           >
             <SelectValue placeholder="Period" />
           </SelectTrigger>
-          <SelectContent align="end" className="rounded-2xl border-muted/20 shadow-xl">
+          <SelectContent align="end" className="rounded-xl border-border shadow-md">
             {periodItems.map((item) => (
               <SelectItem
                 key={item.value}
                 value={item.value}
-                className="rounded-xl text-xs font-semibold"
+                className="rounded-lg text-xs font-medium"
               >
                 {item.label}
               </SelectItem>
