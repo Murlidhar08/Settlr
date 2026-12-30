@@ -215,7 +215,7 @@ export default function ProfileAvatar() {
                         className={cn(
                           "cursor-pointer flex items-center justify-between p-2 rounded-lg text-foreground hover:bg-muted focus:bg-muted focus:text-foreground gap-2",
                           (account.isBanned || account.isSuspended) &&
-                            "opacity-60 cursor-not-allowed"
+                          "opacity-60 cursor-not-allowed"
                         )}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
