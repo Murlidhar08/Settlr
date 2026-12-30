@@ -44,7 +44,7 @@ export const metadata: Metadata = {
   title: APP.NAME,
   metadataBase: new URL(envServer.BETTER_AUTH_URL),
   description: APP.DESCRIPTION,
-  manifest: "/manifest.json",
+  manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
