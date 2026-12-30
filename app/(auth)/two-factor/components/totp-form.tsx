@@ -58,7 +58,7 @@ export function TotpForm({ callbackUrl }: { callbackUrl?: string }) {
           className="h-12 rounded-lg text-center text-xl tracking-[0.35em] font-mono tabular-nums bg-background border-border/80 transition-colors duration-150 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
         />
         {errors.code && (
-          <p className="text-xs font-medium text-destructive">
+          <p role="alert" className="animate-mi-shake text-xs font-medium text-destructive">
             {errors.code.message}
           </p>
         )}

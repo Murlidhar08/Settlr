@@ -230,7 +230,7 @@ export default function AppTabs({
                 {isActive && (
                   <motion.div
                     layoutId="tabBackground"
-                    className="absolute inset-0 bg-background border border-border/60 rounded-lg shadow-xs z-[-1]"
+                    className="absolute inset-0 bg-card dark:bg-background border border-border/60 rounded-lg shadow-xs z-[-1]"
                     transition={{ duration: 0.22, ease: EASE_OUT }}
                   />
                 )}

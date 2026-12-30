@@ -115,7 +115,7 @@ const THEME_STYLES: Record<
     leftBg: PRIMARY_TOP_GRADIENT,
     logoBg: "bg-primary/10 border-primary/20",
     logoBorderHover: "group-hover:border-primary/40",
-    rightBg: "bg-[oklch(0.541_0.281_293.009)] dark:bg-[oklch(0.49_0.26_293)]",
+    rightBg: "bg-[oklch(0.505_0.205_293)] dark:bg-[oklch(0.49_0.26_293)]",
   },
   destructive: {
     leftBg: PRIMARY_TOP_GRADIENT,

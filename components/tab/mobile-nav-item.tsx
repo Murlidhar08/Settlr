@@ -45,7 +45,7 @@ export function MobileNavItem({
       href={(href || "#") as any}
       onClick={handleClick}
       aria-label={label}
-      className="relative flex-1 flex flex-col items-center justify-center gap-1 h-full rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      className="relative flex-1 flex flex-col items-center justify-center gap-1 h-full rounded-lg transition-transform duration-100 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.95] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
       {active && (
         <motion.div
