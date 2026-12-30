@@ -1,7 +1,6 @@
 "use client";
 
 import { Calendar, Clock, Globe, IndianRupee, Languages, Terminal } from "lucide-react";
-import { toast } from "@/lib/utils/toast";
 import { Button } from "@/components/ui/button";
 import {
   Select,
@@ -10,9 +9,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Currency } from "@/lib/generated/prisma/enums";
-import { tran } from "@/lib/languages/i18n";
-import { cn } from "@/lib/utils";
 import {
   currencyItems,
   dateFormatItems,
@@ -20,6 +16,10 @@ import {
   localeItems,
   timeFormatItems,
 } from "@/lib/constants/common";
+import { Currency } from "@/lib/generated/prisma/enums";
+import { tran } from "@/lib/languages/i18n";
+import { cn } from "@/lib/utils";
+import { toast } from "@/lib/utils/toast";
 import { SettingsRow, SettingsSection } from "./settings-section-row";
 
 interface SettingsGeneralSectionProps {
@@ -41,6 +41,11 @@ interface SettingsGeneralSectionProps {
     mutateAsync: (data: any) => Promise<any>;
   };
 }
+
+const SELECT_TRIGGER_CLASS =
+  "w-full sm:w-48 h-9 rounded-lg border border-border/70 bg-background text-sm font-normal focus-visible:ring-2 focus-visible:ring-ring transition-colors duration-150";
+const SELECT_CONTENT_CLASS =
+  "rounded-xl border border-border/70 shadow-sm bg-popover";
 
 export function SettingsGeneralSection({
   language,
@@ -74,12 +79,16 @@ export function SettingsGeneralSection({
             toast.success(tran("settings.msg.language_updated"));
           }}
         >
-          <SelectTrigger className="w-36 sm:w-44 h-10 rounded-xl border-2 font-bold focus:ring-primary/20">
+          <SelectTrigger className={SELECT_TRIGGER_CLASS}>
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="rounded-2xl shadow-2xl">
+          <SelectContent className={SELECT_CONTENT_CLASS}>
             {languageItems.map((item) => (
-              <SelectItem key={item.value} value={item.value} className="rounded-lg font-medium">
+              <SelectItem
+                key={item.value}
+                value={item.value}
+                className="rounded-lg text-sm font-normal"
+              >
                 {item.label}
               </SelectItem>
             ))}
@@ -101,12 +110,16 @@ export function SettingsGeneralSection({
             toast.success(tran("settings.msg.currency_updated"));
           }}
         >
-          <SelectTrigger className="w-36 sm:w-44 h-10 rounded-xl border-2 font-bold focus:ring-primary/20">
+          <SelectTrigger className={SELECT_TRIGGER_CLASS}>
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="rounded-2xl shadow-2xl">
+          <SelectContent className={SELECT_CONTENT_CLASS}>
             {Object.values(Currency).map((curr) => (
-              <SelectItem key={curr} value={curr} className="rounded-lg font-medium">
+              <SelectItem
+                key={curr}
+                value={curr}
+                className="rounded-lg text-sm font-normal"
+              >
                 {currencyItems[curr]}
               </SelectItem>
             ))}
@@ -127,12 +140,16 @@ export function SettingsGeneralSection({
             toast.success(tran("settings.msg.date_format_updated"));
           }}
         >
-          <SelectTrigger className="w-36 sm:w-44 h-10 rounded-xl border-2 font-bold focus:ring-primary/20">
+          <SelectTrigger className={SELECT_TRIGGER_CLASS}>
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="rounded-2xl shadow-2xl">
+          <SelectContent className={SELECT_CONTENT_CLASS}>
             {dateFormatItems.map((item) => (
-              <SelectItem key={item.value} value={item.value} className="rounded-lg font-medium">
+              <SelectItem
+                key={item.value}
+                value={item.value}
+                className="rounded-lg text-sm font-normal"
+              >
                 {item.label}
               </SelectItem>
             ))}
@@ -153,12 +170,16 @@ export function SettingsGeneralSection({
             toast.success(tran("settings.msg.time_format_updated"));
           }}
         >
-          <SelectTrigger className="w-36 sm:w-44 h-10 rounded-xl border-2 font-bold focus:ring-primary/20">
+          <SelectTrigger className={SELECT_TRIGGER_CLASS}>
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="rounded-2xl shadow-2xl">
+          <SelectContent className={SELECT_CONTENT_CLASS}>
             {timeFormatItems.map((item) => (
-              <SelectItem key={item.value} value={item.value} className="rounded-lg font-medium">
+              <SelectItem
+                key={item.value}
+                value={item.value}
+                className="rounded-lg text-sm font-normal"
+              >
                 {item.label}
               </SelectItem>
             ))}
@@ -180,12 +201,16 @@ export function SettingsGeneralSection({
             toast.success(tran("settings.msg.locale_updated"));
           }}
         >
-          <SelectTrigger className="w-36 sm:w-44 h-10 rounded-xl border-2 font-bold focus:ring-primary/20">
+          <SelectTrigger className={SELECT_TRIGGER_CLASS}>
             <SelectValue />
           </SelectTrigger>
-          <SelectContent className="rounded-2xl shadow-2xl">
+          <SelectContent className={SELECT_CONTENT_CLASS}>
             {Object.entries(localeItems).map(([key, value]) => (
-              <SelectItem key={key} value={key} className="rounded-lg font-medium">
+              <SelectItem
+                key={key}
+                value={key}
+                className="rounded-lg text-sm font-normal"
+              >
                 {value}
               </SelectItem>
             ))}
@@ -196,25 +221,30 @@ export function SettingsGeneralSection({
       {isDebug && (
         <SettingsRow icon={Terminal} label={tran("settings.developer_mode")}>
           <Button
+            type="button"
             variant={isDevMode ? "default" : "outline"}
             size="sm"
             className={cn(
-              "rounded-xl font-bold px-5 sm:px-6",
-              isDevMode && "bg-primary text-primary-foreground shadow-lg shadow-primary/20"
+              "h-9 min-w-16 rounded-lg px-3 text-xs font-medium transition-colors duration-150 cursor-pointer"
             )}
             onClick={async () => {
               const newValue = !isDevMode;
               setIsDevMode(newValue);
               updateConfig({ debug: newValue });
               await upsertSettingsMutation.mutateAsync({ debug: newValue });
-              toast.success(tran(newValue ? "settings.msg.dev_mode_enabled" : "settings.msg.dev_mode_disabled"));
+              toast.success(
+                tran(
+                  newValue
+                    ? "settings.msg.dev_mode_enabled"
+                    : "settings.msg.dev_mode_disabled"
+                )
+              );
             }}
           >
-            {isDevMode ? "ON" : "OFF"}
+            {isDevMode ? "On" : "Off"}
           </Button>
         </SettingsRow>
       )}
     </SettingsSection>
   );
 }
-

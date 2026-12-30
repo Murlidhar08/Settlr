@@ -62,6 +62,8 @@ export default {
         safety_security: "Security",
         active_sessions: "Sessions",
         danger_zone: "Danger Zone",
+        application: "Application",
+        share_app: "Share App",
         theme_mode: "Theme Mode",
         auto: "Auto",
         light: "Light",
@@ -74,6 +76,8 @@ export default {
             language_updated: "Language updated",
             dev_mode_enabled: "Developer mode enabled",
             dev_mode_disabled: "Developer mode disabled",
+            link_copied: "App link copied to clipboard",
+            share_failed: "Unable to share app link",
         }
     },
     danger: {
