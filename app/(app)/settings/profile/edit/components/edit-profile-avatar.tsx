@@ -1,14 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { motion } from "framer-motion";
-import { Camera, Loader2 } from "lucide-react";
+import { Loader2, Trash2, Upload } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { toast } from "@/lib/utils/toast";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import { WinkfoldAvatar } from "@/components/user/winkfold-avatar";
 import { tran } from "@/lib/languages/i18n";
 import { getFileUrl } from "@/lib/utils";
+import { toast } from "@/lib/utils/toast";
 import { useRemoveUserProfile, useUploadProfileImage } from "@/tanstacks/user";
 
 interface EditProfileAvatarProps {
@@ -37,7 +37,7 @@ export function EditProfileAvatar({ user }: EditProfileAvatarProps) {
     if (!file) return;
 
     if (!file.type.startsWith("image/")) {
-      toast.error("Please select an image file.");
+      toast.error("Select an image file");
       return;
     }
 
@@ -51,7 +51,7 @@ export function EditProfileAvatar({ user }: EditProfileAvatarProps) {
       router.refresh();
     } catch (error: any) {
       console.error(error);
-      toast.error(error.message || "Failed to upload profile picture.");
+      toast.error(error.message || "Failed to upload profile picture");
     } finally {
       setIsUploading(false);
       if (fileInputRef.current) {
@@ -65,21 +65,21 @@ export function EditProfileAvatar({ user }: EditProfileAvatarProps) {
     setIsUploading(true);
     try {
       await removeAvatarMutation.mutateAsync(user.id);
-      toast.success("Profile picture removed successfully!");
+      toast.success("Profile picture removed");
       router.refresh();
     } catch (err: any) {
       console.error(err);
-      toast.error(err.message || "Something went wrong.");
+      toast.error(err.message || "Something went wrong");
     } finally {
       setIsUploading(false);
     }
   };
 
   return (
-    <motion.section className="flex flex-col items-center py-8 sm:py-10 relative">
-      <div className="relative group">
+    <div className="flex flex-col sm:flex-row sm:items-center gap-5">
+      <div className="relative shrink-0 w-fit">
         <Avatar
-          className="h-28 w-28 sm:h-32 sm:w-32 ring-4 ring-background shadow-2xl transition-transform duration-500 group-hover:scale-105 cursor-pointer relative overflow-hidden"
+          className="size-20 border border-border/70 cursor-pointer relative overflow-hidden"
           onClick={handleAvatarClick}
         >
           <AvatarImage src={getFileUrl(user?.image)} className="object-cover" />
@@ -87,36 +87,48 @@ export function EditProfileAvatar({ user }: EditProfileAvatarProps) {
             <WinkfoldAvatar name={user?.name || user?.id} interactive />
           </AvatarFallback>
           {isUploading && (
-            <div className="absolute inset-0 bg-black/60 flex items-center justify-center text-white">
-              <Loader2 className="h-6 w-6 animate-spin text-primary" />
+            <div className="absolute inset-0 bg-background/80 flex items-center justify-center text-foreground">
+              <Loader2 className="size-5 animate-spin" strokeWidth={1.5} />
             </div>
           )}
         </Avatar>
-        <motion.button
-          type="button"
-          whileHover={{ scale: 1.1 }}
-          whileTap={{ scale: 0.9 }}
-          onClick={handleAvatarClick}
-          disabled={isUploading}
-          className="absolute bottom-1 right-1 flex h-10 w-10 items-center justify-center rounded-2xl bg-primary text-primary-foreground shadow-lg cursor-pointer border-4 border-background"
-        >
-          <Camera className="h-5 w-5" />
-        </motion.button>
-        <div className="absolute inset-0 rounded-full bg-primary/20 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl -z-10" />
       </div>
-      <p className="mt-4 text-xs font-black uppercase tracking-[0.2em] text-primary/60">
-        {tran("profile.edit.upload_new_avatar")}
-      </p>
-      {user?.image && (
-        <button
-          type="button"
-          onClick={handleRemoveAvatar}
-          disabled={isUploading}
-          className="mt-3 text-xs font-black uppercase tracking-widest text-destructive hover:underline cursor-pointer transition-all duration-300 disabled:opacity-50"
-        >
-          Remove Photo
-        </button>
-      )}
+
+      <div className="space-y-3 min-w-0">
+        <div className="space-y-0.5">
+          <p className="text-sm font-medium text-foreground">Profile photo</p>
+          <p className="text-xs text-muted-foreground">
+            {tran("profile.edit.upload_new_avatar")}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={handleAvatarClick}
+            disabled={isUploading}
+            className="h-9 rounded-lg px-3 text-xs font-medium gap-2 transition-colors duration-150 cursor-pointer"
+          >
+            <Upload className="size-4" strokeWidth={1.5} />
+            <span>Upload photo</span>
+          </Button>
+          {user?.image && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={handleRemoveAvatar}
+              disabled={isUploading}
+              className="h-9 rounded-lg px-3 text-xs font-medium text-destructive hover:bg-destructive/10 hover:text-destructive gap-2 transition-colors duration-150 cursor-pointer"
+            >
+              <Trash2 className="size-4" strokeWidth={1.5} />
+              <span>Remove</span>
+            </Button>
+          )}
+        </div>
+      </div>
+
       <input
         type="file"
         ref={fileInputRef}
@@ -124,7 +136,6 @@ export function EditProfileAvatar({ user }: EditProfileAvatarProps) {
         accept="image/*"
         className="hidden"
       />
-    </motion.section>
+    </div>
   );
 }
-

@@ -62,6 +62,8 @@ export default {
         safety_security: "सुरक्षा",
         active_sessions: "सत्र",
         danger_zone: "खतरे का क्षेत्र",
+        application: "एप्लिकेशन",
+        share_app: "ऐप शेयर करें",
         theme_mode: "थीम मोड",
         auto: "ऑटो",
         light: "लाइट",
@@ -74,6 +76,8 @@ export default {
             language_updated: "भाषा अपडेट की गई",
             dev_mode_enabled: "डेवलपर मोड सक्षम किया गया",
             dev_mode_disabled: "डेवलपर मोड अक्षम किया गया",
+            link_copied: "ऐप लिंक क्लिपबोर्ड पर कॉपी हो गया",
+            share_failed: "ऐप लिंक शेयर नहीं हो सका",
         }
     },
     danger: {

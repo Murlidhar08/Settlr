@@ -1,198 +1,211 @@
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { getUserSession } from "@/lib/auth/auth";
 import { ClientCan } from "@/lib/auth/can-client";
 import { ServerCan } from "@/lib/auth/can-server";
-import { Laptop, Lock, Server, ShieldCheck, Unlock } from "lucide-react";
+import { Laptop, Server } from "lucide-react";
 
 import { DashboardClient } from "./components/dashboard-client";
 import { DashboardInteractions } from "./components/dashboard-interactions";
 import { PwaInstaller } from "./components/pwa-installer";
 
+function GateStatus({ allowed }: { allowed: boolean }) {
+  return (
+    <span
+      className={
+        allowed
+          ? "inline-flex items-center gap-2 text-xs font-medium text-emerald-700 dark:text-emerald-400 shrink-0"
+          : "inline-flex items-center gap-2 text-xs font-medium text-rose-700 dark:text-rose-400 shrink-0"
+      }
+    >
+      <span
+        aria-hidden="true"
+        className={
+          allowed
+            ? "size-1.5 rounded-full bg-emerald-600 dark:bg-emerald-400"
+            : "size-1.5 rounded-full bg-rose-600 dark:bg-rose-400"
+        }
+      />
+      {allowed ? "Granted" : "Denied"}
+    </span>
+  );
+}
+
+interface GateRowProps {
+  resource: "storage" | "config" | "user";
+  action: "read" | "update" | "create";
+  scope: string;
+  mode: "server" | "client";
+}
+
+function GateRow({ resource, action, scope, mode }: GateRowProps) {
+  const permission = `${resource}:${action}`;
+  const content = (
+    <div className="flex items-center justify-between gap-4 px-5 py-4">
+      <div className="min-w-0 space-y-1">
+        <p className="font-mono text-sm text-foreground">{permission}</p>
+        <p className="text-xs text-muted-foreground">{scope}</p>
+      </div>
+      {mode === "server" ? (
+        <ServerCan
+          resource={resource}
+          action={action}
+          fallback={<GateStatus allowed={false} />}
+        >
+          <GateStatus allowed />
+        </ServerCan>
+      ) : (
+        <ClientCan
+          resource={resource}
+          action={action}
+          fallback={<GateStatus allowed={false} />}
+        >
+          <GateStatus allowed />
+        </ClientCan>
+      )}
+    </div>
+  );
+
+  return content;
+}
+
 export default async function Page() {
   const session = await getUserSession();
-  const firstName = session?.user.name?.split(" ")[0] || "User";
+  const displayName = session?.user.name || "User";
+  const firstName = displayName.split(" ")[0] || "User";
   const userRole = session?.user.role || "user";
+  const userEmail = session?.user.email;
 
   return (
-    <div className=" space-y-6 sm:space-y-8 pb-34 max-w-4xl mx-auto w-full">
-      <PwaInstaller />
-      <DashboardClient firstName={firstName} email={session?.user.email} />
-
-      {/* Permission Gate Testing Suite */}
-      <div className="space-y-4 pt-2">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-border/40">
-          <div>
-            <h2 className="text-xl font-bold tracking-tight text-foreground flex items-center gap-2">
-              <ShieldCheck className="size-5 text-primary" />
-              Permission Gates Verification
-            </h2>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Testing ServerCan (Server Component) and ClientCan (Client Component) with role &amp; resource access control.
-            </p>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="text-xs font-medium text-muted-foreground">Current Role:</span>
-            <Badge variant="outline" className="font-mono text-xs uppercase font-bold tracking-wider px-2.5 py-0.5 border-primary/30 text-primary bg-primary/5">
-              {userRole}
-            </Badge>
-          </div>
+    <div className="w-full max-w-360 mx-auto space-y-8 pb-8">
+      {/* Page header */}
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-border/70 pb-6">
+        <div className="space-y-1 min-w-0">
+          <h1 className="text-3xl leading-[1.15] font-medium text-foreground">
+            Dashboard
+          </h1>
+          <p className="text-sm text-muted-foreground truncate">
+            {displayName}
+          </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* SERVER COMPONENT GATE (ServerCan) */}
-          <Card className="border-border/60 shadow-xs bg-linear-to-b from-card to-card/50">
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="p-2 rounded-lg bg-blue-500/10 text-blue-600 dark:text-blue-400">
-                    <Server className="size-4" />
-                  </div>
-                  <div>
-                    <CardTitle className="text-sm font-semibold">Server-Side Gate</CardTitle>
-                    <CardDescription className="text-xs font-mono">{"<ServerCan />"}</CardDescription>
-                  </div>
+        <div className="flex items-center gap-2 text-xs text-muted-foreground shrink-0">
+          <span>Role</span>
+          <span className="inline-flex items-center rounded-md border border-border/70 bg-muted/40 px-2 py-1 font-mono text-xs text-foreground">
+            {userRole}
+          </span>
+        </div>
+      </header>
+
+      <PwaInstaller />
+
+      <DashboardClient firstName={firstName} email={userEmail} />
+
+      {/* Permission gates ledger */}
+      <section aria-labelledby="permission-gates-heading" className="space-y-3">
+        <div className="space-y-1">
+          <h2
+            id="permission-gates-heading"
+            className="text-base font-medium text-foreground"
+          >
+            Permission gates
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Compares ServerCan and ClientCan access decisions for your active role
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-border/70 bg-card overflow-hidden">
+          <div className="grid grid-cols-1 lg:grid-cols-2 divide-y lg:divide-y-0 lg:divide-x divide-border/70">
+            {/* Server-side gate column */}
+            <div className="min-w-0">
+              <div className="flex items-center justify-between gap-4 border-b border-border/70 bg-muted/30 px-5 py-3">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Server
+                    className="size-4 text-muted-foreground shrink-0"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
+                  <span className="text-sm font-medium text-foreground">
+                    ServerCan
+                  </span>
                 </div>
-                <Badge variant="secondary" className="text-[10px] uppercase font-semibold">
+                <span className="font-mono text-xs text-muted-foreground shrink-0">
                   Async RSC
-                </Badge>
+                </span>
               </div>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {/* Server Check 1: storage read */}
-              <div className="rounded-lg border border-border/50 p-3 bg-muted/20 space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-mono text-muted-foreground">storage : read</span>
-                  <span className="text-[11px] text-muted-foreground">(Moderator / Admin)</span>
-                </div>
-                <ServerCan
+              <div className="divide-y divide-border/70">
+                <GateRow
                   resource="storage"
                   action="read"
-                  fallback={
-                    <div className="flex items-center gap-2 text-xs text-rose-500 bg-rose-500/10 border border-rose-500/20 rounded-md p-2">
-                      <Lock className="size-3.5 shrink-0" />
-                      <span>Access Denied: Missing storage:read permission.</span>
-                    </div>
-                  }
-                >
-                  <div className="flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-md p-2">
-                    <Unlock className="size-3.5 shrink-0" />
-                    <span>Access Granted: Server authorized storage:read for this role.</span>
-                  </div>
-                </ServerCan>
-              </div>
-
-              {/* Server Check 2: config update */}
-              <div className="rounded-lg border border-border/50 p-3 bg-muted/20 space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-mono text-muted-foreground">config : update</span>
-                  <span className="text-[11px] text-muted-foreground">(Admin only)</span>
-                </div>
-                <ServerCan
+                  scope="Moderator or admin"
+                  mode="server"
+                />
+                <GateRow
                   resource="config"
                   action="update"
-                  fallback={
-                    <div className="flex items-center gap-2 text-xs text-rose-500 bg-rose-500/10 border border-rose-500/20 rounded-md p-2">
-                      <Lock className="size-3.5 shrink-0" />
-                      <span>Access Denied: Admin role required for config:update.</span>
-                    </div>
-                  }
-                >
-                  <div className="flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-md p-2">
-                    <Unlock className="size-3.5 shrink-0" />
-                    <span>Access Granted: Admin confirmed. Config updates permitted.</span>
-                  </div>
-                </ServerCan>
+                  scope="Admin only"
+                  mode="server"
+                />
               </div>
-            </CardContent>
-          </Card>
+            </div>
 
-          {/* CLIENT COMPONENT GATE (ClientCan) */}
-          <Card className="border-border/60 shadow-xs bg-linear-to-b from-card to-card/50">
-            <CardHeader className="pb-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="p-2 rounded-lg bg-purple-500/10 text-purple-600 dark:text-purple-400">
-                    <Laptop className="size-4" />
-                  </div>
-                  <div>
-                    <CardTitle className="text-sm font-semibold">Client-Side Gate</CardTitle>
-                    <CardDescription className="text-xs font-mono">{"<ClientCan />"}</CardDescription>
-                  </div>
+            {/* Client-side gate column */}
+            <div className="min-w-0">
+              <div className="flex items-center justify-between gap-4 border-b border-border/70 bg-muted/30 px-5 py-3">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Laptop
+                    className="size-4 text-muted-foreground shrink-0"
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                  />
+                  <span className="text-sm font-medium text-foreground">
+                    ClientCan
+                  </span>
                 </div>
-                <Badge variant="secondary" className="text-[10px] uppercase font-semibold">
-                  useSession Reactive
-                </Badge>
+                <span className="font-mono text-xs text-muted-foreground shrink-0">
+                  useSession
+                </span>
               </div>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              {/* Client Check 1: storage read */}
-              <div className="rounded-lg border border-border/50 p-3 bg-muted/20 space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-mono text-muted-foreground">storage : read</span>
-                  <span className="text-[11px] text-muted-foreground">(Moderator / Admin)</span>
-                </div>
-                <ClientCan
+              <div className="divide-y divide-border/70">
+                <GateRow
                   resource="storage"
                   action="read"
-                  fallback={
-                    <div className="flex items-center gap-2 text-xs text-rose-500 bg-rose-500/10 border border-rose-500/20 rounded-md p-2">
-                      <Lock className="size-3.5 shrink-0" />
-                      <span>Client Guarded: Read access hidden.</span>
-                    </div>
-                  }
-                >
-                  <div className="flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-md p-2">
-                    <Unlock className="size-3.5 shrink-0" />
-                    <span>Client Authorized: Reactive UI display enabled.</span>
-                  </div>
-                </ClientCan>
-              </div>
-
-              {/* Client Check 2: user create */}
-              <div className="rounded-lg border border-border/50 p-3 bg-muted/20 space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-mono text-muted-foreground">user : create</span>
-                  <span className="text-[11px] text-muted-foreground">(Admin only)</span>
-                </div>
-                <ClientCan
+                  scope="Moderator or admin"
+                  mode="client"
+                />
+                <GateRow
                   resource="user"
                   action="create"
-                  fallback={
-                    <div className="flex items-center gap-2 text-xs text-rose-500 bg-rose-500/10 border border-rose-500/20 rounded-md p-2">
-                      <Lock className="size-3.5 shrink-0" />
-                      <span>Client Guarded: Create user actions restricted.</span>
-                    </div>
-                  }
-                >
-                  <div className="flex items-center gap-2 text-xs text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-md p-2">
-                    <Unlock className="size-3.5 shrink-0" />
-                    <span>Client Authorized: Create user button unlocked.</span>
-                  </div>
-                </ClientCan>
+                  scope="Admin only"
+                  mode="client"
+                />
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </div>
-      </div>
+      </section>
 
       <DashboardInteractions />
 
       {session.session.userSettings.debug && (
-        <div className="z-50">
-          <div className="bg-amber-500/5 border border-amber-500/20 rounded-xl p-3 backdrop-blur-sm shadow-lg space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-mono text-amber-600 dark:text-amber-400 font-semibold">
-                DEVELOPER MODE ENABLED
-              </span>
-            </div>
-            <p className="text-xs font-mono text-muted-foreground">
-              You are in developer mode, This is useful for
-              testing purposes. To disable this, set debug to false in your
-              user settings.
+        <aside
+          aria-label="Developer mode"
+          className="flex items-start gap-2 rounded-xl border border-amber-600/20 dark:border-amber-400/20 bg-amber-500/5 px-5 py-4"
+        >
+          <span className="flex h-5 items-center shrink-0">
+            <span
+              aria-hidden="true"
+              className="size-1.5 rounded-full bg-amber-600 dark:bg-amber-400"
+            />
+          </span>
+          <div className="space-y-1">
+            <p className="text-sm leading-5 font-medium text-amber-700 dark:text-amber-400">
+              Developer mode
+            </p>
+            <p className="text-xs text-muted-foreground">
+              Debug mode is active for testing. Set debug to false in user settings to hide this notice.
             </p>
           </div>
-        </div>
+        </aside>
       )}
     </div>
   );

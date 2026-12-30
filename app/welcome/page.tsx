@@ -13,7 +13,6 @@ import {
   LogIn,
   ShieldCheck,
   Smartphone,
-  Sparkles,
   Users,
   Zap,
 } from "lucide-react";
@@ -78,41 +77,41 @@ export default async function WelcomePage() {
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col selection:bg-primary/20">
       {/* Top Navigation Bar */}
-      <header className="sticky top-0 z-40 w-full border-b border-border/60 bg-background/80 backdrop-blur-md">
+      <header className="sticky top-0 z-40 w-full border-b border-border/70 bg-background/95">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="h-9 w-9 shrink-0 flex items-center justify-center relative rounded-xl bg-primary/10">
+          <div className="flex items-center gap-2.5">
+            <div className="size-9 shrink-0 flex items-center justify-center rounded-lg bg-primary/10 border border-primary/20 p-1.5">
               <Image
                 src="/images/logo/light_logo.png"
                 alt="Logo"
-                width={26}
-                height={26}
-                className="dark:hidden"
+                width={24}
+                height={24}
+                className="dark:hidden object-contain aspect-square"
               />
               <Image
                 src="/images/logo/dark_logo.png"
                 alt="Logo"
-                width={26}
-                height={26}
-                className="hidden dark:block"
+                width={24}
+                height={24}
+                className="hidden dark:block object-contain aspect-square"
               />
             </div>
-            <span className="font-extrabold text-lg tracking-tight">
+            <span className="font-semibold text-base tracking-tight">
               {appName}
             </span>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-2">
             <ThemeToggle />
             {session ? (
               <Link
                 href="/dashboard"
                 className={cn(
                   buttonVariants({ size: "sm" }),
-                  "rounded-xl font-semibold gap-1.5 shadow-sm"
+                  "rounded-lg font-medium gap-1.5"
                 )}
               >
-                <LayoutDashboard className="w-4 h-4" />
+                <LayoutDashboard className="size-4" />
                 <span>Dashboard</span>
               </Link>
             ) : (
@@ -120,11 +119,11 @@ export default async function WelcomePage() {
                 href="/login"
                 className={cn(
                   buttonVariants({ size: "sm" }),
-                  "rounded-xl font-semibold gap-1.5 shadow-sm"
+                  "rounded-lg font-medium gap-1.5"
                 )}
               >
-                <LogIn className="w-4 h-4" />
-                <span>Login</span>
+                <LogIn className="size-4" />
+                <span>Sign in</span>
               </Link>
             )}
           </div>
@@ -134,19 +133,19 @@ export default async function WelcomePage() {
       {/* Main Content */}
       <main className="flex-1 max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 flex flex-col gap-16">
         {/* Hero Section */}
-        <section className="text-center flex flex-col items-center max-w-3xl mx-auto space-y-6 pt-4">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20 animate-in fade-in slide-in-from-top-3 duration-500">
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>Welcome to the Official Application</span>
+        <section className="text-center flex flex-col items-center max-w-2xl mx-auto space-y-5 pt-2">
+          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-medium bg-primary/10 text-primary border border-primary/20">
+            <ShieldCheck className="size-3.5" />
+            <span>Production template</span>
           </div>
 
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-black tracking-tight leading-tight">
-            Explore <span className="text-primary">{appName}</span>
+          <h1 className="text-4xl sm:text-5xl font-semibold tracking-tight leading-tight">
+            {appName}
           </h1>
 
-          <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
+          <p className="text-base text-muted-foreground leading-relaxed">
             {appDescription ||
-              "A robust, production-grade template featuring enterprise-level authentication, granular access controls, native PWA capabilities, and modern full-stack architecture."}
+              "Authentication, role-based access control, passkeys, and PWA support built on Next.js 16 and Prisma 7."}
           </p>
 
           {/* Action CTAs */}
@@ -155,11 +154,11 @@ export default async function WelcomePage() {
               href="/login"
               className={cn(
                 buttonVariants({ size: "lg" }),
-                "w-full sm:w-auto rounded-2xl px-8 h-12 text-sm font-bold shadow-lg shadow-primary/25 gap-2"
+                "w-full sm:w-auto rounded-lg px-6 h-11 text-sm font-medium gap-2 transition-colors duration-150"
               )}
             >
-              <span>Go to Login</span>
-              <ArrowRight className="w-4 h-4" />
+              <span>Sign in</span>
+              <ArrowRight className="size-4" />
             </Link>
 
             {session ? (
@@ -167,59 +166,59 @@ export default async function WelcomePage() {
                 href="/dashboard"
                 className={cn(
                   buttonVariants({ variant: "outline", size: "lg" }),
-                  "w-full sm:w-auto rounded-2xl px-6 h-12 text-sm font-semibold border-border/80"
+                  "w-full sm:w-auto rounded-lg px-6 h-11 text-sm font-medium"
                 )}
               >
-                Continue to Dashboard
+                Open dashboard
               </Link>
             ) : (
               <Link
                 href="/signup"
                 className={cn(
                   buttonVariants({ variant: "outline", size: "lg" }),
-                  "w-full sm:w-auto rounded-2xl px-6 h-12 text-sm font-semibold border-border/80"
+                  "w-full sm:w-auto rounded-lg px-6 h-11 text-sm font-medium"
                 )}
               >
-                Create Account
+                Create account
               </Link>
             )}
           </div>
 
           {/* Tech Badges */}
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-4">
+          <div className="flex flex-wrap items-center justify-center gap-2 pt-3">
             {highlights.map((tag) => (
               <span
                 key={tag}
-                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-medium bg-muted/60 text-muted-foreground border border-border/50"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium bg-muted text-muted-foreground border border-border/60"
               >
-                <CheckCircle2 className="w-3 h-3 text-primary" />
+                <CheckCircle2 className="size-3 text-primary" />
                 {tag}
               </span>
             ))}
           </div>
         </section>
 
-        {/* Feature Grid / Application Details */}
-        <section className="space-y-6">
-          <div className="text-center space-y-2">
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Application Architecture & Capabilities
+        {/* Feature Grid */}
+        <section className="space-y-8">
+          <div className="text-center space-y-1.5">
+            <h2 className="text-2xl font-semibold tracking-tight">
+              Capabilities
             </h2>
-            <p className="text-sm sm:text-base text-muted-foreground max-w-xl mx-auto">
-              Everything configured in this application to ensure speed, security, and developer productivity.
+            <p className="text-sm text-muted-foreground max-w-lg mx-auto">
+              Core building blocks included out of the box.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border-y border-border/70 divide-y md:divide-y-0 md:gap-px bg-border/60">
             {features.map((feature) => (
               <div
                 key={feature.title}
-                className="p-6 rounded-3xl bg-card border border-border/60 shadow-xs hover:border-primary/40 hover:shadow-md transition-all duration-300 flex flex-col gap-3 group"
+                className="p-6 bg-background flex flex-col gap-3 transition-colors duration-150 hover:bg-muted/30"
               >
-                <div className="w-12 h-12 rounded-2xl bg-primary/10 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-300">
+                <div className="size-10 rounded-lg bg-primary/10 border border-primary/15 flex items-center justify-center shrink-0">
                   {feature.icon}
                 </div>
-                <h3 className="font-bold text-lg text-card-foreground">
+                <h3 className="font-semibold text-base text-foreground">
                   {feature.title}
                 </h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">
@@ -230,23 +229,23 @@ export default async function WelcomePage() {
           </div>
         </section>
 
-        {/* Bottom CTA Card */}
-        <section className="rounded-3xl p-8 sm:p-10 bg-linear-to-br from-primary/10 via-primary/5 to-background border border-primary/20 text-center flex flex-col items-center gap-4">
-          <h3 className="text-2xl sm:text-3xl font-black tracking-tight">
-            Ready to get started?
+        {/* Bottom CTA */}
+        <section className="rounded-xl p-8 sm:p-10 bg-primary/6 border border-primary/20 text-center flex flex-col items-center gap-3">
+          <h3 className="text-2xl font-semibold tracking-tight">
+            Ready to start?
           </h3>
-          <p className="text-muted-foreground max-w-lg text-sm sm:text-base">
-            Sign in with your credentials or register a new account to experience the full feature set.
+          <p className="text-muted-foreground max-w-md text-sm">
+            Sign in or create an account to continue.
           </p>
           <Link
             href="/login"
             className={cn(
               buttonVariants({ size: "lg" }),
-              "rounded-2xl px-8 h-12 text-sm font-bold shadow-md shadow-primary/20 gap-2 mt-2"
+              "rounded-lg px-6 h-11 text-sm font-medium gap-2 mt-2"
             )}
           >
-            <span>Sign In to {appName}</span>
-            <ArrowRight className="w-4 h-4" />
+            <span>Open {appName}</span>
+            <ArrowRight className="size-4" />
           </Link>
         </section>
       </main>

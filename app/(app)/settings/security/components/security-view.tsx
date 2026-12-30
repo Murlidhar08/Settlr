@@ -2,12 +2,10 @@
 
 import { useMemo } from "react";
 import dynamic from "next/dynamic";
-import { motion } from "framer-motion";
 import { Key, Lock, ShieldCheck } from "lucide-react";
-import AppTabs from "@/components/tab/app-tabs";
 import type { TabItem } from "@/components/navbar/tab-item";
+import AppTabs from "@/components/tab/app-tabs";
 import { Skeleton } from "@/components/ui/skeleton";
-import { containerVariants } from "@/lib/animations";
 import { useSession } from "@/lib/auth/auth-client";
 import { tran } from "@/lib/languages/i18n";
 import { useListUserAccounts } from "@/tanstacks/settings";
@@ -17,29 +15,32 @@ import { SecuritySkeleton } from "./security-skeleton";
 const TwoFactorTab = dynamic(
   () => import("./two-factor-tab").then((m) => m.TwoFactorTab),
   {
-    loading: () => <Skeleton className="h-64 w-full rounded-3xl" />,
+    loading: () => <Skeleton className="h-56 w-full rounded-xl" />,
   }
 );
 
 const PasskeyTab = dynamic(
   () => import("./passkey-tab").then((m) => m.PasskeyTab),
   {
-    loading: () => <Skeleton className="h-64 w-full rounded-3xl" />,
+    loading: () => <Skeleton className="h-56 w-full rounded-xl" />,
   }
 );
 
 export function SecurityView() {
   const { data: session, isPending: isSessionPending } = useSession();
-  const { data: accounts = [], isLoading: isAccountsLoading } = useListUserAccounts();
+  const { data: accounts = [], isLoading: isAccountsLoading } =
+    useListUserAccounts();
 
-  const hasPasswordAccount = accounts.some((a: any) => a.providerId === "credential");
+  const hasPasswordAccount = accounts.some(
+    (a: any) => a.providerId === "credential"
+  );
 
   const tabs: TabItem[] = useMemo(
     () => [
       {
         id: "password",
         label: tran("security.access.title"),
-        icon: <Lock size={14} />,
+        icon: <Lock size={16} strokeWidth={1.5} aria-hidden="true" />,
         content: (
           <SecureTab
             email={session?.user.email ?? ""}
@@ -50,7 +51,7 @@ export function SecurityView() {
       {
         id: "2fa",
         label: tran("security.two_factor.title"),
-        icon: <ShieldCheck size={14} />,
+        icon: <ShieldCheck size={16} strokeWidth={1.5} aria-hidden="true" />,
         content: (
           <TwoFactorTab
             isTwoFactorEnabled={session?.user?.twoFactorEnabled ?? false}
@@ -61,7 +62,7 @@ export function SecurityView() {
       {
         id: "passkeys",
         label: tran("security.passkeys.title"),
-        icon: <Key size={14} />,
+        icon: <Key size={16} strokeWidth={1.5} aria-hidden="true" />,
         content: <PasskeyTab />,
       },
     ],
@@ -73,16 +74,17 @@ export function SecurityView() {
   }
 
   return (
-    <div className="bg-background pb-20">
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="mx-auto max-w-4xl p-4 sm:p-6"
-      >
-        <AppTabs defaultTab="password" tabs={tabs} />
-      </motion.div>
+    <div className="w-full max-w-3xl mx-auto space-y-6 pb-8">
+      <header className="space-y-1 border-b border-border/70 pb-5">
+        <h1 className="text-3xl leading-[1.15] font-medium text-foreground">
+          Security
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          Manage your password, two-factor authentication, and passkeys
+        </p>
+      </header>
+
+      <AppTabs defaultTab="password" tabs={tabs} />
     </div>
   );
 }
-

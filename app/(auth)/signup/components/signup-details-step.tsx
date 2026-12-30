@@ -45,59 +45,65 @@ export function SignupDetailsStep({
       <div className="space-y-4">
         {/* Name */}
         <div className="space-y-1.5">
-          <label className="text-sm font-semibold ml-1 text-foreground/70">Full Name</label>
+          <label htmlFor="signup-name" className="text-xs font-medium text-foreground/80">
+            Full name
+          </label>
           <div className="relative group">
             <Input
+              id="signup-name"
               type="text"
-              placeholder="John Doe"
-              className="h-13 rounded-2xl pl-4 pr-12 transition-all duration-300 bg-muted/40 border-border/50 focus:bg-background focus:ring-4 focus:ring-primary/10 focus:border-primary shadow-xs"
+              placeholder="Alex Patel"
+              className="h-11 rounded-lg pl-3.5 pr-10 bg-background border-border/80 transition-colors duration-150 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
               value={name}
               onChange={(e) => onNameChange(e.target.value)}
               required
             />
-            <User className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors w-5 h-5 pointer-events-none" />
+            <User className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors size-4 pointer-events-none" />
           </div>
         </div>
 
         {/* Username */}
         <div className="space-y-1.5">
-          <label className="text-sm font-semibold ml-1 text-foreground/70">Username</label>
+          <label htmlFor="signup-username" className="text-xs font-medium text-foreground/80">
+            Username
+          </label>
           <div className="relative group">
             <Input
+              id="signup-username"
               type="text"
-              placeholder="johndoe"
-              className="h-13 rounded-2xl pl-4 pr-12 transition-all duration-300 bg-muted/40 border-border/50 focus:bg-background focus:ring-4 focus:ring-primary/10 focus:border-primary shadow-xs"
+              placeholder="alexpatel"
+              className="h-11 rounded-lg pl-3.5 pr-10 bg-background border-border/80 transition-colors duration-150 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
               value={username}
               onChange={(e) => onUsernameChange(e.target.value.toLowerCase().replace(/\s+/g, ""))}
               required
             />
-            <div className="absolute right-4 top-1/2 -translate-y-1/2 flex items-center gap-2">
-              {checkingUsername && <Loader2 className="w-5 h-5 text-primary animate-spin" />}
+            <div className="absolute right-3 top-1/2 -translate-y-1/2 flex items-center">
+              {checkingUsername && <Loader2 className="size-4 text-primary animate-spin" />}
               {!checkingUsername && usernameAvailable === true && (
-                <Check className="w-5 h-5 text-emerald-500 animate-in fade-in zoom-in-50 duration-200" />
+                <Check className="size-4 text-emerald-600 dark:text-emerald-400" />
               )}
               {!checkingUsername && usernameAvailable === false && (
-                <X className="w-5 h-5 text-destructive animate-in fade-in zoom-in-50 duration-200" />
+                <X className="size-4 text-destructive" />
               )}
               {!checkingUsername && usernameAvailable === null && (
-                <User className="w-5 h-5 text-muted-foreground group-focus-within:text-primary transition-colors" />
+                <User className="size-4 text-muted-foreground group-focus-within:text-primary transition-colors" />
               )}
             </div>
           </div>
           {username && (
-            <div className="text-xs ml-1 transition-all duration-200">
+            <div className="text-xs">
               {checkingUsername && (
-                <span className="text-muted-foreground animate-pulse">Checking username availability...</span>
+                <span className="text-muted-foreground">Checking availability...</span>
               )}
               {!checkingUsername && usernameAvailable === true && (
-                <span className="text-emerald-500 font-medium">Username is available!</span>
+                <span className="text-emerald-600 dark:text-emerald-400 font-medium">Available</span>
               )}
               {!checkingUsername && usernameAvailable === false && (
                 <span className="text-destructive font-medium">
                   {username.length < 3
-                    ? "Username must be at least 3 characters"
+                    ? "Use at least 3 characters"
                     : !usernameRegex.test(username)
-                    ? "Only alphanumeric characters, underscores, and hyphens allowed"
+                    ? "Letters, numbers, underscores, and hyphens only"
                     : "Username is already taken"}
                 </span>
               )}
@@ -107,29 +113,35 @@ export function SignupDetailsStep({
 
         {/* Email */}
         <div className="space-y-1.5">
-          <label className="text-sm font-semibold ml-1 text-foreground/70">Email Address</label>
+          <label htmlFor="signup-email" className="text-xs font-medium text-foreground/80">
+            Email
+          </label>
           <div className="relative group">
             <Input
+              id="signup-email"
               type="email"
               placeholder="name@company.com"
-              className="h-13 rounded-2xl pl-4 pr-12 transition-all duration-300 bg-muted/40 border-border/50 focus:bg-background focus:ring-4 focus:ring-primary/10 focus:border-primary shadow-xs"
+              className="h-11 rounded-lg pl-3.5 pr-10 bg-background border-border/80 transition-colors duration-150 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
               value={email}
               onChange={(e) => onEmailChange(e.target.value)}
               required
             />
-            <Mail className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors w-5 h-5 pointer-events-none" />
+            <Mail className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors size-4 pointer-events-none" />
           </div>
         </div>
 
         {/* Password */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <label className="text-sm font-semibold ml-1 text-foreground/70">Password</label>
+            <label htmlFor="signup-password" className="text-xs font-medium text-foreground/80">
+              Password
+            </label>
             <div className="relative group">
               <Input
+                id="signup-password"
                 type={showPassword ? "text" : "password"}
-                placeholder="••••••••"
-                className="h-13 rounded-2xl pl-4 pr-12 transition-all duration-300 bg-muted/40 border-border/50 focus:bg-background focus:ring-4 focus:ring-primary/10 focus:border-primary shadow-xs"
+                placeholder="8+ characters"
+                className="h-11 rounded-lg pl-3.5 pr-10 bg-background border-border/80 transition-colors duration-150 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
                 value={password}
                 onChange={(e) => onPasswordChange(e.target.value)}
                 required
@@ -137,20 +149,24 @@ export function SignupDetailsStep({
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors group-focus-within:text-primary cursor-pointer"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               >
-                {showPassword ? <Eye className="w-5 h-5" /> : <EyeOff className="w-5 h-5" />}
+                {showPassword ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
               </button>
             </div>
           </div>
 
           <div className="space-y-1.5">
-            <label className="text-sm font-semibold ml-1 text-foreground/70">Confirm</label>
+            <label htmlFor="signup-confirm" className="text-xs font-medium text-foreground/80">
+              Confirm
+            </label>
             <div className="relative group">
               <Input
+                id="signup-confirm"
                 type={showConfirm ? "text" : "password"}
-                placeholder="••••••••"
-                className="h-13 rounded-2xl pl-4 pr-12 transition-all duration-300 bg-muted/40 border-border/50 focus:bg-background focus:ring-4 focus:ring-primary/10 focus:border-primary shadow-xs"
+                placeholder="Repeat password"
+                className="h-11 rounded-lg pl-3.5 pr-10 bg-background border-border/80 transition-colors duration-150 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
                 value={confirmPassword}
                 onChange={(e) => onConfirmPasswordChange(e.target.value)}
                 required
@@ -158,9 +174,10 @@ export function SignupDetailsStep({
               <button
                 type="button"
                 onClick={() => setShowConfirm(!showConfirm)}
-                className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors group-focus-within:text-primary cursor-pointer"
+                aria-label={showConfirm ? "Hide confirmation password" : "Show confirmation password"}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
               >
-                {showConfirm ? <Eye className="w-5 h-5" /> : <EyeOff className="w-5 h-5" />}
+                {showConfirm ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
               </button>
             </div>
           </div>
@@ -169,10 +186,10 @@ export function SignupDetailsStep({
 
       <Button
         type="submit"
-        className="relative rounded-2xl h-14 w-full text-lg font-bold shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all duration-300 active:scale-[0.98] mt-4 cursor-pointer gap-2"
+        className="rounded-lg h-11 w-full text-sm font-medium transition-colors duration-150 active:scale-[0.98] mt-2 cursor-pointer gap-2"
       >
         <span>Continue</span>
-        <ArrowRight className="w-5 h-5" />
+        <ArrowRight className="size-4" />
       </Button>
     </form>
   );

@@ -2,6 +2,7 @@
 
 import type { UseFormRegisterReturn } from "react-hook-form";
 import { Input } from "@/components/ui/input";
+import { cn } from "@/lib/utils";
 
 interface EditProfileFormFieldProps {
   label: string;
@@ -27,11 +28,11 @@ export function EditProfileFormField({
   onKeyDown,
 }: EditProfileFormFieldProps) {
   return (
-    <div className={`flex flex-col gap-2 ${disabled ? "opacity-60 grayscale-[0.5]" : ""}`}>
-      <label className="ml-1 text-[11px] font-black uppercase tracking-widest text-muted-foreground">
+    <div className={cn("flex flex-col gap-2", disabled && "opacity-60")}>
+      <label className="text-xs font-medium text-muted-foreground">
         {label}
       </label>
-      <div className="relative group">
+      <div className="relative">
         <Input
           disabled={disabled}
           type={type}
@@ -39,13 +40,12 @@ export function EditProfileFormField({
           maxLength={maxLength}
           onKeyDown={onKeyDown}
           {...registration}
-          className="h-14 rounded-2xl pr-12 bg-muted/10 border-muted-foreground/10 focus:bg-background transition-all duration-300 font-bold"
+          className="h-10 rounded-lg pr-10 bg-background border-border/70 text-sm font-normal transition-colors duration-150"
         />
-        <div className="absolute right-4 top-1/2 -translate-y-1/2 h-8 w-8 rounded-xl bg-transparent flex items-center justify-center text-muted-foreground transition-colors group-focus-within:text-primary">
-          {rightElement || <Icon size={18} />}
-        </div>
+        <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 flex size-4 items-center justify-center text-muted-foreground">
+          {rightElement || <Icon size={16} strokeWidth={1.5} aria-hidden="true" />}
+        </span>
       </div>
     </div>
   );
 }
-

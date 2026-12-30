@@ -3,202 +3,220 @@
 import { PageHeader } from "@/components/header";
 import { Button } from "@/components/ui/button";
 import {
-    Dialog,
-    DialogContent,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { authClient } from "@/lib/auth/auth-client";
-import { useRemoveUserProfile, useUserById } from "@/tanstacks/user";
-import { Eye, EyeOff, Lock, Pencil, RefreshCw, Trash } from "lucide-react";
+import { toast } from "@/lib/utils/toast";
+import { useRemoveUserProfile } from "@/tanstacks/user";
+import { Eye, EyeOff, Lock, Pencil, RefreshCw, Trash2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { toast } from "@/lib/utils/toast";
 
 interface UserHeaderMenuProps {
-    userId: string;
-    hasImage?: boolean;
+  userId: string;
+  hasImage?: boolean;
 }
 
 export function UserHeader({ userId, hasImage }: UserHeaderMenuProps) {
-    const router = useRouter();
-    const [isOpen, setIsOpen] = useState(false);
-    const [newPassword, setNewPassword] = useState("");
-    const [confirmPassword, setConfirmPassword] = useState("");
-    const [showNewPassword, setShowNewPassword] = useState(false);
-    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-    const [loading, setLoading] = useState(false);
+  const router = useRouter();
+  const [isOpen, setIsOpen] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-    const removeUserProfileMutation = useRemoveUserProfile();
+  const removeUserProfileMutation = useRemoveUserProfile();
 
-    const handleUpdatePassword = async () => {
-        if (!newPassword) {
-            toast.error("Please enter a new password");
-            return;
-        }
-        if (newPassword.length < 8) {
-            toast.error("Password must be at least 8 characters");
-            return;
-        }
-        if (newPassword !== confirmPassword) {
-            toast.error("Passwords do not match");
-            return;
-        }
+  const handleUpdatePassword = async () => {
+    if (!newPassword) {
+      toast.error("Enter a new password");
+      return;
+    }
+    if (newPassword.length < 8) {
+      toast.error("Password must be at least 8 characters");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      toast.error("Passwords do not match");
+      return;
+    }
 
-        setLoading(true);
-        try {
-            const res = await authClient.admin.setUserPassword({
-                userId,
-                newPassword: newPassword
-            });
+    setLoading(true);
+    try {
+      const res = await authClient.admin.setUserPassword({
+        userId,
+        newPassword,
+      });
 
-            if (res?.error) {
-                toast.error(res.error.message || "Failed to update password");
-            } else {
-                toast.success("Password updated successfully");
-                setIsOpen(false);
-                setNewPassword("");
-                setConfirmPassword("");
-                setShowNewPassword(false);
-                setShowConfirmPassword(false);
-            }
-        } catch (err) {
-            toast.error("Failed to update password");
-        } finally {
-            setLoading(false);
-        }
-    };
+      if (res?.error) {
+        toast.error(res.error.message || "Failed to update password");
+      } else {
+        toast.success("Password updated");
+        setIsOpen(false);
+        setNewPassword("");
+        setConfirmPassword("");
+        setShowNewPassword(false);
+        setShowConfirmPassword(false);
+      }
+    } catch {
+      toast.error("Failed to update password");
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    const removeProfile = async () => {
-        try {
-            await removeUserProfileMutation.mutateAsync(userId);
-            toast.success("Profile removed successfully");
-        } catch (error) {
-            toast.error("Failed to remove profile");
-        }
-    };
+  const removeProfile = async () => {
+    try {
+      await removeUserProfileMutation.mutateAsync(userId);
+      toast.success("Profile photo removed");
+    } catch {
+      toast.error("Failed to remove profile photo");
+    }
+  };
 
-    return (
-        <>
-            <PageHeader
-                title={"User Details"}
-                showProfile={false}
-                menuItems={[
-                    {
-                        label: "Refresh",
-                        onClick: () => window.location.reload(),
-                        icon: <RefreshCw size={18} className="text-blue-500" />
-                    },
-                    {
-                        label: "Edit",
-                        onClick: () => router.push(`/admin/user/${userId}/edit` as any),
-                        icon: <Pencil size={18} className="text-blue-600" />
-                    },
-                    ...(hasImage ? [{
-                        label: "Remove Profile",
-                        onClick: () => removeProfile(),
-                        icon: <Trash size={18} className="text-red-600" />
-                    }] : []),
-                    {
-                        label: "Update Password",
-                        onClick: () => setIsOpen(true),
-                        icon: <Lock size={18} className="text-green-500" />
-                    },
-                ]}
-            />
+  return (
+    <>
+      <PageHeader
+        title="User details"
+        showProfile={false}
+        menuItems={[
+          {
+            label: "Refresh",
+            onClick: () => window.location.reload(),
+            icon: <RefreshCw className="size-4" strokeWidth={1.5} />,
+          },
+          {
+            label: "Edit",
+            onClick: () => router.push(`/admin/user/${userId}/edit` as any),
+            icon: <Pencil className="size-4" strokeWidth={1.5} />,
+          },
+          {
+            label: "Set password",
+            onClick: () => setIsOpen(true),
+            icon: <Lock className="size-4" strokeWidth={1.5} />,
+          },
+          ...(hasImage
+            ? [
+                {
+                  label: "Remove photo",
+                  onClick: () => removeProfile(),
+                  destructive: true,
+                  icon: <Trash2 className="size-4" strokeWidth={1.5} />,
+                },
+              ]
+            : []),
+        ]}
+      />
 
-            <Dialog
-                open={isOpen}
-                onOpenChange={(open) => {
-                    if (!open && !loading) {
-                        setIsOpen(false);
-                        setNewPassword("");
-                        setConfirmPassword("");
-                        setShowNewPassword(false);
-                        setShowConfirmPassword(false);
+      <Dialog
+        open={isOpen}
+        onOpenChange={(open) => {
+          if (!open && !loading) {
+            setIsOpen(false);
+            setNewPassword("");
+            setConfirmPassword("");
+            setShowNewPassword(false);
+            setShowConfirmPassword(false);
+          }
+        }}
+      >
+        <DialogContent className="max-w-md p-6 rounded-xl border border-border/80 bg-card shadow-lg">
+          <DialogHeader>
+            <DialogTitle className="text-base font-medium">
+              Set password
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 py-2">
+            <div className="space-y-2">
+              <Label className="text-xs font-medium text-muted-foreground">
+                New password
+              </Label>
+              <div className="relative">
+                <Input
+                  type={showNewPassword ? "text" : "password"}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  className="h-10 rounded-lg border-border/80 bg-background pr-10 text-sm"
+                  placeholder="At least 8 characters"
+                  disabled={loading}
+                  autoFocus
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowNewPassword(!showNewPassword)}
+                  aria-label="Toggle password visibility"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors duration-150 cursor-pointer"
+                  disabled={loading}
+                >
+                  {showNewPassword ? (
+                    <EyeOff className="size-4" strokeWidth={1.5} />
+                  ) : (
+                    <Eye className="size-4" strokeWidth={1.5} />
+                  )}
+                </button>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label className="text-xs font-medium text-muted-foreground">
+                Confirm password
+              </Label>
+              <div className="relative">
+                <Input
+                  type={showConfirmPassword ? "text" : "password"}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" && !loading) {
+                      e.preventDefault();
+                      handleUpdatePassword();
                     }
-                }}
+                  }}
+                  className="h-10 rounded-lg border-border/80 bg-background pr-10 text-sm"
+                  placeholder="Repeat password"
+                  disabled={loading}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                  aria-label="Toggle password visibility"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors duration-150 cursor-pointer"
+                  disabled={loading}
+                >
+                  {showConfirmPassword ? (
+                    <EyeOff className="size-4" strokeWidth={1.5} />
+                  ) : (
+                    <Eye className="size-4" strokeWidth={1.5} />
+                  )}
+                </button>
+              </div>
+            </div>
+          </div>
+          <DialogFooter className="gap-2 pt-2">
+            <Button
+              variant="outline"
+              className="h-9 rounded-lg px-4 text-sm font-medium cursor-pointer"
+              onClick={() => setIsOpen(false)}
+              disabled={loading}
             >
-                <DialogContent className="max-w-md p-8 rounded-[2rem] border-border bg-card shadow-2xl">
-                    <DialogHeader>
-                        <DialogTitle className="text-xl font-black uppercase tracking-tight flex items-center gap-2">
-                            <Lock className="text-green-500" size={20} />
-                            Update User Password
-                        </DialogTitle>
-                    </DialogHeader>
-                    <div className="space-y-6 mt-4">
-                        <div className="space-y-2">
-                            <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">New Password</Label>
-                            <div className="relative">
-                                <Input
-                                    type={showNewPassword ? "text" : "password"}
-                                    value={newPassword}
-                                    onChange={(e) => setNewPassword(e.target.value)}
-                                    className="h-12 rounded-xl border-border bg-muted/20 font-bold pl-4 pr-12 focus:ring-primary w-full"
-                                    placeholder="Enter new password..."
-                                    disabled={loading}
-                                    autoFocus={true}
-                                    tabIndex={1}
-                                />
-                                <button
-                                    type="button"
-                                    onClick={() => setShowNewPassword(!showNewPassword)}
-                                    className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                                    disabled={loading}
-                                    tabIndex={4}
-                                >
-                                    {showNewPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                                </button>
-                            </div>
-                        </div>
-                        <div className="space-y-2">
-                            <Label className="text-[10px] font-black uppercase tracking-widest text-muted-foreground ml-1">Confirm Password</Label>
-                            <div className="relative">
-                                <Input
-                                    type={showConfirmPassword ? "text" : "password"}
-                                    value={confirmPassword}
-                                    onChange={(e) => setConfirmPassword(e.target.value)}
-                                    onKeyDown={(e) => {
-                                        if (e.key === "Enter" && !loading) {
-                                            e.preventDefault();
-                                            handleUpdatePassword();
-                                        }
-                                    }}
-                                    className="h-12 rounded-xl border-border bg-muted/20 font-bold pl-4 pr-12 focus:ring-primary w-full"
-                                    placeholder="Confirm new password..."
-                                    disabled={loading}
-                                    tabIndex={2}
-                                />
-                                <button
-                                    type="button"
-                                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                    className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                                    disabled={loading}
-                                    tabIndex={5}
-                                >
-                                    {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    <DialogFooter className="flex gap-3 pt-6">
-                        <Button variant="ghost" className="flex-1 rounded-xl h-12 font-bold" onClick={() => setIsOpen(false)} disabled={loading}>
-                            Cancel
-                        </Button>
-                        <Button
-                            className="flex-1 rounded-xl h-12 font-black bg-green-600 hover:bg-green-700 text-white shadow-lg shadow-green-500/20"
-                            onClick={handleUpdatePassword}
-                            disabled={loading}
-                            tabIndex={3}
-                        >
-                            {loading ? "Updating..." : "Save Password"}
-                        </Button>
-                    </DialogFooter>
-                </DialogContent>
-            </Dialog>
-        </>
-    );
+              Cancel
+            </Button>
+            <Button
+              className="h-9 rounded-lg px-4 text-sm font-medium cursor-pointer"
+              onClick={handleUpdatePassword}
+              disabled={loading}
+            >
+              {loading ? "Saving..." : "Save password"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </>
+  );
 }

@@ -9,7 +9,7 @@ import { itemVariants } from "@/lib/animations";
 import { AUTH_PAGES_COPY, formatCopy } from "@/lib/config/auth-error-copy";
 import { usernameRegex } from "@/lib/constants/regex-list";
 import { AnimatePresence, motion } from "framer-motion";
-import { AtSign, Eye, EyeOff, KeyRound, Mail, ShieldCheck, User } from "lucide-react";
+import { AtSign, Eye, EyeOff, KeyRound, Loader2, Mail, ShieldCheck, User } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "@/lib/utils/toast";
@@ -68,7 +68,7 @@ export default function SetupForm() {
 
     try {
       await setupAdmin(formData);
-      toast.success("Setup completed successfully! Please login with your new credentials.");
+      toast.success("Setup complete. Sign in with your new account.");
       router.push("/login");
     } catch (err: any) {
       if (err?.digest?.startsWith?.("NEXT_REDIRECT")) {
@@ -91,15 +91,15 @@ export default function SetupForm() {
     >
       {/* CENTER FORM AREA */}
       <div className="flex flex-col justify-center max-w-sm mx-auto w-full py-8 lg:py-0">
-        <motion.div variants={itemVariants} className="mb-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-[10px] font-black uppercase tracking-wider mb-4 border border-primary/20">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            Instance Configuration
+        <motion.div variants={itemVariants} className="mb-6">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-primary/10 text-primary text-xs font-medium mb-3 border border-primary/20">
+            <ShieldCheck className="size-3.5" />
+            Initial setup
           </div>
-          <h2 className="text-3xl font-bold tracking-tight mb-3">
-            Configure Administrator
+          <h2 className="text-2xl font-semibold tracking-tight mb-1.5">
+            Create admin account
           </h2>
-          <p className="text-muted-foreground text-lg font-medium leading-relaxed">
+          <p className="text-muted-foreground text-sm leading-relaxed">
             {formatCopy(AUTH_PAGES_COPY.setup.subtitle)}
           </p>
         </motion.div>
@@ -108,12 +108,12 @@ export default function SetupForm() {
           <AnimatePresence mode="wait">
             {error && (
               <motion.div
-                initial={{ opacity: 0, height: 0, y: -10 }}
+                initial={{ opacity: 0, height: 0, y: -6 }}
                 animate={{ opacity: 1, height: "auto", y: 0 }}
-                exit={{ opacity: 0, height: 0, y: -10 }}
-                className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive border border-destructive/20 flex items-center gap-3"
+                exit={{ opacity: 0, height: 0, y: -6 }}
+                className="rounded-lg bg-destructive/10 px-3.5 py-3 text-sm text-destructive border border-destructive/20 flex items-center gap-2.5"
               >
-                <div className="w-1.5 h-1.5 rounded-full bg-destructive animate-pulse" />
+                <div className="size-1.5 rounded-full bg-destructive shrink-0" />
                 {error}
               </motion.div>
             )}
@@ -122,92 +122,97 @@ export default function SetupForm() {
           <div className="space-y-4">
             {/* Setup Token */}
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between ml-1">
-                <label className="text-sm font-semibold text-foreground/70">
-                  Setup Token
+              <div className="flex items-center justify-between gap-2">
+                <label htmlFor="setup-token" className="text-xs font-medium text-foreground/80">
+                  Setup token
                 </label>
-                <span className="text-[11px] text-muted-foreground font-medium">
-                  Printed in server logs
+                <span className="text-xs text-muted-foreground">
+                  From server logs
                 </span>
               </div>
               <div className="relative group">
                 <Input
+                  id="setup-token"
                   type="text"
-                  placeholder="Paste setup token..."
-                  className="h-13 rounded-2xl pl-4 pr-12 transition-all duration-300 bg-muted/40 border-border/50 focus:bg-background focus:ring-4 focus:ring-primary/10 focus:border-primary shadow-sm font-mono text-sm"
+                  placeholder="Paste setup token"
+                  className="h-11 rounded-lg pl-3.5 pr-10 bg-background border-border/80 transition-colors duration-150 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 font-mono text-sm"
                   value={setupToken}
                   onChange={(e) => setSetupToken(e.target.value)}
                   required
                 />
-                <KeyRound className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors w-5 h-5" />
+                <KeyRound className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors size-4 pointer-events-none" />
               </div>
             </div>
 
             {/* Name */}
             <div className="space-y-1.5">
-              <label className="text-sm font-semibold ml-1 text-foreground/70">
-                Full Name
+              <label htmlFor="setup-name" className="text-xs font-medium text-foreground/80">
+                Full name
               </label>
               <div className="relative group">
                 <Input
+                  id="setup-name"
                   type="text"
-                  placeholder="Administrator Name"
-                  className="h-13 rounded-2xl pl-4 pr-12 transition-all duration-300 bg-muted/40 border-border/50 focus:bg-background focus:ring-4 focus:ring-primary/10 focus:border-primary shadow-sm"
+                  placeholder="Administrator name"
+                  className="h-11 rounded-lg pl-3.5 pr-10 bg-background border-border/80 transition-colors duration-150 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
                 />
-                <User className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors w-5 h-5" />
+                <User className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors size-4 pointer-events-none" />
               </div>
             </div>
 
             {/* Username */}
             <div className="space-y-1.5">
-              <label className="text-sm font-semibold ml-1 text-foreground/70">
+              <label htmlFor="setup-username" className="text-xs font-medium text-foreground/80">
                 Username
               </label>
               <div className="relative group">
                 <Input
+                  id="setup-username"
                   type="text"
                   placeholder="admin"
-                  className="h-13 rounded-2xl pl-4 pr-12 transition-all duration-300 bg-muted/40 border-border/50 focus:bg-background focus:ring-4 focus:ring-primary/10 focus:border-primary shadow-sm"
+                  className="h-11 rounded-lg pl-3.5 pr-10 bg-background border-border/80 transition-colors duration-150 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
                   value={username}
                   onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/\s+/g, ""))}
                   required
                 />
-                <AtSign className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors w-5 h-5" />
+                <AtSign className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors size-4 pointer-events-none" />
               </div>
             </div>
 
             {/* Email */}
             <div className="space-y-1.5">
-              <label className="text-sm font-semibold ml-1 text-foreground/70">
+              <label htmlFor="setup-email" className="text-xs font-medium text-foreground/80">
                 Email
               </label>
               <div className="relative group">
                 <Input
+                  id="setup-email"
                   type="email"
                   placeholder="admin@company.com"
-                  className="h-13 rounded-2xl pl-4 pr-12 transition-all duration-300 bg-muted/40 border-border/50 focus:bg-background focus:ring-4 focus:ring-primary/10 focus:border-primary shadow-sm"
+                  className="h-11 rounded-lg pl-3.5 pr-10 bg-background border-border/80 transition-colors duration-150 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
                 />
-                <Mail className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors w-5 h-5" />
+                <Mail className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground group-focus-within:text-primary transition-colors size-4 pointer-events-none" />
               </div>
             </div>
 
             {/* Password */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <label className="text-sm font-semibold ml-1 text-foreground/70">
+                <label htmlFor="setup-password" className="text-xs font-medium text-foreground/80">
                   Password
                 </label>
                 <div className="relative group">
                   <Input
+                    id="setup-password"
                     type={showPassword ? "text" : "password"}
-                    placeholder="••••••••"
-                    className="h-13 rounded-2xl pl-4 pr-12 transition-all duration-300 bg-muted/40 border-border/50 focus:bg-background focus:ring-4 focus:ring-primary/10 focus:border-primary shadow-sm"
+                    placeholder="8+ characters"
+                    className="h-11 rounded-lg pl-3.5 pr-10 bg-background border-border/80 transition-colors duration-150 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
@@ -215,22 +220,24 @@ export default function SetupForm() {
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors group-focus-within:text-primary cursor-pointer"
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                   >
-                    {showPassword ? <Eye className="w-5 h-5" /> : <EyeOff className="w-5 h-5" />}
+                    {showPassword ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
                   </button>
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <label className="text-sm font-semibold ml-1 text-foreground/70">
-                  Confirm Password
+                <label htmlFor="setup-confirm" className="text-xs font-medium text-foreground/80">
+                  Confirm
                 </label>
                 <div className="relative group">
                   <Input
+                    id="setup-confirm"
                     type={showConfirm ? "text" : "password"}
-                    placeholder="••••••••"
-                    className="h-13 rounded-2xl pl-4 pr-12 transition-all duration-300 bg-muted/40 border-border/50 focus:bg-background focus:ring-4 focus:ring-primary/10 focus:border-primary shadow-sm"
+                    placeholder="Repeat password"
+                    className="h-11 rounded-lg pl-3.5 pr-10 bg-background border-border/80 transition-colors duration-150 focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     required
@@ -238,9 +245,10 @@ export default function SetupForm() {
                   <button
                     type="button"
                     onClick={() => setShowConfirm(!showConfirm)}
-                    className="absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors group-focus-within:text-primary cursor-pointer"
+                    aria-label={showConfirm ? "Hide confirmation password" : "Show confirmation password"}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors cursor-pointer"
                   >
-                    {showConfirm ? <Eye className="w-5 h-5" /> : <EyeOff className="w-5 h-5" />}
+                    {showConfirm ? <Eye className="size-4" /> : <EyeOff className="size-4" />}
                   </button>
                 </div>
               </div>
@@ -250,14 +258,14 @@ export default function SetupForm() {
           <Button
             disabled={loading}
             type="submit"
-            className="relative rounded-2xl h-14 w-full text-lg font-bold shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all duration-300 active:scale-[0.98] mt-4 cursor-pointer"
+            className="rounded-lg h-11 w-full text-sm font-medium mt-2 cursor-pointer"
           >
             {loading ? (
-              <div className="flex items-center gap-2">
-                <div className="w-4 h-4 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
+              <span className="flex items-center gap-2">
+                <Loader2 className="size-4 animate-spin" />
                 Initializing...
-              </div>
-            ) : "Complete Setup"}
+              </span>
+            ) : "Complete setup"}
           </Button>
         </motion.form>
       </div>

@@ -18,8 +18,8 @@ export const APP = {
 
 export const DEFAULT_CONFIG = {
     // Sidebar for mobile devices
-    SLIDE_NAV: true,
-    BOTTOM_NAV: false,
+    SLIDE_NAV: false,
+    BOTTOM_NAV: true,
 
     // Contact details
     SUPPORT_EMAIL: "support@murlidharproperty.in",

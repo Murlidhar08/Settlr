@@ -4,13 +4,13 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 export function DangerSkeleton() {
   return (
-    <div className="min-h-screen bg-background pb-20">
-      <div className="mx-auto max-w-4xl p-6 mt-6 space-y-6">
-        <Skeleton className="h-6 w-36 rounded-lg" />
-        <Skeleton className="h-24 w-full rounded-[2rem]" />
-        <Skeleton className="h-96 w-full rounded-[2.5rem]" />
+    <div className="w-full max-w-3xl mx-auto space-y-6 pb-8">
+      <div className="space-y-2 border-b border-border/70 pb-5">
+        <Skeleton className="h-8 w-40 rounded-md" />
+        <Skeleton className="h-4 w-72 rounded-md" />
       </div>
+      <Skeleton className="h-20 w-full rounded-xl" />
+      <Skeleton className="h-96 w-full rounded-xl" />
     </div>
   );
 }
-
