@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { APP } from "@/lib/config/repo";
 import { Download, ExternalLink, Info, Smartphone } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 interface BeforeInstallPromptEvent extends Event {
   prompt: () => Promise<void>;
@@ -21,6 +21,10 @@ type NavigatorWithPwaApis = Navigator & {
   install?: (installUrl?: string, manifestId?: string) => Promise<unknown>;
   getInstalledRelatedApps?: () => Promise<RelatedApplication[]>;
 };
+
+type InstallState = "checking" | "not_installed" | "installed";
+
+const PWA_INSTALLED_STORAGE_KEY = "pwa_app_installed";
 
 declare module "react" {
   namespace JSX {
@@ -55,107 +59,200 @@ function checkIsRunningInPwa(): boolean {
   );
 }
 
+function readStoredInstalledFlag(): boolean {
+  try {
+    return window.localStorage.getItem(PWA_INSTALLED_STORAGE_KEY) === "true";
+  } catch {
+    return false;
+  }
+}
+
+function writeStoredInstalledFlag(installed: boolean) {
+  try {
+    if (installed) {
+      window.localStorage.setItem(PWA_INSTALLED_STORAGE_KEY, "true");
+    } else {
+      window.localStorage.removeItem(PWA_INSTALLED_STORAGE_KEY);
+    }
+  } catch {
+    // Ignore storage access errors (private browsing / restricted contexts)
+  }
+}
+
+async function queryRelatedAppsInstalled(): Promise<boolean | null> {
+  if (typeof window === "undefined") return null;
+
+  const nav = window.navigator as NavigatorWithPwaApis;
+  if (typeof nav.getInstalledRelatedApps !== "function") return null;
+
+  try {
+    const apps = await nav.getInstalledRelatedApps();
+    if (!Array.isArray(apps)) return null;
+    return apps.length > 0;
+  } catch {
+    return null;
+  }
+}
+
 function getManualInstallHint(): string {
   if (typeof window === "undefined") {
-    return "Use your browser menu to install or add this app to your home screen.";
+    return "Use your browser menu to install or add this app to your home screen";
   }
 
   const ua = window.navigator.userAgent;
   const isIOS = /iPad|iPhone|iPod/.test(ua) && !("MSStream" in window);
 
   if (isIOS) {
-    return 'Tap the Share button in Safari, then choose "Add to Home Screen".';
+    return 'Tap the Share button in Safari, then choose "Add to Home Screen"';
   }
 
-  return "Open your browser menu (or address bar install icon) and select \"Install app\" or \"Add to Home Screen\".";
+  return 'Open your browser menu (or address bar install icon) and select "Install app" or "Add to Home Screen"';
 }
 
 export function PwaInstaller() {
-  const [mounted, setMounted] = useState(false);
   const [isPwaMode, setIsPwaMode] = useState(false);
-  const [isInstalled, setIsInstalled] = useState(false);
+  const [installState, setInstallState] = useState<InstallState>("checking");
   const [deferredPrompt, setDeferredPrompt] =
     useState<BeforeInstallPromptEvent | null>(null);
   const [isInstalling, setIsInstalling] = useState(false);
   const [manualHint, setManualHint] = useState<string | null>(null);
 
   const installRef = useRef<HTMLElement | null>(null);
+  const hasBeforeInstallPromptRef = useRef(false);
+  const justInstalledRef = useRef(false);
+  const relatedAppsMatchedRef = useRef(false);
+
+  const markInstalled = useCallback(() => {
+    writeStoredInstalledFlag(true);
+    setDeferredPrompt(null);
+    setManualHint(null);
+    setInstallState("installed");
+  }, []);
+
+  const refreshInstallState = useCallback(async () => {
+    if (checkIsRunningInPwa()) {
+      writeStoredInstalledFlag(true);
+      setIsPwaMode(true);
+      setInstallState("installed");
+      return;
+    }
+
+    setIsPwaMode(false);
+
+    const relatedInstalled = await queryRelatedAppsInstalled();
+
+    if (relatedInstalled === true) {
+      relatedAppsMatchedRef.current = true;
+      justInstalledRef.current = false;
+      markInstalled();
+      return;
+    }
+
+    if (justInstalledRef.current) {
+      markInstalled();
+      return;
+    }
+
+    // If related apps matched earlier in this session and now reports none, the app was uninstalled.
+    if (relatedInstalled === false && relatedAppsMatchedRef.current) {
+      relatedAppsMatchedRef.current = false;
+      writeStoredInstalledFlag(false);
+      setInstallState("not_installed");
+      return;
+    }
+
+    // If Chromium explicitly reports the app is installable and related apps did not find it, show Install.
+    if (hasBeforeInstallPromptRef.current) {
+      writeStoredInstalledFlag(false);
+      setInstallState("not_installed");
+      return;
+    }
+
+    // Fallback for browsers where getInstalledRelatedApps is unavailable or returns empty on desktop HTTP/installs.
+    setInstallState(readStoredInstalledFlag() ? "installed" : "not_installed");
+  }, [markInstalled]);
 
   useEffect(() => {
-    setMounted(true);
-
-    const updatePwaMode = () => {
-      setIsPwaMode(checkIsRunningInPwa());
-    };
-
-    updatePwaMode();
+    void refreshInstallState();
 
     const mediaQueryLists = STANDALONE_MEDIA_QUERIES.map((q) =>
       window.matchMedia(q)
     );
+    const handleDisplayModeChange = () => {
+      void refreshInstallState();
+    };
     mediaQueryLists.forEach((mql) =>
-      mql.addEventListener("change", updatePwaMode)
+      mql.addEventListener("change", handleDisplayModeChange)
     );
 
-    const checkInstalledApps = async () => {
-      const nav = window.navigator as NavigatorWithPwaApis;
-      if (typeof nav.getInstalledRelatedApps !== "function") return;
+    const handleBeforeInstallPrompt = async (event: Event) => {
+      event.preventDefault();
+      hasBeforeInstallPromptRef.current = true;
+      setDeferredPrompt(event as BeforeInstallPromptEvent);
 
-      try {
-        const apps = await nav.getInstalledRelatedApps();
-        if (Array.isArray(apps) && apps.length > 0) {
-          setIsInstalled(true);
-        }
-      } catch {
-        // Ignore if browser blocks or doesn't support related apps lookup
+      // Verify with the browser before flipping an already-installed state back to not installed.
+      const relatedInstalled = await queryRelatedAppsInstalled();
+      if (relatedInstalled === true) {
+        relatedAppsMatchedRef.current = true;
+        markInstalled();
+        return;
+      }
+
+      if (!justInstalledRef.current) {
+        writeStoredInstalledFlag(false);
+        setManualHint(null);
+        setInstallState("not_installed");
       }
     };
 
-    checkInstalledApps();
-
-    const handleBeforeInstallPrompt = (event: Event) => {
-      event.preventDefault();
-      setDeferredPrompt(event as BeforeInstallPromptEvent);
-      setIsInstalled(false);
-      setManualHint(null);
+    const handleAppInstalled = () => {
+      justInstalledRef.current = true;
+      hasBeforeInstallPromptRef.current = false;
+      markInstalled();
     };
 
-    const handleAppInstalled = () => {
-      setIsInstalled(true);
-      setDeferredPrompt(null);
-      setManualHint(null);
+    const handleVisibilityOrFocus = () => {
+      if (document.visibilityState === "visible") {
+        void refreshInstallState();
+      }
     };
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
     window.addEventListener("appinstalled", handleAppInstalled);
+    window.addEventListener("focus", handleVisibilityOrFocus);
+    document.addEventListener("visibilitychange", handleVisibilityOrFocus);
 
     return () => {
       mediaQueryLists.forEach((mql) =>
-        mql.removeEventListener("change", updatePwaMode)
+        mql.removeEventListener("change", handleDisplayModeChange)
       );
       window.removeEventListener(
         "beforeinstallprompt",
         handleBeforeInstallPrompt
       );
       window.removeEventListener("appinstalled", handleAppInstalled);
+      window.removeEventListener("focus", handleVisibilityOrFocus);
+      document.removeEventListener("visibilitychange", handleVisibilityOrFocus);
     };
-  }, []);
+  }, [markInstalled, refreshInstallState]);
 
-  // Listen for native <install> element outcome events when supported
+  // Listen for declarative <install> element outcome events when supported
   useEffect(() => {
     const el = installRef.current;
     if (!el) return;
 
     const handlePromptAction = () => {
-      setIsInstalled(true);
-      setManualHint(null);
+      justInstalledRef.current = true;
+      hasBeforeInstallPromptRef.current = false;
+      markInstalled();
     };
 
     const handleInstallResult = (event: Event) => {
       const outcome = (event as Event & { outcome?: string }).outcome;
       if (outcome === "success" || outcome === "accepted") {
-        setIsInstalled(true);
-        setManualHint(null);
+        justInstalledRef.current = true;
+        hasBeforeInstallPromptRef.current = false;
+        markInstalled();
       }
     };
 
@@ -166,27 +263,32 @@ export function PwaInstaller() {
       el.removeEventListener("promptaction", handlePromptAction);
       el.removeEventListener("installresult", handleInstallResult);
     };
-  }, [mounted, isPwaMode, isInstalled]);
+  }, [installState, isPwaMode, markInstalled]);
 
-  // Hide completely before hydration or when accessed from inside an installed PWA
-  if (!mounted || isPwaMode) {
+  // Hide while checking (prevents Install -> Open flicker) or when running inside the installed PWA
+  if (isPwaMode || installState === "checking") {
     return null;
   }
+
+  const isInstalled = installState === "installed";
 
   const handleFallbackInstall = async () => {
     setManualHint(null);
     const nav = window.navigator as NavigatorWithPwaApis;
 
-    // 1. Legacy beforeinstallprompt fallback (Chromium browsers without <install>)
+    // 1. Standard Chromium beforeinstallprompt flow
     if (deferredPrompt) {
       setIsInstalling(true);
       try {
         await deferredPrompt.prompt();
         const { outcome } = await deferredPrompt.userChoice;
         if (outcome === "accepted") {
-          setIsInstalled(true);
+          justInstalledRef.current = true;
+          hasBeforeInstallPromptRef.current = false;
+          markInstalled();
+        } else {
+          setDeferredPrompt(null);
         }
-        setDeferredPrompt(null);
       } catch {
         setManualHint(getManualInstallHint());
       } finally {
@@ -200,7 +302,9 @@ export function PwaInstaller() {
       setIsInstalling(true);
       try {
         await nav.install();
-        setIsInstalled(true);
+        justInstalledRef.current = true;
+        hasBeforeInstallPromptRef.current = false;
+        markInstalled();
       } catch {
         setManualHint(getManualInstallHint());
       } finally {
@@ -219,20 +323,23 @@ export function PwaInstaller() {
   };
 
   return (
-    <div className="rounded-2xl border border-border/60 bg-card/80 backdrop-blur-sm p-4 sm:p-5 shadow-xs space-y-3">
+    <section
+      aria-label={isInstalled ? `Open ${APP.NAME}` : `Install ${APP.NAME}`}
+      className="rounded-xl border border-border/70 bg-card p-4 space-y-3"
+    >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5 min-w-0">
-          <div className="h-10 w-10 rounded-xl bg-primary/10 border border-primary/20 text-primary flex items-center justify-center shrink-0">
-            <Smartphone className="size-5" />
+        <div className="flex items-center gap-3 min-w-0">
+          <div className="size-9 rounded-lg border border-border/70 bg-muted/40 text-muted-foreground flex items-center justify-center shrink-0">
+            <Smartphone className="size-4" strokeWidth={1.5} aria-hidden="true" />
           </div>
-          <div className="min-w-0">
-            <h2 className="text-sm font-bold tracking-tight text-foreground truncate">
+          <div className="min-w-0 space-y-0.5">
+            <h2 className="text-sm font-medium text-foreground truncate">
               {isInstalled ? `${APP.NAME} is installed` : `Install ${APP.NAME}`}
             </h2>
             <p className="text-xs text-muted-foreground">
               {isInstalled
-                ? "Open the installed app directly from your device."
-                : "Install this app on your device for quick access and a native app experience."}
+                ? "Open the installed app from your device"
+                : "Add this app to your device for quick access"}
             </p>
           </div>
         </div>
@@ -241,15 +348,15 @@ export function PwaInstaller() {
           {isInstalled ? (
             <Button
               type="button"
+              variant="outline"
               size="sm"
               onClick={handleOpenApp}
-              className="h-9 px-4 rounded-xl text-xs font-semibold gap-2 cursor-pointer"
+              className="h-9 px-4 rounded-lg text-sm font-medium gap-2 transition-colors duration-150 cursor-pointer"
             >
-              <ExternalLink className="size-3.5" />
-              Open App
+              <ExternalLink className="size-4" strokeWidth={1.5} aria-hidden="true" />
+              Open app
             </Button>
           ) : (
-            /* Declarative HTML <install> element with progressive fallback button inside */
             <install
               ref={installRef}
               manifest="/manifest.webmanifest"
@@ -258,13 +365,14 @@ export function PwaInstaller() {
             >
               <Button
                 type="button"
+                variant="outline"
                 size="sm"
                 onClick={handleFallbackInstall}
                 disabled={isInstalling}
-                className="h-9 px-4 rounded-xl text-xs font-semibold gap-2 cursor-pointer"
+                className="h-9 px-4 rounded-lg text-sm font-medium gap-2 transition-colors duration-150 cursor-pointer"
               >
-                <Download className="size-3.5" />
-                {isInstalling ? "Installing..." : "Install App"}
+                <Download className="size-4" strokeWidth={1.5} aria-hidden="true" />
+                {isInstalling ? "Installing..." : "Install app"}
               </Button>
             </install>
           )}
@@ -272,11 +380,15 @@ export function PwaInstaller() {
       </div>
 
       {manualHint && !isInstalled && (
-        <div className="flex items-start gap-2 rounded-xl border border-border/50 bg-muted/40 px-3 py-2 text-xs text-muted-foreground">
-          <Info className="size-3.5 text-primary shrink-0 mt-0.5" />
+        <div className="flex items-start gap-2 rounded-lg border border-border/70 bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+          <Info
+            className="size-4 text-muted-foreground shrink-0 mt-0.5"
+            strokeWidth={1.5}
+            aria-hidden="true"
+          />
           <span>{manualHint}</span>
         </div>
       )}
-    </div>
+    </section>
   );
 }
