@@ -12,6 +12,7 @@ import type { DeviceAccountItem } from "@/types";
 import {
   LayoutDashboard,
   LogOut,
+  ShieldCheck,
   User as UserIcon,
   UserPlus,
   Users,
@@ -98,45 +99,73 @@ export default function ProfileAvatar() {
         render={
           <button
             type="button"
-            aria-label="User account menu"
-            className="rounded-full cursor-pointer inline-flex items-center justify-center transition-opacity duration-150 hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            aria-label={isAdmin ? "Admin account menu" : "User account menu"}
+            title={isAdmin ? "Admin account" : undefined}
+            className="relative rounded-full cursor-pointer inline-flex items-center justify-center transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
-            <Avatar className="size-8 border border-border/70">
+            <Avatar
+              className={cn(
+                "size-8 rounded-full",
+                isAdmin
+                  ? "ring-2 ring-primary/70 ring-offset-1 ring-offset-background"
+                  : "border border-border/80"
+              )}
+            >
               <AvatarImage
                 src={getFileUrl(session?.user?.image) || ""}
-                className="object-cover"
+                className="object-cover aspect-square rounded-full"
               />
-              <AvatarFallback className="p-0 overflow-hidden bg-transparent">
+              <AvatarFallback className="p-0 overflow-hidden bg-transparent rounded-full">
                 <WinkfoldAvatar name={session?.user?.name || session?.user?.email} />
               </AvatarFallback>
             </Avatar>
+
+            {isAdmin && (
+              <span
+                aria-hidden="true"
+                className="absolute -bottom-0.5 -right-0.5 flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground ring-2 ring-background"
+              >
+                <ShieldCheck className="size-2.5" strokeWidth={2} />
+              </span>
+            )}
           </button>
         }
       />
 
       <DropdownMenuContent
         align="end"
-        className="w-72 p-1 rounded-xl border border-border/70 shadow-sm bg-popover"
+        className="w-72 p-1 rounded-xl border border-border/80 shadow-md bg-popover text-popover-foreground"
       >
         {/* User summary */}
         <div className="flex items-center gap-3 px-3 py-2.5 border-b border-border/70 mb-1">
-          <Avatar className="size-8 border border-border/70 shrink-0">
-            <AvatarImage
-              src={getFileUrl(session?.user?.image) || ""}
-              className="object-cover"
-            />
-            <AvatarFallback className="p-0 overflow-hidden bg-transparent">
-              <WinkfoldAvatar name={session?.user?.name || session?.user?.email} />
-            </AvatarFallback>
-          </Avatar>
-          <div className="flex flex-col min-w-0 flex-1">
+          <div className="relative shrink-0">
+            <Avatar
+              className={cn(
+                "size-9 rounded-full",
+                isAdmin
+                  ? "ring-2 ring-primary/50 ring-offset-1 ring-offset-popover"
+                  : "border border-border/70"
+              )}
+            >
+              <AvatarImage
+                src={getFileUrl(session?.user?.image) || ""}
+                className="object-cover aspect-square rounded-full"
+              />
+              <AvatarFallback className="p-0 overflow-hidden bg-transparent rounded-full">
+                <WinkfoldAvatar name={session?.user?.name || session?.user?.email} />
+              </AvatarFallback>
+            </Avatar>
+          </div>
+
+          <div className="flex flex-col min-w-0 flex-1 gap-0.5">
             <div className="flex items-center gap-2 min-w-0">
               <span className="text-sm font-medium text-foreground truncate">
                 {session?.user?.name}
               </span>
               {isAdmin && (
-                <span className="font-mono text-xs text-muted-foreground shrink-0">
-                  admin
+                <span className="inline-flex items-center gap-1 rounded-md bg-primary/10 border border-primary/20 px-1.5 py-0.5 text-xs font-medium text-primary shrink-0 leading-none">
+                  <ShieldCheck className="size-3" strokeWidth={1.75} aria-hidden="true" />
+                  Admin
                 </span>
               )}
             </div>
@@ -149,16 +178,16 @@ export default function ProfileAvatar() {
         <DropdownMenuGroup>
           {/* Switch Account submenu */}
           <DropdownMenuSub>
-            <DropdownMenuSubTrigger className="cursor-pointer py-2 px-3 rounded-lg flex items-center justify-between text-sm font-normal hover:bg-muted/60 focus:bg-muted/60 transition-colors duration-150">
+            <DropdownMenuSubTrigger className="cursor-pointer py-2 px-3 rounded-lg text-sm font-normal text-foreground hover:bg-muted focus:bg-muted focus:text-foreground data-open:bg-muted data-open:text-foreground">
               <span className="flex items-center gap-2.5">
                 <Users className="size-4 text-muted-foreground" strokeWidth={1.5} />
                 <span>{tran("profile.switch_account")}</span>
               </span>
             </DropdownMenuSubTrigger>
-            <DropdownMenuSubContent className="w-72 p-1 space-y-1 rounded-xl border border-border/70 shadow-sm bg-popover">
+            <DropdownMenuSubContent className="w-72 p-1 space-y-1 rounded-xl border border-border/80 shadow-md bg-popover text-popover-foreground">
               {deviceAccounts && deviceAccounts.length > 0 && (
                 <>
-                  <DropdownMenuLabel className="text-xs font-normal text-muted-foreground px-3 py-1.5">
+                  <DropdownMenuLabel className="text-xs font-medium text-muted-foreground px-3 py-1.5">
                     {tran("profile.switch_account")}
                   </DropdownMenuLabel>
                   {deviceAccounts.map((account: DeviceAccountItem) => {
@@ -178,18 +207,18 @@ export default function ProfileAvatar() {
                           )
                         }
                         className={cn(
-                          "cursor-pointer flex items-center justify-between p-2 rounded-lg transition-colors duration-150 hover:bg-muted/60 focus:bg-muted/60 gap-2",
+                          "cursor-pointer flex items-center justify-between p-2 rounded-lg text-foreground hover:bg-muted focus:bg-muted focus:text-foreground gap-2",
                           (account.isBanned || account.isSuspended) &&
                             "opacity-60 cursor-not-allowed"
                         )}
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <Avatar className="size-7 border border-border/70 shrink-0">
+                          <Avatar className="size-7 border border-border/70 shrink-0 rounded-full">
                             <AvatarImage
                               src={getFileUrl(account.image) || ""}
-                              className="object-cover"
+                              className="object-cover aspect-square rounded-full"
                             />
-                            <AvatarFallback className="p-0 overflow-hidden bg-transparent">
+                            <AvatarFallback className="p-0 overflow-hidden bg-transparent rounded-full">
                               <WinkfoldAvatar name={account.name || account.email} />
                             </AvatarFallback>
                           </Avatar>
@@ -246,10 +275,10 @@ export default function ProfileAvatar() {
                     : undefined
                 }
                 className={cn(
-                  "flex items-center gap-2.5 py-2 px-3 rounded-lg text-sm font-normal transition-colors duration-150",
+                  "flex items-center gap-2.5 py-2 px-3 rounded-lg text-sm font-normal",
                   isAtLimit
                     ? "opacity-50 cursor-not-allowed text-muted-foreground"
-                    : "cursor-pointer hover:bg-muted/60 focus:bg-muted/60 text-foreground"
+                    : "cursor-pointer text-foreground hover:bg-muted focus:bg-muted focus:text-foreground"
                 )}
               >
                 <UserPlus className="size-4 text-muted-foreground" strokeWidth={1.5} />
@@ -270,7 +299,7 @@ export default function ProfileAvatar() {
 
         <DropdownMenuItem
           onClick={handleManageProfile}
-          className="cursor-pointer py-2 px-3 rounded-lg text-sm font-normal hover:bg-muted/60 focus:bg-muted/60 transition-colors duration-150 flex items-center gap-2.5"
+          className="cursor-pointer py-2 px-3 rounded-lg text-sm font-normal text-foreground hover:bg-muted focus:bg-muted focus:text-foreground flex items-center gap-2.5"
         >
           <UserIcon className="size-4 text-muted-foreground" strokeWidth={1.5} />
           <span>{tran("profile.manage_profile")}</span>
@@ -279,16 +308,16 @@ export default function ProfileAvatar() {
         {isAdmin && (
           <DropdownMenuItem
             onClick={() => router.push("/admin/dashboard")}
-            className="cursor-pointer py-2 px-3 rounded-lg text-sm font-normal hover:bg-muted/60 focus:bg-muted/60 transition-colors duration-150 flex items-center gap-2.5"
+            className="cursor-pointer py-2 px-3 rounded-lg text-sm font-normal text-foreground hover:bg-primary/10 focus:bg-primary/10 focus:text-primary flex items-center gap-2.5"
           >
-            <LayoutDashboard className="size-4 text-muted-foreground" strokeWidth={1.5} />
+            <LayoutDashboard className="size-4 text-primary" strokeWidth={1.5} />
             <span>{tran("admin.dashboard.title")}</span>
           </DropdownMenuItem>
         )}
 
         <DropdownMenuItem
           onClick={() => router.push("/signout")}
-          className="cursor-pointer py-2 px-3 rounded-lg text-sm font-normal hover:bg-muted/60 focus:bg-muted/60 transition-colors duration-150 flex items-center gap-2.5"
+          className="cursor-pointer py-2 px-3 rounded-lg text-sm font-normal text-foreground hover:bg-muted focus:bg-muted focus:text-foreground flex items-center gap-2.5"
         >
           <Users className="size-4 text-muted-foreground" strokeWidth={1.5} />
           <span>{tran("profile.accounts")}</span>
@@ -297,11 +326,12 @@ export default function ProfileAvatar() {
         <DropdownMenuSeparator className="my-1" />
 
         <DropdownMenuItem
+          variant="destructive"
           onClick={handleSignOutSingle}
           disabled={isSigningOut}
-          className="cursor-pointer py-2 px-3 rounded-lg text-sm font-normal text-destructive hover:bg-destructive/10 focus:bg-destructive/10 focus:text-destructive transition-colors duration-150 flex items-center gap-2.5"
+          className="cursor-pointer py-2 px-3 rounded-lg text-sm font-normal flex items-center gap-2.5"
         >
-          <LogOut className="size-4 text-destructive" strokeWidth={1.5} />
+          <LogOut className="size-4" strokeWidth={1.5} />
           <span>{isSigningOut ? "Signing out..." : "Sign out"}</span>
         </DropdownMenuItem>
       </DropdownMenuContent>

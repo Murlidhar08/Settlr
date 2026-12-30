@@ -1,7 +1,6 @@
 "use client";
 
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import {
     Select,
     SelectContent,
@@ -67,27 +66,26 @@ export function DocumentUpload({ userId }: DocumentUploadProps) {
     };
 
     return (
-        <Card className="p-8 rounded-[2rem] border-border bg-card shadow-sm overflow-hidden relative group">
-            <div className="absolute top-0 left-0 w-1.5 h-full bg-primary/20" />
-            <h4 className="text-sm font-black uppercase tracking-[0.2em] text-muted-foreground mb-8 flex items-center gap-2">
-                <FileUp size={18} className="text-primary" />
-                Upload New Document
+        <div className="p-6 rounded-xl border border-border/70 bg-card space-y-5">
+            <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
+                <FileUp className="size-4 text-primary" />
+                Upload document
             </h4>
 
-            <div className="flex flex-col gap-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/50 ml-1">Document Type</label>
+            <div className="flex flex-col gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-1.5">
+                        <label className="text-xs font-medium text-muted-foreground">Type</label>
 
                         <Select
                             items={userDocumentTypeItems}
                             value={documentType}
                             onValueChange={(val) => setDocumentType(val as string)}
                         >
-                            <SelectTrigger className="w-35 h-10 rounded-xl border-2 font-bold focus:ring-primary/20">
+                            <SelectTrigger className="w-full h-10 rounded-lg font-medium">
                                 <SelectValue />
                             </SelectTrigger>
-                            <SelectContent className="rounded-2xl shadow-2xl">
+                            <SelectContent className="rounded-xl shadow-lg">
                                 {userDocumentTypeItems.map((item) => (
                                     <SelectItem key={item.value} value={item.value} className="rounded-lg font-medium">
                                         {item.label}
@@ -97,15 +95,15 @@ export function DocumentUpload({ userId }: DocumentUploadProps) {
                         </Select>
                     </div>
 
-                    <div className="space-y-2">
-                        <label className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/50 ml-1">Select File</label>
+                    <div className="space-y-1.5">
+                        <label className="text-xs font-medium text-muted-foreground">File</label>
                         <div
                             onClick={() => fileInputRef.current?.click()}
-                            className="h-14 border border-dashed border-border/50 rounded-2xl flex items-center px-6 gap-3 cursor-pointer hover:bg-muted/30 transition-all hover:border-primary/50 group/upload"
+                            className="h-10 border border-dashed border-border/80 rounded-lg flex items-center px-3 gap-2.5 cursor-pointer hover:bg-muted/50 hover:border-primary/40 transition-colors duration-150 group/upload"
                         >
-                            <Upload size={18} className="text-muted-foreground group-hover/upload:text-primary transition-colors" />
-                            <span className="text-sm font-bold text-muted-foreground group-hover/upload:text-foreground transition-colors truncate">
-                                {selectedFile ? selectedFile.name : "Click to select file"}
+                            <Upload className="size-4 text-muted-foreground group-hover/upload:text-primary transition-colors shrink-0" />
+                            <span className="text-sm text-muted-foreground group-hover/upload:text-foreground transition-colors truncate">
+                                {selectedFile ? selectedFile.name : "Choose image or PDF"}
                             </span>
                             <input
                                 type="file"
@@ -121,12 +119,12 @@ export function DocumentUpload({ userId }: DocumentUploadProps) {
                 <Button
                     onClick={handleUpload}
                     disabled={!selectedFile || isUploading}
-                    className="rounded-2xl h-14 font-black uppercase tracking-widest text-xs gap-3 shadow-lg shadow-primary/20 transition-all"
+                    className="rounded-lg h-10 font-medium text-sm gap-2 w-full sm:w-fit px-5 transition-colors duration-150"
                 >
-                    {isUploading ? <RotateCw className="animate-spin" size={18} /> : <Upload size={18} />}
-                    {isUploading ? "Uploading..." : "Upload Document"}
+                    {isUploading ? <RotateCw className="animate-spin size-4" /> : <Upload className="size-4" />}
+                    {isUploading ? "Uploading..." : "Upload"}
                 </Button>
             </div>
-        </Card>
+        </div>
     );
 }

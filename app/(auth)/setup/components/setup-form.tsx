@@ -91,15 +91,15 @@ export default function SetupForm() {
     >
       {/* CENTER FORM AREA */}
       <div className="flex flex-col justify-center max-w-sm mx-auto w-full py-8 lg:py-0">
-        <motion.div variants={itemVariants} className="mb-8">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-[10px] font-black uppercase tracking-wider mb-4 border border-primary/20">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            Instance Configuration
+        <motion.div variants={itemVariants} className="mb-6">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-primary/10 text-primary text-xs font-medium mb-3 border border-primary/20">
+            <ShieldCheck className="size-3.5" />
+            Initial setup
           </div>
-          <h2 className="text-3xl font-bold tracking-tight mb-3">
-            Configure Administrator
+          <h2 className="text-2xl font-semibold tracking-tight mb-1.5">
+            Create admin account
           </h2>
-          <p className="text-muted-foreground text-lg font-medium leading-relaxed">
+          <p className="text-muted-foreground text-sm leading-relaxed">
             {formatCopy(AUTH_PAGES_COPY.setup.subtitle)}
           </p>
         </motion.div>
@@ -108,12 +108,12 @@ export default function SetupForm() {
           <AnimatePresence mode="wait">
             {error && (
               <motion.div
-                initial={{ opacity: 0, height: 0, y: -10 }}
+                initial={{ opacity: 0, height: 0, y: -6 }}
                 animate={{ opacity: 1, height: "auto", y: 0 }}
-                exit={{ opacity: 0, height: 0, y: -10 }}
-                className="rounded-2xl bg-destructive/10 p-4 text-sm text-destructive border border-destructive/20 flex items-center gap-3"
+                exit={{ opacity: 0, height: 0, y: -6 }}
+                className="rounded-lg bg-destructive/10 px-3.5 py-3 text-sm text-destructive border border-destructive/20 flex items-center gap-2.5"
               >
-                <div className="w-1.5 h-1.5 rounded-full bg-destructive animate-pulse" />
+                <div className="size-1.5 rounded-full bg-destructive shrink-0" />
                 {error}
               </motion.div>
             )}
@@ -250,7 +250,7 @@ export default function SetupForm() {
           <Button
             disabled={loading}
             type="submit"
-            className="relative rounded-2xl h-14 w-full text-lg font-bold shadow-lg shadow-primary/20 hover:shadow-primary/40 transition-all duration-300 active:scale-[0.98] mt-4 cursor-pointer"
+            className="rounded-lg h-11 w-full text-sm font-medium mt-2 cursor-pointer"
           >
             {loading ? (
               <div className="flex items-center gap-2">

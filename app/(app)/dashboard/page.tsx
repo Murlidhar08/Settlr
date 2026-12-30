@@ -75,7 +75,7 @@ export default async function Page() {
   const userEmail = session?.user.email;
 
   return (
-    <div className="w-full max-w-[1440px] mx-auto space-y-8 pb-8">
+    <div className="w-full max-w-360 mx-auto space-y-8 pb-8">
       {/* Page header */}
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between border-b border-border/70 pb-6">
         <div className="space-y-1 min-w-0">

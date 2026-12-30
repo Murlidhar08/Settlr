@@ -1,6 +1,6 @@
 "use client";
 
-import { Database, Folder, Monitor, RefreshCw } from "lucide-react";
+import { Database, Folder, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import type { StorageItem } from "@/types/storage";
 import { StorageItemNode } from "./storage-item-node";
@@ -19,48 +19,59 @@ export function StorageTreeView({
   onRefresh,
 }: StorageTreeViewProps) {
   return (
-    <div className="bg-card rounded-[2rem] sm:rounded-[2.5rem] border border-border p-4 shadow-xs min-h-[350px]">
+    <section
+      aria-label="Storage explorer"
+      className="bg-card rounded-xl border border-border/70 overflow-hidden min-h-80 flex flex-col"
+    >
+      <div className="flex items-center gap-2.5 px-4 py-3 bg-muted/30 border-b border-border/70">
+        <Folder
+          className="size-4 text-primary"
+          strokeWidth={1.5}
+          aria-hidden="true"
+        />
+        <span className="font-mono text-xs font-medium text-foreground">
+          uploads/
+        </span>
+      </div>
+
       {isLoading ? (
-        <div className="h-40 flex items-center justify-center text-muted-foreground animate-pulse font-black uppercase tracking-widest text-xs">
+        <div className="flex-1 flex items-center justify-center p-12 text-sm text-muted-foreground">
           Scanning directory...
         </div>
       ) : error ? (
-        <div className="h-60 flex flex-col items-center justify-center text-center space-y-3 p-6">
-          <div className="w-12 h-12 rounded-2xl bg-destructive/10 text-destructive flex items-center justify-center">
-            <Database size={24} />
+        <div className="flex-1 flex flex-col items-center justify-center text-center space-y-3 p-8">
+          <div className="flex size-10 items-center justify-center rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400">
+            <Database className="size-5" strokeWidth={1.5} />
           </div>
-          <div>
-            <h3 className="font-bold text-foreground">
-              {error.message === "FORBIDDEN" ? "Permission Denied" : "Error Loading Storage"}
-            </h3>
-            <p className="text-xs text-muted-foreground mt-1 max-w-sm">
+          <div className="space-y-1">
+            <h2 className="text-sm font-medium text-foreground">
               {error.message === "FORBIDDEN"
-                ? "You do not have the required permissions to view system storage."
-                : error.message || "An unexpected error occurred."}
+                ? "Permission denied"
+                : "Failed to load storage"}
+            </h2>
+            <p className="text-xs text-muted-foreground max-w-sm">
+              {error.message === "FORBIDDEN"
+                ? "You do not have permission to browse system storage"
+                : error.message || "Unexpected error"}
             </p>
           </div>
           <Button
             variant="outline"
             size="sm"
             onClick={onRefresh}
-            className="rounded-xl font-bold"
+            className="h-9 rounded-lg px-3 text-xs font-medium gap-2 cursor-pointer"
           >
-            <RefreshCw size={14} className="mr-2" /> Retry
+            <RefreshCw className="size-4" strokeWidth={1.5} />
+            Retry
           </Button>
         </div>
       ) : items?.length === 0 ? (
-        <div className="h-40 flex flex-col items-center justify-center text-muted-foreground/30">
-          <Monitor size={48} className="mb-4 opacity-10" />
-          <span className="font-black uppercase tracking-widest text-xs">
-            Directory is empty
-          </span>
+        <div className="flex-1 flex flex-col items-center justify-center p-12 text-center space-y-2 text-muted-foreground">
+          <Folder className="size-6 opacity-50" strokeWidth={1.5} />
+          <p className="text-sm">Directory is empty</p>
         </div>
       ) : (
-        <div className="flex flex-col">
-          <div className="flex items-center gap-3 py-3 px-4 mb-2 bg-muted/30 rounded-2xl">
-            <Folder size={18} className="text-primary fill-primary/10" />
-            <span className="text-xs font-black uppercase tracking-widest">Storage Root</span>
-          </div>
+        <div className="p-2">
           {items?.map((item) => (
             <StorageItemNode
               key={item.path}
@@ -71,7 +82,6 @@ export function StorageTreeView({
           ))}
         </div>
       )}
-    </div>
+    </section>
   );
 }
-
