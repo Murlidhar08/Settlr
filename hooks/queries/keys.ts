@@ -18,6 +18,15 @@ export const QUERY_KEYS = {
     sessions: ["admin-sessions"] as const,
     appConfig: ["admin-app-config"] as const,
     systemUpdate: ["admin-system-update"] as const,
+    deploymentLogs: (
+      deploymentId?: string,
+      previousDeploymentId?: string | null
+    ) =>
+      [
+        "admin-deployment-logs",
+        deploymentId ?? "latest",
+        previousDeploymentId ?? "none",
+      ] as const,
     storage: {
       all: ["storage"] as const,
       byPath: (path: string) => ["storage", path] as const,
