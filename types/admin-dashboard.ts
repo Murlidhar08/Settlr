@@ -106,6 +106,7 @@ export interface SystemUpdateStatus {
   publishedAt?: string;
   checkedAt: string;
   hasWebhook?: boolean;
+  hasDokployLogs?: boolean;
   error?: string;
   source?: string;
   updateFrom?: UpdateSource;
@@ -115,6 +116,42 @@ export interface TriggerUpdateResult {
   success: boolean;
   message: string;
   statusCode?: number;
+  previousDeploymentId?: string | null;
+  hasDokployLogs?: boolean;
+}
+
+export type DokployDeploymentStatus =
+  | "running"
+  | "done"
+  | "error"
+  | "cancelled"
+  | "queued"
+  | "idle"
+  | string;
+
+export interface DokployDeploymentRecord {
+  deploymentId: string;
+  title: string;
+  description?: string | null;
+  status: DokployDeploymentStatus;
+  logPath?: string | null;
+  errorMessage?: string | null;
+  applicationId?: string | null;
+  composeId?: string | null;
+  createdAt?: string | null;
+  startedAt?: string | null;
+  finishedAt?: string | null;
+}
+
+export interface DokployDeploymentLogsResult {
+  configured: boolean;
+  deployment: DokployDeploymentRecord | null;
+  deployments: DokployDeploymentRecord[];
+  logs: string;
+  logSource: "readLogs" | "none";
+  waitingForNewDeployment?: boolean;
+  error?: string;
+  fetchedAt: string;
 }
 
 

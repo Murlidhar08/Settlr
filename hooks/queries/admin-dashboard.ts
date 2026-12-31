@@ -2,6 +2,7 @@ import {
   adminRevokeSession,
   checkSystemUpdateAction,
   getAdminDashboardSummary,
+  getDeploymentLogsAction,
   triggerSystemUpdateAction,
 } from "@/actions/admin-dashboard.actions";
 import { updateUserStatus } from "@/actions/admin.actions";
@@ -89,6 +90,43 @@ export const useTriggerSystemUpdate = () => {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.admin.systemUpdate });
       queryClient.invalidateQueries({ queryKey: QUERY_KEYS.admin.dashboard });
+    },
+  });
+};
+
+export const useDeploymentLogs = ({
+  enabled,
+  deploymentId,
+  previousDeploymentId,
+}: {
+  enabled: boolean;
+  deploymentId?: string;
+  previousDeploymentId?: string | null;
+}) => {
+  return useQuery({
+    queryKey: QUERY_KEYS.admin.deploymentLogs(deploymentId, previousDeploymentId),
+    queryFn: async () => {
+      const result = await getDeploymentLogsAction({
+        deploymentId,
+        previousDeploymentId,
+      });
+      if (!result.success || !result.data) {
+        throw new Error(result.error || "Failed to load deployment logs");
+      }
+      return result.data;
+    },
+    enabled,
+    staleTime: 0,
+    refetchOnWindowFocus: false,
+    refetchInterval: (query) => {
+      const data = query.state.data;
+      if (!data || !data.configured || data.error) return false;
+      if (data.waitingForNewDeployment) return 2500;
+      const status = data.deployment?.status?.toLowerCase();
+      if (status === "running" || status === "queued" || status === "idle") {
+        return 2500;
+      }
+      return false;
     },
   });
 };

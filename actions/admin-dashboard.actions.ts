@@ -10,8 +10,10 @@ import {
   checkForUpdates,
   triggerUpdateWebhook,
 } from "@/lib/system/app-updater";
+import { getDokployDeploymentLogs } from "@/lib/system/dokploy-client";
 import type {
   AdminDashboardSummary,
+  DokployDeploymentLogsResult,
   GrowthDataPoint,
   RecentSession,
   RecentUser,
@@ -390,6 +392,23 @@ export async function triggerSystemUpdateAction(): Promise<{
   return safeAction(async () => {
     await requirePermission("config", "update");
     return triggerUpdateWebhook();
+  });
+}
+
+/**
+ * Fetches Dokploy deployment history and build logs for the admin terminal viewer.
+ */
+export async function getDeploymentLogsAction(params?: {
+  deploymentId?: string;
+  previousDeploymentId?: string | null;
+}): Promise<{
+  success: boolean;
+  data?: DokployDeploymentLogsResult;
+  error?: string;
+}> {
+  return safeAction(async () => {
+    await requirePermission("config", "read");
+    return getDokployDeploymentLogs(params);
   });
 }
 
