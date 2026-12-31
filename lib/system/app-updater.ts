@@ -4,6 +4,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { getAppConfig } from "../app-config";
 import { APP, BRANCH, DEFAULT_REPO } from "../config/repo";
+import {
+  getLatestDokployDeploymentId,
+  isDokployLogsConfigured,
+} from "./dokploy-client";
 
 const USER_AGENT = "Auth-Template-AutoUpdate/1.0";
 const WEBHOOK_TIMEOUT_MS = 15_000;
@@ -306,6 +310,7 @@ export async function checkForUpdates(): Promise<SystemUpdateStatus> {
   const repository = normalizeRepo(DEFAULT_REPO);
   const currentVersion = getLocalPackageVersion();
   const hasWebhook = Boolean(process.env.UPDATE_WEBHOOK_URL?.trim());
+  const hasDokployLogs = isDokployLogsConfigured();
   const { updateFrom } = await getAppConfig();
   const errors: string[] = [];
 
@@ -325,6 +330,7 @@ export async function checkForUpdates(): Promise<SystemUpdateStatus> {
       publishedAt: candidate.publishedAt,
       checkedAt: new Date().toISOString(),
       hasWebhook,
+      hasDokployLogs,
       source: candidate.source,
       updateFrom,
     };
@@ -345,6 +351,7 @@ export async function checkForUpdates(): Promise<SystemUpdateStatus> {
     hasUpdate: false,
     checkedAt: new Date().toISOString(),
     hasWebhook,
+    hasDokployLogs,
     updateFrom,
     error: errors[0] || defaultError,
   };
@@ -370,6 +377,11 @@ export async function triggerUpdateWebhook(): Promise<TriggerUpdateResult> {
     );
   }
 
+  const hasDokployLogs = isDokployLogsConfigured();
+  const previousDeploymentId = hasDokployLogs
+    ? await getLatestDokployDeploymentId()
+    : null;
+
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), WEBHOOK_TIMEOUT_MS);
 
@@ -393,6 +405,8 @@ export async function triggerUpdateWebhook(): Promise<TriggerUpdateResult> {
       success: true,
       message: "Application update triggered successfully. Deployment started.",
       statusCode: response.status,
+      previousDeploymentId,
+      hasDokployLogs,
     };
   } catch (error) {
     if (error instanceof Error && error.name === "AbortError") {

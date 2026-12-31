@@ -60,8 +60,12 @@ const serverEnvSchema = z.object({
   TURNSTILE_SITE_KEY: z.string().optional(),
   TURNSTILE_SECRET_KEY: z.string().optional(),
 
-  // Update webhook & tokens
+  // Update webhook, Dokploy deployment logs & tokens
   UPDATE_WEBHOOK_URL: z.string().optional(),
+  DOKPLOY_URL: z.string().optional(),
+  DOKPLOY_API_KEY: z.string().optional(),
+  DOKPLOY_APPLICATION_ID: z.string().optional(),
+  DOKPLOY_COMPOSE_ID: z.string().optional(),
   DOCKER_TOKEN: z.string().optional(),
 
   // Bundle analysis
